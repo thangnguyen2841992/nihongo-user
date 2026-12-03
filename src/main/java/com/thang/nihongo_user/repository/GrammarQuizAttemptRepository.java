@@ -18,8 +18,22 @@ public interface GrammarQuizAttemptRepository extends JpaRepository<GrammarQuizA
             + " where a.userId = :userId and a.courseId = :courseId and a.bankId = :bankId and a.unit = :unit")
     int bestPercent(String userId, Long courseId, String bankId, int unit);
 
-    /** Most questions answered in one attempt of a lesson (0 when never taken). */
+    /** Most questions answered in one attempt of a lesson scoring at least {@code minPercent} (0 when none). */
     @Query("select coalesce(max(a.total), 0) from GrammarQuizAttempt a"
-            + " where a.userId = :userId and a.courseId = :courseId and a.bankId = :bankId and a.unit = :unit")
-    int maxTotal(String userId, Long courseId, String bankId, int unit);
+            + " where a.userId = :userId and a.courseId = :courseId and a.bankId = :bankId and a.unit = :unit"
+            + " and a.percent >= :minPercent")
+    int maxPassedTotal(String userId, Long courseId, String bankId, int unit, int minPercent);
+
+    /** When the learner first took the lesson's quiz with at least {@code total} questions and {@code minPercent}. */
+    @Query("select min(a.submittedAt) from GrammarQuizAttempt a"
+            + " where a.userId = :userId and a.courseId = :courseId and a.bankId = :bankId and a.unit = :unit"
+            + " and a.total >= :total and a.percent >= :minPercent")
+    LocalDateTime firstPassedAt(String userId, Long courseId, String bankId, int unit, int total, int minPercent);
+
+    interface LearnerUnit { String getUserId(); Long getCourseId(); int getUnit(); }
+
+    /** Every (learner, course, lesson unit) with at least one attempt scoring {@code minPercent} or more. */
+    @Query("select distinct a.userId as userId, a.courseId as courseId, a.unit as unit from GrammarQuizAttempt a"
+            + " where a.percent >= :minPercent")
+    List<LearnerUnit> passedUnits(int minPercent);
 }

@@ -24,6 +24,7 @@ class LessonAutoCompletionTest {
     private final LearningFeaturesService features = mock(LearningFeaturesService.class);
     private final LessonAutoCompletion auto = new LessonAutoCompletion(courses, decks, grammar, progress, vocabulary,
             grammarAttempts, completions, features);
+    private static final int PASS = LessonAutoCompletion.PASS_PERCENT;
     private final Course n4 = course(42L, 4L), n3 = course(43L, 3L);
 
     private static Course course(Long id, Long level) {
@@ -66,8 +67,8 @@ class LessonAutoCompletionTest {
     }
 
     @Test void anN4LessonNeedsBothQuizzesInFull() {
-        when(vocabulary.maxTotal("u", 42L, "minna", 27)).thenReturn(2);
-        when(grammarAttempts.maxTotal("u", 42L, "minna-g", 27)).thenReturn(2); // one grammar question left out
+        when(vocabulary.maxPassedTotal("u", 42L, "minna", 27, PASS)).thenReturn(2);
+        when(grammarAttempts.maxPassedTotal("u", 42L, "minna-g", 27, PASS)).thenReturn(2); // one grammar question left out
         var status = auto.status("u", 42L, 270L);
         assertTrue(status.automatic());
         assertTrue(status.vocabularyRequired());
@@ -76,19 +77,43 @@ class LessonAutoCompletionTest {
         assertFalse(status.completed());
         verify(features, never()).complete(any(), any(), anyBoolean());
 
-        when(grammarAttempts.maxTotal("u", 42L, "minna-g", 27)).thenReturn(3);
+        when(grammarAttempts.maxPassedTotal("u", 42L, "minna-g", 27, PASS)).thenReturn(3);
         auto.afterQuiz("u", 42L, 27);
         verify(features).complete("u", 270L, true);
         verify(features, never()).complete("u", 999L, true);
     }
 
     @Test void anN3LessonNeedsOnlyTheGrammarQuiz() {
-        when(grammarAttempts.maxTotal("u", 43L, "try-g", 1)).thenReturn(2);
+        when(grammarAttempts.maxPassedTotal("u", 43L, "try-g", 1, PASS)).thenReturn(2);
         var status = auto.status("u", 43L, 10L);
         assertFalse(status.vocabularyRequired());
         assertTrue(status.completed(), "earlier attempts tick the lesson when it is opened");
         verify(features).complete("u", 10L, true);
-        verify(vocabulary, never()).maxTotal(any(), any(), any(), anyInt());
+        verify(vocabulary, never()).maxPassedTotal(any(), any(), any(), anyInt(), anyInt());
+    }
+
+    @Test void onlyAttemptsScoringAtLeastHalfCount() {
+        assertEquals(50, PASS);
+        // Grammar taken in full but only below 50%: no passing attempt answers every question.
+        when(grammarAttempts.maxPassedTotal("u", 43L, "try-g", 1, PASS)).thenReturn(0);
+        var status = auto.status("u", 43L, 10L);
+        assertTrue(status.automatic());
+        assertFalse(status.grammarDone());
+        assertFalse(status.completed());
+        verify(features, never()).complete(any(), any(), anyBoolean());
+    }
+
+    @Test void passedAtIsWhenTheLastNeededQuizWasFirstPassed() {
+        var vocabularyAt = java.time.LocalDateTime.of(2026, 11, 1, 9, 0);
+        var grammarAt = java.time.LocalDateTime.of(2026, 11, 3, 20, 0);
+        when(vocabulary.firstPassedAt("u", 42L, "minna", 27, 2, PASS)).thenReturn(vocabularyAt);
+        when(grammarAttempts.firstPassedAt("u", 42L, "minna-g", 27, 3, PASS)).thenReturn(grammarAt);
+        assertEquals(Optional.of(grammarAt), auto.passedAt("u", n4, 27));
+
+        when(grammarAttempts.firstPassedAt("u", 42L, "minna-g", 27, 3, PASS)).thenReturn(null);
+        assertEquals(Optional.empty(), auto.passedAt("u", n4, 27), "grammar not passed yet");
+        assertEquals(Optional.empty(), auto.passedAt("u", n4, null), "no lesson number");
+        assertEquals(Optional.empty(), auto.passedAt("u", n4, 28), "unit 28 has words but no grammar: still needs vocabulary");
     }
 
     @Test void aLessonWithoutNumberKeepsTheManualTick() {

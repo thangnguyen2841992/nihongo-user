@@ -9,7 +9,7 @@ public class LearningFeaturesController {
  @GetMapping("/lessons/{id}/completion") public Object completed(@AuthenticationPrincipal Jwt jwt,@PathVariable Long id,@RequestParam(required=false) Long courseId){
   if(courseId!=null&&autoCompletion!=null)return autoCompletion.status(jwt.getSubject(),courseId,id);
   return new Completion(features.completed(jwt.getSubject(),id));}
- @PutMapping("/lessons/{id}/completion") public void complete(@AuthenticationPrincipal Jwt jwt,@PathVariable Long id,@RequestBody Completion input){features.complete(jwt.getSubject(),id,input.completed());}
+ // No PUT: a lesson is never ticked or unticked by the learner, only by its quizzes (LessonAutoCompletion).
  @GetMapping("/completions/among") public java.util.List<Long> completedAmong(@AuthenticationPrincipal Jwt jwt,@RequestParam java.util.List<Long> lessonIds){return features.completedAmong(jwt.getSubject(),lessonIds);}
  @GetMapping("/completions") public Object completed(@AuthenticationPrincipal Jwt jwt,@RequestParam(defaultValue="0") int page){return features.completions(jwt.getSubject(),page);}
  @GetMapping("/recommendations") public Object recommendations(@AuthenticationPrincipal Jwt jwt){return features.recommendations(jwt.getSubject());}
