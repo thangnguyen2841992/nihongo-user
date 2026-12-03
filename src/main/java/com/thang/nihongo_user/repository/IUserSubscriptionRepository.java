@@ -41,6 +41,13 @@ public interface IUserSubscriptionRepository extends JpaRepository<UserSubscript
 """)
     boolean existsActive(String userId, Long courseId);
 
+    /** Keeps the last computed course progress, shown when it cannot be computed (course expired, staff down). */
+    @org.springframework.transaction.annotation.Transactional
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.data.jpa.repository.Query("update UserSubscription s set s.progress = :progress"
+            + " where s.id = :id and (s.progress is null or s.progress <> :progress)")
+    int updateProgress(Long id, int progress);
+
     @Query("select count(s) > 0 from UserSubscription s, Course c where c.courseId = s.courseId and c.levelId = :levelId and c.active = com.thang.nihongo_user.model.CourseStatus.ACTIVE and s.userId = :userId and s.status = com.thang.nihongo_user.model.SubscriptionStatus.ACTIVE and s.expiredAt > current_timestamp")
     boolean hasLevelAccess(@org.springframework.data.repository.query.Param("userId") String userId, @org.springframework.data.repository.query.Param("levelId") Long levelId);
 

@@ -14,6 +14,12 @@ import org.springframework.web.bind.annotation.*;
 @PreAuthorize("hasAnyRole('USER','STAFF','ADMIN')")
 public class VocabularyQuizController {
     private final VocabularyQuizService quizzes;
+    private com.thang.nihongo_user.service.LessonAutoCompletion autoCompletion;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setAutoCompletion(com.thang.nihongo_user.service.LessonAutoCompletion autoCompletion) {
+        this.autoCompletion = autoCompletion;
+    }
 
     /** Best score, number of attempts and last attempt time for each lesson the learner has taken. */
     @GetMapping("/summary")
@@ -26,6 +32,9 @@ public class VocabularyQuizController {
     @ResponseStatus(HttpStatus.CREATED)
     public VocabularyQuizService.Result submit(@PathVariable Long courseId, @AuthenticationPrincipal Jwt jwt,
                                                @RequestBody VocabularyQuizService.Submission submission) {
-        return quizzes.submit(jwt.getSubject(), courseId, submission);
+        var result = quizzes.submit(jwt.getSubject(), courseId, submission);
+        // A lesson is ticked "học xong" once its quizzes are taken in full.
+        if (autoCompletion != null) autoCompletion.afterQuiz(jwt.getSubject(), courseId, result.unit());
+        return result;
     }
 }

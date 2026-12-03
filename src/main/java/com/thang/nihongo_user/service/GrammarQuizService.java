@@ -155,6 +155,11 @@ public class GrammarQuizService {
     }
 
     /** Uses the vocabulary deck lookup for the course checks: active course, active subscription, textbook level. */
+    /** The question bank of a textbook level ("N4", "N3"), or null. */
+    public Bank bankForLevel(String level) {
+        return level == null ? null : banks.get(level.toUpperCase(Locale.ROOT));
+    }
+
     private Bank bankFor(String userId, Long courseId) {
         var deck = decks.get(userId, courseId);
         var bank = deck.level() == null ? null : banks.get(deck.level().toUpperCase(Locale.ROOT));

@@ -81,8 +81,23 @@ public class UserServiceImpl implements IUserService {
         return subscriptionRepository.existsActive(userId, courseId);
     }
 
+    private CourseProgressService courseProgress;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setCourseProgress(CourseProgressService courseProgress) {
+        this.courseProgress = courseProgress;
+    }
+
+    /** Progress computed from finished lessons; the last stored value when it cannot be computed now. */
+    private Integer progressOf(String userId, UserSubscription sub, Course course) {
+        Integer computed = courseProgress == null ? null : courseProgress.progress(userId, course.getLevelId());
+        if (computed == null) return sub.getProgress();
+        if (!computed.equals(sub.getProgress())) subscriptionRepository.updateProgress(sub.getId(), computed);
+        return computed;
+    }
+
     @Override
-    @Transactional(readOnly = true)
+    // No surrounding transaction: computing progress may ask staff-service for the course's lessons.
     public List<MyCourseDTO> findMyCourses(String userId) {
         var subscriptions = subscriptionRepository.findByUserId(userId);
         if (subscriptions.isEmpty()) return List.of();
@@ -98,7 +113,7 @@ public class UserServiceImpl implements IUserService {
             if (course == null) throw new IllegalStateException("Course not found");
             if (pack == null) throw new IllegalStateException("Package not found");
 
-            return MyCourseDTO.builder().courseId(course.getCourseId()).courseName(course.getCourseName()).packageId(pack.getPackageId()).packageName(pack.getPackageName()).progress(sub.getProgress())
+            return MyCourseDTO.builder().courseId(course.getCourseId()).courseName(course.getCourseName()).packageId(pack.getPackageId()).packageName(pack.getPackageName()).progress(progressOf(userId, sub, course))
                     .startedAt(sub.getStartedAt()).lastBookId(sub.getLastBookId()).lastLessonId(sub.getLastLessonId()).lastStudiedAt(sub.getLastStudiedAt())
                     .enrolledAt(sub.getCreatedAt())
                     .expiredAt(sub.getExpiredAt())    // ✅ FIX

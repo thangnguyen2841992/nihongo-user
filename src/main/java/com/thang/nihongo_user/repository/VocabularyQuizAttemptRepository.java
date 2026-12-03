@@ -17,4 +17,9 @@ public interface VocabularyQuizAttemptRepository extends JpaRepository<Vocabular
     @Query("select coalesce(max(a.percent), -1) from VocabularyQuizAttempt a"
             + " where a.userId = :userId and a.courseId = :courseId and a.deckId = :deckId and a.unit = :unit")
     int bestPercent(String userId, Long courseId, String deckId, int unit);
+
+    /** Most questions answered in one attempt of a lesson (0 when never taken). */
+    @Query("select coalesce(max(a.total), 0) from VocabularyQuizAttempt a"
+            + " where a.userId = :userId and a.courseId = :courseId and a.deckId = :deckId and a.unit = :unit")
+    int maxTotal(String userId, Long courseId, String deckId, int unit);
 }

@@ -16,6 +16,12 @@ public interface IUserExerciseAttemptRepository extends JpaRepository<UserExerci
     org.springframework.data.domain.Page<LessonQuality> quality(java.time.LocalDateTime since, org.springframework.data.domain.Pageable page);
     @org.springframework.data.jpa.repository.Query("select a.userId as userId,avg(case when a.submittedAt >= :recent then a.score else null end) as recentScore,avg(case when a.submittedAt < :recent then a.score else null end) as previousScore,max(a.submittedAt) as lastAttempt from UserExerciseAttempt a where a.submittedAt >= :baseline group by a.userId having avg(case when a.submittedAt < :recent then a.score else null end) - avg(case when a.submittedAt >= :recent then a.score else null end) >= 10 order by a.userId")
     org.springframework.data.domain.Page<DecliningLearner> declining(java.time.LocalDateTime baseline, java.time.LocalDateTime recent, org.springframework.data.domain.Pageable page);
+    /** A lesson and the most questions of one attempt in which the learner answered every question. */
+    interface FullAttempt { Long getLessonId(); int getQuestions(); }
+    @org.springframework.data.jpa.repository.Query("select a.lessonId as lessonId, max(a.totalQuestion) as questions from UserExerciseAttempt a"
+            + " where a.userId = :userId and a.lessonId in :lessonIds and (a.unansweredCount = 0 or a.unansweredCount is null)"
+            + " group by a.lessonId")
+    java.util.List<FullAttempt> fullAttempts(String userId, java.util.Collection<Long> lessonIds);
     interface Summary { long getAttempts(); long getLessons(); Double getAverageScore(); }
     interface DayScore { java.time.LocalDate getDay(); long getAttempts(); Double getAverageScore(); }
     interface LatestLesson { Long getLessonId(); Double getScore(); java.time.LocalDateTime getSubmittedAt(); }

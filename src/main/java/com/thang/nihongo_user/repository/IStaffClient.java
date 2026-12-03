@@ -25,6 +25,11 @@ public interface IStaffClient {
     @GetMapping("/api/staff/books/{bookId}/location")
     ContentLocationResponse getBookLocation(@PathVariable("bookId") Long bookId);
 
+    /** Lessons of the level's published books with their exercise counts (for course progress). */
+    record LessonChecklistItem(Long lessonId, String name, Long bookId, long exercises) {}
+    @GetMapping("/api/staff/levels/{levelId}/lesson-checklist")
+    List<LessonChecklistItem> lessonChecklist(@PathVariable("levelId") Long levelId);
+
     @GetMapping("/api/staff/lessons/{id}/location")
     ContentLocationResponse getLessonLocation(@PathVariable("id") Long id);
 }

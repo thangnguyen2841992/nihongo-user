@@ -14,6 +14,12 @@ import org.springframework.web.bind.annotation.*;
 @PreAuthorize("hasAnyRole('USER','STAFF','ADMIN')")
 public class GrammarQuizController {
     private final GrammarQuizService quizzes;
+    private com.thang.nihongo_user.service.LessonAutoCompletion autoCompletion;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setAutoCompletion(com.thang.nihongo_user.service.LessonAutoCompletion autoCompletion) {
+        this.autoCompletion = autoCompletion;
+    }
 
     /** Grammar questions of Minna no Nihongo II, lessons 26–50 (N4 courses only). */
     @GetMapping
@@ -32,6 +38,9 @@ public class GrammarQuizController {
     @ResponseStatus(HttpStatus.CREATED)
     public GrammarQuizService.Result submit(@PathVariable Long courseId, @AuthenticationPrincipal Jwt jwt,
                                             @RequestBody GrammarQuizService.Submission submission) {
-        return quizzes.submit(jwt.getSubject(), courseId, submission);
+        var result = quizzes.submit(jwt.getSubject(), courseId, submission);
+        // A lesson is ticked "học xong" once its quizzes are taken in full.
+        if (autoCompletion != null) autoCompletion.afterQuiz(jwt.getSubject(), courseId, result.unit());
+        return result;
     }
 }

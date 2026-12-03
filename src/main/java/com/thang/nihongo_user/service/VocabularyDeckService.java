@@ -77,6 +77,11 @@ public class VocabularyDeckService {
         return deck;
     }
 
+    /** The deck of a course (by its level), without access checks; null when the course has none. */
+    public Deck forCourse(Course course) {
+        return deckFor(course);
+    }
+
     private Deck deckFor(Course course) {
         if (Long.valueOf(3).equals(course.getLevelId())) return mimiKaraN3;
         String name = course.getCourseName() == null ? "" : Normalizer.normalize(course.getCourseName(), Normalizer.Form.NFKC);
