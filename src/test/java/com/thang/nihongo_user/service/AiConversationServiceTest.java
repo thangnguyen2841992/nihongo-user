@@ -1,0 +1,195 @@
+package com.thang.nihongo_user.service;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.thang.nihongo_user.model.AiConversation;
+import com.thang.nihongo_user.model.AiConversationTurn;
+import com.thang.nihongo_user.repository.AiConversationRepository;
+import com.thang.nihongo_user.repository.AiConversationTurnRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.time.*;
+import java.util.*;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
+class AiConversationServiceTest {
+    private final ObjectMapper mapper = new ObjectMapper();
+    private final VocabularyDeckService decks = mock(VocabularyDeckService.class);
+    private final GrammarQuizService grammar = mock(GrammarQuizService.class);
+    private final AiConversationRepository conversations = mock(AiConversationRepository.class);
+    private final AiConversationTurnRepository turns = mock(AiConversationTurnRepository.class);
+    private final GeminiJsonClient gemini = mock(GeminiJsonClient.class);
+    private final AiConversationService service =
+            new AiConversationService(decks, grammar, conversations, turns, gemini, mapper);
+    private final Map<String, AiConversation> stored = new HashMap<>();
+    private final List<AiConversationTurn> lines = new ArrayList<>();
+    private final ArgumentCaptor<String> prompts = ArgumentCaptor.forClass(String.class);
+
+    private JsonNode node(String text) throws Exception {
+        return mapper.readTree(text);
+    }
+
+    @BeforeEach void setUp() {
+        // 2026-12-04 10:00 in Vietnam, server clock in UTC.
+        service.clock = Clock.fixed(Instant.parse("2026-12-04T03:00:00Z"), ZoneOffset.UTC);
+        var deck = new VocabularyDeckService.Deck("minna-2", "Minna II", "N4", 2, List.of(
+                new VocabularyDeckService.Card(1, 26, "見ます", "みます", "xem", "", "", ""),
+                new VocabularyDeckService.Card(2, 27, "飼います", "かいます", "nuôi", "", "", "")));
+        when(decks.get("u1", 9L)).thenReturn(deck);
+        var bank = new GrammarQuizService.Bank("n4", "N4", "N4", 1,
+                List.of(new GrammarQuizService.Lesson(26, "Bài 26"), new GrammarQuizService.Lesson(27, "Bài 27")),
+                List.of(new GrammarQuizService.Question("q1", 26, "～んです", "USAGE", "", "", "", List.of(), "", List.of())));
+        when(grammar.bankForLevel("N4")).thenReturn(bank);
+        when(conversations.save(any())).thenAnswer(call -> {
+            AiConversation c = call.getArgument(0);
+            stored.put(c.getId(), c);
+            return c;
+        });
+        when(conversations.findByIdAndUserId(anyString(), anyString())).thenAnswer(call ->
+                Optional.ofNullable(stored.get((String) call.getArgument(0)))
+                        .filter(c -> c.getUserId().equals(call.getArgument(1))));
+        when(turns.save(any())).thenAnswer(call -> {
+            lines.add(call.getArgument(0));
+            return call.getArgument(0);
+        });
+        when(turns.findByConversationIdOrderBySeqAsc(anyString())).thenAnswer(call -> lines.stream()
+                .filter(t -> t.getConversationId().equals(call.getArgument(0)))
+                .sorted(Comparator.comparingInt(AiConversationTurn::getSeq)).toList());
+        when(turns.countByUserIdAndRoleAndCreatedAtGreaterThanEqual(anyString(), anyString(), any())).thenAnswer(call ->
+                lines.stream().filter(t -> t.getUserId().equals(call.getArgument(0)) && t.getRole().equals(call.getArgument(1))).count());
+    }
+
+    private AiConversationService.Session started() throws Exception {
+        when(gemini.generate(prompts.capture(), any(), anyDouble()))
+                .thenReturn(node("{\"reply\":\"すみません、何かお困りですか。\",\"replyTranslation\":\"Xin lỗi, bạn cần giúp gì không?\"}"));
+        return service.start("u1", 9L, new AiConversationService.Start("ASK_WAY", 26));
+    }
+
+    @Test void startsWithTheAiOpeningLineAndTheFocusLesson() throws Exception {
+        var session = started();
+        assertEquals("ACTIVE", session.status());
+        assertEquals("Hỏi đường", session.title());
+        assertEquals("Bài 26", session.unitName());
+        assertEquals(1, session.turns().size());
+        assertEquals("AI", session.turns().get(0).role());
+        assertEquals("Xin lỗi, bạn cần giúp gì không?", session.turns().get(0).translation());
+        String prompt = prompts.getValue();
+        assertTrue(prompt.contains("～んです"), "grammar of the focus lesson goes into the prompt");
+        assertTrue(prompt.contains("見ます（みます）"), "N4 words of the same lesson go into the prompt");
+        assertFalse(prompt.contains("飼います"), "words of other lessons stay out");
+    }
+
+    @Test void rejectsAFocusLessonOutsideTheCourse() {
+        var error = assertThrows(ResponseStatusException.class,
+                () -> service.start("u1", 9L, new AiConversationService.Start("ASK_WAY", 99)));
+        assertEquals(400, error.getStatusCode().value());
+        verifyNoInteractions(gemini);
+    }
+
+    @Test void correctsTheLearnerLineAndAnswersInCharacter() throws Exception {
+        var session = started();
+        when(gemini.generate(prompts.capture(), any(), anyDouble())).thenReturn(node("""
+                {"feedback":{"correct":false,"corrected":"駅はどこですか。","explanation":"Dùng です thay vì ます.","natural":""},
+                 "reply":"まっすぐ行ってください。","replyTranslation":"Hãy đi thẳng.","goalReached":true}"""));
+        var after = service.send("u1", session.id(), new AiConversationService.Message("  駅はどこますか  "));
+        assertEquals(1, after.learnerTurns());
+        assertTrue(after.goalReached());
+        assertEquals(3, after.turns().size());
+        var learner = after.turns().get(1);
+        assertEquals("駅はどこますか", learner.text());
+        assertFalse(learner.feedback().correct());
+        assertEquals("駅はどこですか。", learner.feedback().corrected());
+        assertEquals("まっすぐ行ってください。", after.turns().get(2).text());
+        assertTrue(prompts.getValue().contains("<learner>駅はどこますか</learner>"));
+        assertTrue(prompts.getValue().contains("YOU: すみません、何かお困りですか。"));
+        assertEquals(1, after.usedToday());
+    }
+
+    @Test void stopsAtTheDailyLimit() throws Exception {
+        var session = started();
+        service.dailyTurns = 0;
+        var error = assertThrows(ResponseStatusException.class,
+                () -> service.send("u1", session.id(), new AiConversationService.Message("はい")));
+        assertEquals(429, error.getStatusCode().value());
+    }
+
+    @Test void rejectsEmptyOrTooLongLines() throws Exception {
+        var session = started();
+        assertEquals(400, assertThrows(ResponseStatusException.class,
+                () -> service.send("u1", session.id(), new AiConversationService.Message("   "))).getStatusCode().value());
+        assertEquals(400, assertThrows(ResponseStatusException.class,
+                () -> service.send("u1", session.id(), new AiConversationService.Message("あ".repeat(201)))).getStatusCode().value());
+    }
+
+    @Test void anotherLearnerCannotReadOrContinueTheConversation() throws Exception {
+        var session = started();
+        assertEquals(404, assertThrows(ResponseStatusException.class,
+                () -> service.send("u2", session.id(), new AiConversationService.Message("はい"))).getStatusCode().value());
+        assertEquals(404, assertThrows(ResponseStatusException.class,
+                () -> service.get("u2", session.id())).getStatusCode().value());
+    }
+
+    @Test void invalidAiAnswerSavesNothing() throws Exception {
+        var session = started();
+        when(gemini.generate(anyString(), any(), anyDouble())).thenReturn(node("{\"feedback\":{},\"reply\":\"\"}"));
+        assertEquals(502, assertThrows(ResponseStatusException.class,
+                () -> service.send("u1", session.id(), new AiConversationService.Message("はい"))).getStatusCode().value());
+        assertEquals(1, lines.size());
+        assertEquals(0, stored.get(session.id()).getLearnerTurns());
+    }
+
+    @Test void hintsAreLimitedPerConversation() throws Exception {
+        var session = started();
+        when(gemini.generate(anyString(), any(), anyDouble())).thenReturn(node("""
+                {"hints":[{"japanese":"駅はどこですか。","vietnamese":"Ga ở đâu?"},{"japanese":"","vietnamese":""}]}"""));
+        for (int i = 0; i < AiConversationService.MAX_HINTS; i++) {
+            var hints = service.hints("u1", session.id());
+            assertEquals(1, hints.hints().size());
+            assertEquals(AiConversationService.MAX_HINTS - i - 1, hints.hintsLeft());
+        }
+        assertEquals(409, assertThrows(ResponseStatusException.class,
+                () -> service.hints("u1", session.id())).getStatusCode().value());
+    }
+
+    @Test void finishWritesTheReviewOnceAndClosesTheConversation() throws Exception {
+        var session = started();
+        when(gemini.generate(anyString(), any(), anyDouble())).thenReturn(node("""
+                {"feedback":{"correct":true,"corrected":"","explanation":"Tốt!","natural":""},
+                 "reply":"はい。","replyTranslation":"Vâng.","goalReached":false}"""));
+        service.send("u1", session.id(), new AiConversationService.Message("駅はどこですか。"));
+        when(gemini.generate(anyString(), any(), anyDouble())).thenReturn(node("""
+                {"overall":"Khá tốt.","strengths":["Lịch sự"],"mistakes":[],"goalReached":true,
+                 "newWords":[{"word":"角","reading":"かど","meaning":"góc phố"},{"word":"角","reading":"かど","meaning":"góc"}]}"""));
+        var done = service.finish("u1", session.id());
+        assertEquals("FINISHED", done.status());
+        assertTrue(done.summary().goalReached());
+        assertEquals(1, done.summary().newWords().size(), "duplicate words are dropped");
+        assertEquals("Khá tốt.", done.summary().overall());
+
+        reset(gemini);
+        assertEquals("Khá tốt.", service.finish("u1", session.id()).summary().overall());
+        verifyNoInteractions(gemini);
+        assertEquals(409, assertThrows(ResponseStatusException.class,
+                () -> service.send("u1", session.id(), new AiConversationService.Message("はい"))).getStatusCode().value());
+    }
+
+    @Test void finishingWithoutAnyLineNeedsNoAi() throws Exception {
+        var session = started();
+        reset(gemini);
+        var done = service.finish("u1", session.id());
+        assertEquals("FINISHED", done.status());
+        assertNull(done.summary());
+        verifyNoInteractions(gemini);
+    }
+
+    @Test void todayStartsAtMidnightInVietnam() {
+        // 2026-12-04 00:00 in Vietnam is 2026-12-03 17:00 UTC.
+        assertEquals(LocalDateTime.of(2026, 12, 3, 17, 0), service.startOfToday());
+    }
+}
