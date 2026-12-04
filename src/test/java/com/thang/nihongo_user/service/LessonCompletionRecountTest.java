@@ -50,6 +50,9 @@ class LessonCompletionRecountTest {
     @Autowired VocabularyQuizAttemptRepository vocabulary;
     @Autowired GrammarQuizAttemptRepository grammar;
     @Autowired LessonCompletionRepository completions;
+    @Autowired AiConversationRepository conversations;
+    @Autowired AiConversationTurnRepository conversationTurns;
+    @Autowired WritingSubmissionRepository writings;
     @Autowired JdbcTemplate jdbc;
     @MockitoBean VocabularyDeckService decks;
     @MockitoBean GrammarQuizService grammarQuizzes;
@@ -70,6 +73,9 @@ class LessonCompletionRecountTest {
     }
 
     @BeforeEach void setUp() {
+        conversationTurns.deleteAll();
+        conversations.deleteAll();
+        writings.deleteAll();
         vocabulary.deleteAll();
         grammar.deleteAll();
         completions.deleteAll();
@@ -90,6 +96,12 @@ class LessonCompletionRecountTest {
         // Every question of both quizzes, but grammar at 49%.
         vocab(lowGrammar, 2, 100, DAY);
         grammar(lowGrammar, 3, 49, DAY);
+        // The practices of lesson 27: a conversation of 4 lines and a composition scoring 80; the composition is last.
+        conversation(passes, LessonAutoCompletion.CONVERSATION_LINES, DAY.plusDays(1));
+        composition(passes, 40, DAY.plusDays(2));
+        composition(passes, 80, DAY.plusDays(3));
+        // A conversation that stopped after 3 lines does not count.
+        conversation(lowGrammar, LessonAutoCompletion.CONVERSATION_LINES - 1, DAY);
         // Grammar at 100% but one question left out.
         vocab(partialGrammar, 2, 100, DAY);
         grammar(partialGrammar, 2, 100, DAY);
@@ -110,6 +122,25 @@ class LessonCompletionRecountTest {
         a.setUserId(user); a.setCourseId(courseId); a.setBankId("minna-g"); a.setUnit(27);
         a.setTotal(total); a.setCorrect(total * percent / 100); a.setPercent(percent); a.setSubmittedAt(at);
         grammar.saveAndFlush(a);
+    }
+    private void conversation(String user, int learnerLines, LocalDateTime at) {
+        var c = new AiConversation();
+        c.setId(id()); c.setUserId(user); c.setCourseId(courseId); c.setScenario("FREE"); c.setUnit(27); c.setLevel("N4");
+        c.setLearnerTurns(learnerLines); c.setCreatedAt(at); c.setUpdatedAt(at);
+        conversations.saveAndFlush(c);
+        for (int seq = 1; seq <= 2 * learnerLines + 1; seq++) {
+            var t = new AiConversationTurn();
+            t.setConversationId(c.getId()); t.setUserId(user); t.setSeq(seq);
+            t.setRole(seq % 2 == 1 ? AiConversationTurn.AI : AiConversationTurn.LEARNER);
+            t.setText("はい"); t.setCreatedAt(at);
+            conversationTurns.saveAndFlush(t);
+        }
+    }
+    private void composition(String user, int score, LocalDateTime at) {
+        var w = new WritingSubmission();
+        w.setId(id()); w.setUserId(user); w.setCourseId(courseId); w.setTopicId("WEEKEND"); w.setTopicTitle("Cuối tuần");
+        w.setUnit(27); w.setLevel("N4"); w.setText("週末、映画を見ました。"); w.setScore(score); w.setResult("{}"); w.setCreatedAt(at);
+        writings.saveAndFlush(w);
     }
     private void tick(String user, Long lesson) {
         var c = new LessonCompletion();
@@ -144,7 +175,16 @@ class LessonCompletionRecountTest {
         assertEquals(passes, tick.getUserId());
         assertEquals(270L, tick.getLessonId());
         assertEquals("第27課 何でも 作れるんですね", tick.getName());
-        assertEquals(DAY.plusDays(2), tick.getCompletedAt(), "dated when the last needed quiz was passed");
+        assertEquals(DAY.plusDays(3), tick.getCompletedAt(), "dated when the last needed quiz or practice was passed");
+    }
+
+    @Test void practiceQueriesCountOnlyFocusedWorkThatGotFarEnough() {
+        int seq = 2 * LessonAutoCompletion.CONVERSATION_LINES;
+        assertEquals(DAY.plusDays(1), conversations.firstLineAt(passes, courseId, 27, seq));
+        assertNull(conversations.firstLineAt(lowGrammar, courseId, 27, seq), "only 3 learner lines");
+        assertNull(conversations.firstLineAt(passes, courseId, 28, seq), "another lesson");
+        assertEquals(DAY.plusDays(3), writings.firstPassedAt(passes, courseId, 27, PASS));
+        assertNull(writings.firstPassedAt(lowGrammar, courseId, 27, PASS));
     }
 
     @Test void changesNothingWhenTheLessonsCannotBeRead() {

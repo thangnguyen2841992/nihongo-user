@@ -188,6 +188,29 @@ class AiConversationServiceTest {
         verifyNoInteractions(gemini);
     }
 
+    @Test void onlyTheOwnerHearsTheAiLines() throws Exception {
+        var session = started();
+        assertEquals("すみません、何かお困りですか。", service.speechText("u1", session.id(), 1));
+        assertEquals(404, assertThrows(ResponseStatusException.class,
+                () -> service.speechText("u2", session.id(), 1)).getStatusCode().value());
+        assertEquals(404, assertThrows(ResponseStatusException.class,
+                () -> service.speechText("u1", session.id(), 2)).getStatusCode().value());
+    }
+
+    @Test void theFourthLineAboutALessonChecksTheLessonCompletion() throws Exception {
+        var auto = mock(LessonAutoCompletion.class);
+        service.setAutoCompletion(auto);
+        var session = started();
+        when(gemini.generate(anyString(), any(), anyDouble())).thenReturn(node("""
+                {"feedback":{"correct":true,"corrected":"","explanation":"","natural":""},
+                 "reply":"はい。","replyTranslation":"Vâng.","goalReached":false}"""));
+        for (int line = 1; line < LessonAutoCompletion.CONVERSATION_LINES; line++)
+            service.send("u1", session.id(), new AiConversationService.Message("はい"));
+        verify(auto, never()).afterQuiz(any(), any(), anyInt());
+        service.send("u1", session.id(), new AiConversationService.Message("はい"));
+        verify(auto).afterQuiz("u1", 9L, 26);
+    }
+
     @Test void todayStartsAtMidnightInVietnam() {
         // 2026-12-04 00:00 in Vietnam is 2026-12-03 17:00 UTC.
         assertEquals(LocalDateTime.of(2026, 12, 3, 17, 0), service.startOfToday());

@@ -1,6 +1,10 @@
 package com.thang.nihongo_user.controller;
 
 import com.thang.nihongo_user.service.AiConversationService;
+import com.thang.nihongo_user.service.VoicevoxSpeechService;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -15,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 @PreAuthorize("hasAnyRole('USER','STAFF','ADMIN')")
 public class AiConversationController {
     private final AiConversationService conversations;
+    private final VoicevoxSpeechService voice;
 
     /** Scenes, focus lessons, today's usage and the learner's recent conversations in this course. */
     @GetMapping("/options")
@@ -46,6 +51,21 @@ public class AiConversationController {
     public AiConversationService.Hints hints(@PathVariable Long courseId, @PathVariable String id,
                                              @AuthenticationPrincipal Jwt jwt) {
         return conversations.hints(jwt.getSubject(), id);
+    }
+
+    /** VOICEVOX audio of one of the AI's lines; the browser revalidates with the ETag and gets 304 for a known line. */
+    @GetMapping(value = "/sessions/{id}/turns/{seq}/speech", produces = "audio/wav")
+    public ResponseEntity<byte[]> speech(@PathVariable Long courseId, @PathVariable String id, @PathVariable int seq,
+                                         @AuthenticationPrincipal Jwt jwt,
+                                         @RequestHeader(value = "If-None-Match", required = false) String ifNoneMatch) {
+        String text = conversations.speechText(jwt.getSubject(), id, seq);
+        String etag = voice.etag(text);
+        var cache = CacheControl.noCache().cachePrivate();
+        if (ifNoneMatch != null && java.util.Arrays.stream(ifNoneMatch.split(",")).map(String::trim)
+                .anyMatch(tag -> tag.equals(etag) || tag.equals("W/" + etag)))
+            return ResponseEntity.status(HttpStatus.NOT_MODIFIED).eTag(etag).cacheControl(cache).build();
+        return ResponseEntity.ok().contentType(MediaType.parseMediaType("audio/wav"))
+                .eTag(etag).cacheControl(cache).body(voice.speech(text));
     }
 
     @PostMapping("/sessions/{id}/finish")

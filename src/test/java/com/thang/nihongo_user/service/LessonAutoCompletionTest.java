@@ -22,8 +22,18 @@ class LessonAutoCompletionTest {
     private final GrammarQuizAttemptRepository grammarAttempts = mock(GrammarQuizAttemptRepository.class);
     private final LessonCompletionRepository completions = mock(LessonCompletionRepository.class);
     private final LearningFeaturesService features = mock(LearningFeaturesService.class);
+    private final AiConversationRepository conversations = mock(AiConversationRepository.class);
+    private final WritingSubmissionRepository writings = mock(WritingSubmissionRepository.class);
     private final LessonAutoCompletion auto = new LessonAutoCompletion(courses, decks, grammar, progress, vocabulary,
-            grammarAttempts, completions, features);
+            grammarAttempts, completions, features, conversations, writings);
+    private static final int LINES = LessonAutoCompletion.CONVERSATION_LINES;
+    private static final java.time.LocalDateTime PRACTICED = java.time.LocalDateTime.of(2026, 11, 2, 10, 0);
+
+    /** The AI conversation and the composition of a lesson unit are done. */
+    private void practiced(Long courseId, int unit) {
+        when(conversations.firstLineAt("u", courseId, unit, 2 * LINES)).thenReturn(PRACTICED);
+        when(writings.firstPassedAt("u", courseId, unit, PASS)).thenReturn(PRACTICED);
+    }
     private static final int PASS = LessonAutoCompletion.PASS_PERCENT;
     private final Course n4 = course(42L, 4L), n3 = course(43L, 3L);
 
@@ -78,6 +88,7 @@ class LessonAutoCompletionTest {
         verify(features, never()).complete(any(), any(), anyBoolean());
 
         when(grammarAttempts.maxPassedTotal("u", 42L, "minna-g", 27, PASS)).thenReturn(3);
+        practiced(42L, 27);
         auto.afterQuiz("u", 42L, 27);
         verify(features).complete("u", 270L, true);
         verify(features, never()).complete("u", 999L, true);
@@ -85,6 +96,7 @@ class LessonAutoCompletionTest {
 
     @Test void anN3LessonNeedsOnlyTheGrammarQuiz() {
         when(grammarAttempts.maxPassedTotal("u", 43L, "try-g", 1, PASS)).thenReturn(2);
+        practiced(43L, 1);
         var status = auto.status("u", 43L, 10L);
         assertFalse(status.vocabularyRequired());
         assertTrue(status.completed(), "earlier attempts tick the lesson when it is opened");
@@ -108,12 +120,52 @@ class LessonAutoCompletionTest {
         var grammarAt = java.time.LocalDateTime.of(2026, 11, 3, 20, 0);
         when(vocabulary.firstPassedAt("u", 42L, "minna", 27, 2, PASS)).thenReturn(vocabularyAt);
         when(grammarAttempts.firstPassedAt("u", 42L, "minna-g", 27, 3, PASS)).thenReturn(grammarAt);
+        assertEquals(Optional.empty(), auto.passedAt("u", n4, 27), "conversation and writing not done yet");
+        practiced(42L, 27);
         assertEquals(Optional.of(grammarAt), auto.passedAt("u", n4, 27));
+        var writtenAt = grammarAt.plusDays(2);
+        when(writings.firstPassedAt("u", 42L, 27, PASS)).thenReturn(writtenAt);
+        assertEquals(Optional.of(writtenAt), auto.passedAt("u", n4, 27), "the last practice dates the lesson");
+        when(writings.firstPassedAt("u", 42L, 27, PASS)).thenReturn(PRACTICED);
 
         when(grammarAttempts.firstPassedAt("u", 42L, "minna-g", 27, 3, PASS)).thenReturn(null);
         assertEquals(Optional.empty(), auto.passedAt("u", n4, 27), "grammar not passed yet");
         assertEquals(Optional.empty(), auto.passedAt("u", n4, null), "no lesson number");
         assertEquals(Optional.empty(), auto.passedAt("u", n4, 28), "unit 28 has words but no grammar: still needs vocabulary");
+    }
+
+    @Test void quizzesAloneNoLongerFinishALesson() {
+        when(vocabulary.maxPassedTotal("u", 42L, "minna", 27, PASS)).thenReturn(2);
+        when(grammarAttempts.maxPassedTotal("u", 42L, "minna-g", 27, PASS)).thenReturn(3);
+        var status = auto.status("u", 42L, 270L);
+        assertTrue(status.conversationRequired());
+        assertTrue(status.writingRequired());
+        assertFalse(status.conversationDone());
+        assertFalse(status.writingDone());
+        assertFalse(status.completed());
+
+        when(conversations.firstLineAt("u", 42L, 27, 2 * LINES)).thenReturn(PRACTICED);
+        status = auto.status("u", 42L, 270L);
+        assertTrue(status.conversationDone());
+        assertFalse(status.completed(), "the composition is still missing");
+        verify(features, never()).complete(any(), any(), anyBoolean());
+
+        when(writings.firstPassedAt("u", 42L, 27, PASS)).thenReturn(PRACTICED);
+        status = auto.status("u", 42L, 270L);
+        assertTrue(status.completed());
+        assertTrue(status.writingDone());
+        verify(features).complete("u", 270L, true);
+    }
+
+    @Test void aUnitWithoutGrammarNeedsNoPractice() {
+        // Unit 28 has words but no grammar quiz: it cannot be chosen as a conversation or composition focus.
+        when(progress.lessons(4L)).thenReturn(List.of(
+                new com.thang.nihongo_user.repository.IStaffClient.LessonChecklistItem(280L, "第28課", 9L, 0)));
+        when(vocabulary.maxPassedTotal("u", 42L, "minna", 28, PASS)).thenReturn(1);
+        var status = auto.status("u", 42L, 280L);
+        assertFalse(status.conversationRequired());
+        assertFalse(status.writingRequired());
+        assertTrue(status.completed());
     }
 
     @Test void aLessonWithoutNumberKeepsTheManualTick() {

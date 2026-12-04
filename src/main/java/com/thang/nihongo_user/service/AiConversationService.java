@@ -64,6 +64,13 @@ public class AiConversationService {
     Clock clock = Clock.systemDefaultZone();
     @Value("${conversation.daily-turns:40}") int dailyTurns = 40;
     @Value("${conversation.daily-sessions:20}") int dailySessions = 20;
+    private LessonAutoCompletion autoCompletion;
+
+    /** Setter injection: lesson completion reads this service's tables, so it is optional here. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setAutoCompletion(LessonAutoCompletion autoCompletion) {
+        this.autoCompletion = autoCompletion;
+    }
 
     public AiConversationService(VocabularyDeckService decks, GrammarQuizService grammar,
                                  AiConversationRepository conversations, AiConversationTurnRepository turns,
@@ -184,6 +191,9 @@ public class AiConversationService {
         if (answer.path("goalReached").asBoolean(false) && !scenario.mission().isEmpty()) conversation.setGoalReached(true);
         conversation.setUpdatedAt(now);
         conversations.save(conversation);
+        // A conversation about a lesson counts toward finishing it ("Học xong").
+        if (autoCompletion != null && conversation.getUnit() != null && turnNumber >= LessonAutoCompletion.CONVERSATION_LINES)
+            autoCompletion.afterQuiz(userId, conversation.getCourseId(), conversation.getUnit());
         return view(conversation);
     }
 
@@ -203,6 +213,15 @@ public class AiConversationService {
         conversation.setUpdatedAt(LocalDateTime.now(clock));
         conversations.save(conversation);
         return new Hints(hints, MAX_HINTS - conversation.getHintCount());
+    }
+
+    /** Text of one of the AI's lines, for its audio; only the conversation's owner can hear it. */
+    public String speechText(String userId, String id, int seq) {
+        var conversation = owned(userId, id);
+        return turns.findByConversationIdOrderBySeqAsc(conversation.getId()).stream()
+                .filter(turn -> turn.getSeq() == seq && AiConversationTurn.AI.equals(turn.getRole()))
+                .map(AiConversationTurn::getText).findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy câu này."));
     }
 
     /** Ends the conversation and writes its review; finishing again returns the same review. */

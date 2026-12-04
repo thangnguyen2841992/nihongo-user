@@ -104,6 +104,11 @@ kokoro:
     uk: ${KOKORO_VOICE_UK:bf_emma}
     us: ${KOKORO_VOICE_US:af_heart}
 
+# Japanese speech of the AI conversation lines (local VOICEVOX engine; same cache as the staff service's examples).
+voicevox:
+  url: ${VOICEVOX_URL:http://127.0.0.1:50021}
+  cache-dir: ${VOICEVOX_CACHE_DIR:${user.home}/.nihongo/voicevox-cache}
+
 expense:
   events:
     enabled: ${EXPENSE_EVENTS_ENABLED:${wallet.events.enabled:true}}
