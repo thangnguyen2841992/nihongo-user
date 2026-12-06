@@ -76,6 +76,9 @@ gemini:
   model: ${GEMINI_MODEL:gemini-3.1-flash-lite}
   # Model dự phòng khi model chính quá tải (5xx) hoặc hết hạn mức (429). Để trống để tắt.
   fallback-model: ${GEMINI_FALLBACK_MODEL:gemini-3.5-flash-lite}
+  # Giới hạn request/ngày (RPD) của từng model, chép từ https://aistudio.google.com/rate-limit, ví dụ
+  # "gemini-3.1-flash-lite=500,gemini-3.5-flash-lite=500". Để trống thì màn hình chỉ hiện số đã dùng.
+  daily-limits: ${GEMINI_DAILY_LIMITS:}
 
 jwt:
   secret: ${JWT_SECRET:}

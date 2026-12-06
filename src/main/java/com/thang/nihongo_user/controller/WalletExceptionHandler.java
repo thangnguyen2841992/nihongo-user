@@ -9,7 +9,8 @@ import java.util.Map;
 
 @RestControllerAdvice(assignableTypes = {WalletController.class, NihongoUserRestController.class, StudyController.class,
         AdminCommerceController.class, PromotionQuoteController.class, LearningAnalyticsController.class,
-        SupportChatController.class, StaffSupportController.class})
+        SupportChatController.class, StaffSupportController.class,
+        AiConversationController.class, WritingPracticeController.class})
 public class WalletExceptionHandler {
     @ExceptionHandler(feign.FeignException.class)
     public ResponseEntity<?> upstream(feign.FeignException e) {
