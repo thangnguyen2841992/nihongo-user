@@ -39,4 +39,10 @@ public interface WordGameAttemptRepository extends JpaRepository<WordGameAttempt
             + " where a.courseId = :courseId and a.mode = :mode and a.submittedAt >= :since"
             + " group by a.userId having max(a.score) > :score")
     List<String> playersAbove(Long courseId, WordGameService.Mode mode, LocalDateTime since, int score);
+
+    /** Longest combo and best score of all the learner's rounds, for badges. */
+    interface Records { Integer getMaxCombo(); Integer getBestScore(); }
+
+    @Query("select max(a.maxCombo) as maxCombo, max(a.score) as bestScore from WordGameAttempt a where a.userId = :userId")
+    Records records(String userId);
 }

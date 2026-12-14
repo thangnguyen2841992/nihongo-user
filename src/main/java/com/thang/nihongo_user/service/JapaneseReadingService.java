@@ -63,6 +63,23 @@ public class JapaneseReadingService {
         return results.get(text, this::compute);
     }
 
+    /**
+     * The whole text in hiragana (kanji replaced by their reading), without spaces or punctuation: what the text
+     * sounds like, for comparing a spoken sentence with the one it should be.
+     */
+    public String kanaReading(String text) {
+        if (text == null || text.isBlank()) return "";
+        StringBuilder kana = new StringBuilder();
+        for (Token token : tokenizer().tokenize(text)) {
+            String reading = token.getReading();
+            String part = reading == null || reading.isEmpty() || "*".equals(reading) ? token.getSurface() : reading;
+            kana.append(toHiragana(part));
+        }
+        StringBuilder clean = new StringBuilder();
+        kana.codePoints().filter(c -> Character.isLetterOrDigit(c) || c == 'ー').forEach(clean::appendCodePoint);
+        return clean.toString();
+    }
+
     private List<Segment> compute(String text) {
         var segments = new ArrayList<Segment>();
         var plain = new StringBuilder();

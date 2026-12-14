@@ -14,4 +14,5 @@ public interface WrongAnswerRepository extends JpaRepository<WrongAnswer, Long> 
     org.springframework.data.domain.Page<WrongAnswer> findByUserIdOrderByUpdatedAtDescIdDesc(String userId, org.springframework.data.domain.Pageable pageable);
     List<WrongAnswer> findByUserIdOrderByUpdatedAtDesc(String userId);
     List<WrongAnswer> findByUserIdAndLessonId(String userId, Long lessonId);
+    long countByUserId(String userId);
 }

@@ -17,6 +17,9 @@ import java.text.Normalizer;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
+import java.time.Duration;
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 
 /**
  * Vocabulary flashcards of a course's textbook: Mimi Kara Oboeru N3 for N3 courses, Minna no Nihongo Shokyu II
@@ -31,6 +34,19 @@ public class VocabularyDeckService {
     private final IStaffClient staff;
     private final Deck mimiKaraN3;
     private final Deck minnaN4;
+    /*
+     * Whether a level is N4, by level id. Lesson auto-completion asks once per lesson (and the recount once per learner
+     * and lesson), so without this every check was an HTTP call to staff-service. A level's name rarely changes:
+     * "yes" is kept for an hour; "no" only for a minute, because a learner who sees no published book yet gets "no".
+     */
+    private final Cache<Long, Boolean> n4Levels = Caffeine.newBuilder().maximumSize(200)
+            .expireAfter(new com.github.benmanes.caffeine.cache.Expiry<Long, Boolean>() {
+                public long expireAfterCreate(Long level, Boolean n4, long now) {
+                    return (n4 ? Duration.ofHours(1) : Duration.ofMinutes(1)).toNanos();
+                }
+                public long expireAfterUpdate(Long level, Boolean n4, long now, long left) { return expireAfterCreate(level, n4, now); }
+                public long expireAfterRead(Long level, Boolean n4, long now, long left) { return left; }
+            }).build();
 
     public VocabularyDeckService(ICourseRepository courses, IUserSubscriptionRepository subscriptions,
                                  IStaffClient staff, ObjectMapper mapper) throws IOException {
@@ -87,17 +103,21 @@ public class VocabularyDeckService {
         String name = course.getCourseName() == null ? "" : Normalizer.normalize(course.getCourseName(), Normalizer.Form.NFKC);
         if (N4_NAME.matcher(name).find()) return minnaN4;
         if (course.getLevelId() == null) return null;
-        try {
-            // The level id behind "N4" is data; the course's books carry the level name.
-            var books = staff.getBooksByLevel(course.getLevelId());
-            if (books != null && books.stream().anyMatch(book ->
-                    book.getLevelName() != null && book.getLevelName().trim().toUpperCase(Locale.ROOT).equals("N4"))) {
-                return minnaN4;
+        Boolean n4 = n4Levels.getIfPresent(course.getLevelId());
+        if (n4 == null) {
+            try {
+                // The level id behind "N4" is data; the course's books carry the level name.
+                var books = staff.getBooksByLevel(course.getLevelId());
+                n4 = books != null && books.stream().anyMatch(book ->
+                        book.getLevelName() != null && book.getLevelName().trim().toUpperCase(Locale.ROOT).equals("N4"));
+                n4Levels.put(course.getLevelId(), n4);
+            } catch (RuntimeException unavailable) {
+                // Not cached: the next check asks again.
+                log.warn("Cannot read the level of course {}: {}", course.getCourseId(), unavailable.toString());
+                return null;
             }
-        } catch (RuntimeException unavailable) {
-            log.warn("Cannot read the level of course {}: {}", course.getCourseId(), unavailable.toString());
         }
-        return null;
+        return n4 ? minnaN4 : null;
     }
 
     public record Card(int number, int unit, String word, String reading, String meaning,

@@ -79,6 +79,14 @@ public class WordGameService {
     java.time.Clock clock = java.time.Clock.systemDefaultZone();
     Random random = new SecureRandom();
 
+    private org.springframework.context.ApplicationEventPublisher gameEvents;
+
+    /** Setter injection: XP rewards are optional (unit tests build this service by hand). */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setGameEvents(org.springframework.context.ApplicationEventPublisher gameEvents) {
+        this.gameEvents = gameEvents;
+    }
+
     /** Time allowed for one question: grammar questions have a sentence to read, so they get longer. */
     public static int timeLimitMs(Mode mode) {
         return mode == Mode.GRAMMAR ? 10_000 : 5_000;
@@ -95,6 +103,30 @@ public class WordGameService {
         return new Summary(attempts.scores(userId, courseId).stream()
                 .map(s -> new ModeScore(s.getMode(), s.getAttempts(), s.getBestScore(), s.getLastPlayedAt()))
                 .toList());
+    }
+
+    // ------------------------------------------------------------ for duels
+
+    /** A question with its answer, for other server-run games (duels). */
+    public record PlayQuestion(String ref, String kind, String prompt, String question, String promptLang,
+                               String optionLang, List<String> options, String answer, String note) {}
+
+    /**
+     * {@code count} questions of a mode from the course's deck or grammar bank, with the same access checks as a
+     * round of this game.
+     */
+    public List<PlayQuestion> questionsFor(String userId, Long courseId, Mode mode, int count) {
+        if (mode == null) throw bad("Chọn chế độ chơi.");
+        List<WordGameQuestions.Question> questions = mode == Mode.GRAMMAR
+                ? WordGameQuestions.grammar(grammar.bank(userId, courseId).questions(), null, count, random)
+                : WordGameQuestions.cards(decks.get(userId, courseId).cards(), mode, null, count, random);
+        return questions.stream().map(q -> new PlayQuestion(q.ref(), q.kind().name(), q.prompt(), q.question(),
+                q.promptLang(), q.optionLang(), q.options(), q.answer(), q.note())).toList();
+    }
+
+    /** Whether a chosen option is the answer (same comparison as the game). */
+    public static boolean sameAnswer(String chosen, String answer) {
+        return chosen != null && !chosen.isBlank() && normalize(chosen).equals(normalize(answer));
     }
 
     // ------------------------------------------------------------------ round
@@ -216,6 +248,9 @@ public class WordGameService {
         attempt.setSubmittedAt(LocalDateTime.now(clock));
         var saved = attempts.save(attempt);
         session.setAttemptId(saved.getId());
+        com.thang.nihongo_user.gamification.GameEvents.award(gameEvents, session.getUserId(), "wordgame:" + saved.getId(),
+                com.thang.nihongo_user.gamification.XpKind.WORD_GAME, 10 + session.getCorrect(),
+                attempt.getSubmittedAt().toLocalDate());
         session.setFinishedAt(attempt.getSubmittedAt());
         return result(session, graded, previousBest >= 0 && session.getScore() > previousBest,
                 Math.max(previousBest, session.getScore()));

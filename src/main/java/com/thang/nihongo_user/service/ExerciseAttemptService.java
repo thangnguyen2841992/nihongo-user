@@ -20,6 +20,9 @@ public class ExerciseAttemptService {
  // Remote grading runs before any DB transaction starts, so no pooled connection or lock is held while waiting.
  private TransactionOperations transactions=TransactionOperations.withoutTransaction();
  @Autowired(required=false) void setTransactionManager(PlatformTransactionManager manager){transactions=new TransactionTemplate(manager);}
+ private org.springframework.context.ApplicationEventPublisher gameEvents;
+ /** Setter injection: XP rewards are optional (unit tests build this service by hand). */
+ @Autowired(required=false) void setGameEvents(org.springframework.context.ApplicationEventPublisher gameEvents){this.gameEvents=gameEvents;}
  public ExerciseGrade submit(String userId,SubmitLessonResultRequest request) {
   if (request.getSubmissionId() != null) {
    var existing = attempts.findByUserIdAndSubmissionId(userId, request.getSubmissionId());
@@ -39,7 +42,7 @@ public class ExerciseAttemptService {
  }
 
  private ExerciseGrade persist(String userId, SubmitLessonResultRequest request, ExerciseGrade grade, ExerciseGrade result, int unanswered) {
-  attempts.saveAndFlush(UserExerciseAttempt.builder().userId(userId).lessonId(request.getLessonId())
+  var saved = attempts.saveAndFlush(UserExerciseAttempt.builder().userId(userId).lessonId(request.getLessonId())
    .submissionId(request.getSubmissionId()).snapshot(new com.thang.nihongo_user.model.AttemptSnapshot(Map.copyOf(request.getAnswers()), result))
    .totalQuestion(result.totalQuestion()).correctCount(result.correctCount()).wrongCount(result.wrongCount()).unansweredCount(unanswered)
    .score(100.0*grade.correctCount()/grade.totalQuestion()).submittedAt(LocalDateTime.now()).build());
@@ -62,6 +65,9 @@ public class ExerciseAttemptService {
    }
   }
   wrongAnswers.deleteAll(previous.values());
+  if (saved != null && saved.getUserExerciseAttemptId() != null)
+   com.thang.nihongo_user.gamification.GameEvents.award(gameEvents, userId, "lesson-attempt:" + saved.getUserExerciseAttemptId(),
+           com.thang.nihongo_user.gamification.XpKind.LESSON, 10 + result.correctCount(), java.time.LocalDate.now());
   return result;
  }
 

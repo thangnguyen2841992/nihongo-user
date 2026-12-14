@@ -28,6 +28,14 @@ public class StudyProgressService {
 
     static final int STREAK_HISTORY_DAYS = 400;
 
+    private com.thang.nihongo_user.gamification.XpEventRepository xpEvents;
+
+    /** Days with XP (games, AI conversation, streak freezes) also keep the streak; optional for hand-built tests. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setXpEvents(com.thang.nihongo_user.gamification.XpEventRepository xpEvents) {
+        this.xpEvents = xpEvents;
+    }
+
     public Goal goal(String userId) {
         var p = preferences.findById(userId).orElseGet(StudyPreference::new);
         return new Goal(p.getDailyCards(), p.getDailyAttempts(), p.isRemindersEnabled());
@@ -57,6 +65,7 @@ public class StudyProgressService {
         // Streaks only need recent history; bounding it keeps the dashboard cost flat as accounts age.
         LocalDate since = today.minusDays(STREAK_HISTORY_DAYS);
         TreeSet<LocalDate> dates = new TreeSet<>(attempts.activeDates(userId, since.atStartOfDay())); dates.addAll(activities.activeDates(userId, since));
+        if (xpEvents != null) dates.addAll(xpEvents.activeDates(userId, since));
         int[] streaks = streaks(dates, today);
         List<Trend> trend = attempts.trendBetween(userId, today.minusDays(29).atStartOfDay(), today.plusDays(1).atStartOfDay()).stream()
                 .map(t -> new Trend(t.getDay(), t.getAttempts(), t.getAverageScore() == null ? 0 : t.getAverageScore())).toList();
@@ -74,7 +83,7 @@ public class StudyProgressService {
     }
 
     // An activity streak includes today or yesterday; an unfinished day does not erase yesterday's streak.
-    static int[] streaks(SortedSet<LocalDate> dates, LocalDate today) {
+    public static int[] streaks(SortedSet<LocalDate> dates, LocalDate today) {
         int longest = 0, run = 0; LocalDate previous = null;
         for (LocalDate date : dates) {
             if (date.isAfter(today)) continue;

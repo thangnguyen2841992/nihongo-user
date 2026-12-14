@@ -17,6 +17,14 @@ public class StudyService {
 
     public enum Rating { AGAIN, HARD, GOOD, EASY }
 
+    private org.springframework.context.ApplicationEventPublisher gameEvents;
+
+    /** Setter injection: XP rewards are optional (unit tests build this service by hand). */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setGameEvents(org.springframework.context.ApplicationEventPublisher gameEvents) {
+        this.gameEvents = gameEvents;
+    }
+
     @Transactional
     public StudyCard reviewRated(String userId, Long id, Rating rating) {
         if (rating == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chọn mức độ ghi nhớ");
@@ -31,6 +39,8 @@ public class StudyService {
         card.setDueAt(rating == Rating.AGAIN ? now.plusMinutes(10)
                 : rating == Rating.HARD ? now.plusHours(interval * 12L) : now.plusDays(interval));
         activity.record(userId, "card:" + id, now.toLocalDate());
+        com.thang.nihongo_user.gamification.GameEvents.award(gameEvents, userId, "card:" + id + ":" + now.toLocalDate(),
+                com.thang.nihongo_user.gamification.XpKind.CARD, 2, now.toLocalDate());
         return cards.save(card);
     }
 
