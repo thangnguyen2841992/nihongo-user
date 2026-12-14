@@ -81,6 +81,22 @@ class VocabularyDeckServiceTest {
         assertEquals("N4", service.get("owner", 42L).level());
     }
 
+    @Test void asksStaffForTheLevelOnceForManyLessons() {
+        var course = n3(); course.setLevelId(7L); course.setCourseName("Sơ cấp 2");
+        var book = new BookResponse(); book.setLevelName("N4");
+        when(staff.getBooksByLevel(7L)).thenReturn(List.of(book));
+        for (int lesson = 0; lesson < 25; lesson++) assertEquals("N4", service.forCourse(course).level());
+        verify(staff, times(1)).getBooksByLevel(7L);
+    }
+
+    @Test void aFailedLevelLookupIsNotRemembered() {
+        var course = n3(); course.setLevelId(7L); course.setCourseName("Sơ cấp 2");
+        var book = new BookResponse(); book.setLevelName("N4");
+        when(staff.getBooksByLevel(7L)).thenThrow(new RuntimeException("down")).thenReturn(List.of(book));
+        assertNull(service.forCourse(course));
+        assertEquals("N4", service.forCourse(course).level());
+    }
+
     private Course n3() {
         return Course.builder().courseId(42L).levelId(3L).active(CourseStatus.ACTIVE).build();
     }

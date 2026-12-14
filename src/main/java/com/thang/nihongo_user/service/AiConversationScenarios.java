@@ -14,7 +14,22 @@ public final class AiConversationScenarios {
      * @param mission     what the learner should get done (Vietnamese); empty for free talk
      */
     public record Scenario(String id, String title, String icon, String setting, String aiRole, String learnerRole,
-                           String mission) {}
+                           String mission, boolean quest, String secret) {
+        /** An everyday scene: the mission is shown to the learner and nothing is hidden. */
+        public Scenario(String id, String title, String icon, String setting, String aiRole, String learnerRole,
+                        String mission) {
+            this(id, title, icon, setting, aiRole, learnerRole, mission, false, "");
+        }
+    }
+
+    /**
+     * A mystery quest: the AI knows a secret (in English, never shown to the learner) and gives clues only when the
+     * learner asks for them in Japanese. The mission is solved when the learner states the answer.
+     */
+    static Scenario quest(String id, String title, String icon, String setting, String aiRole, String learnerRole,
+                          String mission, String secret) {
+        return new Scenario(id, title, icon, setting, aiRole, learnerRole, mission, true, secret);
+    }
 
     public static final String FREE = "FREE";
 
@@ -59,6 +74,34 @@ public final class AiConversationScenarios {
                     "Two friends chat casually about plans for the weekend. Casual (plain) Japanese is fine.",
                     "Bạn thân người Nhật", "Bạn",
                     "Rủ bạn đi chơi cuối tuần, thống nhất được nơi đi và giờ hẹn."),
+            quest("MYSTERY_CAKE", "Ai đã ăn bánh?", "bi-search",
+                    "At a Japanese share house, the cake in the fridge has disappeared. The housemate in the scene knows "
+                            + "what happened and talks with the learner, who plays a detective.",
+                    "Bạn cùng nhà (biết manh mối)", "Thám tử",
+                    "Hỏi bằng tiếng Nhật để tìm ra ai đã ăn bánh và vì sao, rồi nói ra kết luận của bạn.",
+                    "Kenta, the youngest housemate, ate the cake at 2 a.m. because he came home hungry from his part-time "
+                            + "job. Clues you may reveal one at a time, only when asked about them: there were crumbs on "
+                            + "the stairs to the second floor; someone came home very late last night; the person works "
+                            + "at a ramen shop until midnight; Kenta's room is on the second floor. Do not name Kenta "
+                            + "unless the learner guesses him."),
+            quest("LOST_ITEM", "Đồ thất lạc ở nhà ga", "bi-backpack",
+                    "At the lost-and-found counter of a big Tokyo station. Many items were handed in today.",
+                    "Nhân viên quầy đồ thất lạc", "Người làm mất đồ",
+                    "Mô tả món đồ bạn làm mất (màu, kích thước, bên trong có gì, mất ở đâu, lúc nào) để nhân viên "
+                            + "tìm ra và cho biết bạn nhận lại ở đâu.",
+                    "The learner lost a small blue backpack with a Japanese textbook and a water bottle inside, on the "
+                            + "Yamanote line around 9 a.m. It was handed in and is kept at the office next to the north "
+                            + "exit. Only confirm you found it after the learner has described at least three details "
+                            + "(color, size, contents, line or time); then tell them where to pick it up."),
+            quest("SECRET_GIFT", "Đoán món quà bí mật", "bi-gift",
+                    "Two friends chat. The friend has bought a birthday present for the learner and plays a guessing "
+                            + "game: the learner may ask yes/no questions in Japanese.",
+                    "Bạn thân giữ bí mật món quà", "Bạn",
+                    "Đặt câu hỏi có/không bằng tiếng Nhật để đoán ra món quà là gì.",
+                    "The present is a furoshiki (Japanese wrapping cloth) with a cat pattern. Answer the learner's "
+                            + "yes/no questions honestly but briefly; it is made of cloth, it is square, you can use it "
+                            + "to wrap or carry things, it is traditional Japanese, it has animals on it. Never say the "
+                            + "word ふろしき before the learner guesses it."),
             new Scenario(FREE, "Trò chuyện tự do", "bi-chat-dots",
                     "A friendly free conversation about daily life, hobbies, studying Japanese or any topic the learner brings up.",
                     "Bạn trò chuyện người Nhật", "Bạn", ""));

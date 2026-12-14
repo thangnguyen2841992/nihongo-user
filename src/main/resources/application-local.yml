@@ -5,3 +5,9 @@ FRONTEND_ORIGIN: http://localhost:5173,http://127.0.0.1:5173
 spring:
   config:
     import: "optional:file:./.local/shared.properties,optional:file:../.local/shared.properties,optional:file:./.local/gemini.properties,optional:file:../.local/gemini.properties"
+  # Local only: when Kafka is not running, checking topics at startup used to block for ~20 s
+  # (10 s operation timeout + 10 s admin close timeout). Fail fast instead; clients keep reconnecting in the background.
+  kafka:
+    admin:
+      operation-timeout: 2s
+      close-timeout: 1s

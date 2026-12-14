@@ -20,6 +20,21 @@ public class WrongAnswerPracticeService {
     private final StudyActivityService activity;
     public record Result(boolean correct, String correctAnswer) {}
 
+    private org.springframework.context.ApplicationEventPublisher gameEvents;
+    private com.thang.nihongo_user.gamification.BossService boss;
+
+    /** A fixed wrong answer hits this week's boss; optional for hand-built tests. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setBoss(com.thang.nihongo_user.gamification.BossService boss) {
+        this.boss = boss;
+    }
+
+    /** Setter injection: XP rewards are optional (unit tests build this service by hand). */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setGameEvents(org.springframework.context.ApplicationEventPublisher gameEvents) {
+        this.gameEvents = gameEvents;
+    }
+
     // Remote grading runs before the row lock and DB transaction, so no pooled connection waits on staff-service.
     private TransactionOperations transactions = TransactionOperations.withoutTransaction();
     @Autowired(required = false) void setTransactionManager(PlatformTransactionManager manager) { transactions = new TransactionTemplate(manager); }
@@ -40,7 +55,12 @@ public class WrongAnswerPracticeService {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Câu hỏi đã thay đổi. Hãy tải lại bài học");
             var now = LocalDateTime.now();
             activity.record(userId, "wrong:" + exerciseId, now.toLocalDate());
-            if (correct.equals(answer)) wrongAnswers.delete(wrong);
+            com.thang.nihongo_user.gamification.GameEvents.award(gameEvents, userId, "wrong:" + exerciseId + ":" + now.toLocalDate(),
+                    com.thang.nihongo_user.gamification.XpKind.WRONG_PRACTICE, 3, now.toLocalDate());
+            if (correct.equals(answer)) {
+                wrongAnswers.delete(wrong);
+                if (boss != null) boss.hit(userId);
+            }
             else { wrong.setChosenAnswer(answer); wrong.setCorrectAnswer(correct); wrong.setUpdatedAt(now); wrongAnswers.save(wrong); }
             return new Result(correct.equals(answer), correct);
         });

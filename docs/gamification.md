@@ -1,0 +1,114 @@
+# Thi đua: XP, nhiệm vụ, huy hiệu, Boss tuần, giải đấu, hành trình, đấu 1–1, shadowing
+
+Mã nằm trong package `com.thang.nihongo_user.gamification`. Production chạy `docs/sql/gamification-migration.sql`
+trước khi bật bản mới (schema `ddl-auto: validate`).
+
+## XP
+
+- Mọi phần thưởng là một dòng `game_xp_event` với `source_key` duy nhất theo học viên, nên cùng một việc không được
+  thưởng hai lần. Tổng XP nằm ở `game_profile.total_xp`.
+- Các tính năng cũ chỉ phát `GameEvents.XpEarned`; `XpLedger.Listener` ghi sau khi giao dịch của tính năng đó commit,
+  trong giao dịch riêng. Lỗi ghi XP không bao giờ làm hỏng thao tác học.
+- Nguồn XP: ôn thẻ 2, luyện lại câu sai 3, nộp bài tập 10 + số câu đúng, ván Game phản xạ 10 + số câu đúng, mỗi câu
+  hội thoại AI 3, hoàn thành nhiệm vụ AI 20 (nhiệm vụ bí ẩn 40), nhiệm vụ ngày 10 mỗi cái + 20 khi xong cả ba, hạ Boss
+  50, đấu 1–1 10 (thắng thêm 30), mỗi chặng hành trình 20, mỗi câu shadowing đạt 3 (tối đa 30 câu/ngày).
+- Cấp độ: cần `25·(cấp−1)²` XP để đạt cấp đó.
+
+## Nhiệm vụ ngày, chuỗi và băng giữ chuỗi
+
+- `POST /api/nihongo-user/game/today` (navbar gọi khi tải app và khi chuyển trang, tối đa mỗi phút một lần): trả về
+  XP, chuỗi, nhiệm vụ; đồng thời thưởng nhiệm vụ đã xong, cấp huy hiệu mới, dùng/nhận băng, ghi danh giải đấu tuần.
+- Ba nhiệm vụ mỗi ngày: luôn có "Kiếm 50 XP" (không tính XP thưởng nhiệm vụ) và 2 nhiệm vụ chọn theo học viên + ngày.
+- Ngày có XP cũng giữ chuỗi (cả trên dashboard cũ). Học 7 ngày liên tiếp được 1 băng, giữ tối đa 2. Khi quay lại sau
+  khi lỡ N ngày mà còn ≥ N băng, băng được dùng (ghi `freeze:<ngày>` 0 XP) và chuỗi tiếp tục.
+
+## Huy hiệu
+
+`Badge` liệt kê 20 huy hiệu và luật của chúng. Huy hiệu được chấm khi đọc `today`/`profile`; huy hiệu hành trình do
+trang hành trình cấp. `POST /game/badges/seen` đánh dấu đã thông báo.
+
+## Boss tuần (`GET/POST /game/boss`)
+
+Mỗi tuần (thứ Hai–Chủ nhật) học viên có ≥ 3 câu sai được triệu hồi một boss, máu = số câu sai (tối đa 10). Mỗi câu sai
+được sửa đúng trong tuần (qua `WrongAnswerPracticeService`, ở bất kỳ trang nào) là một đòn. Server đếm đòn.
+
+## Giải đấu tuần (`GET /game/league`)
+
+Nhóm tối đa 20 người cùng hạng (Đồng → Kim cương), xếp theo XP trong tuần. Hết tuần: top 5 có XP lên hạng, 5 người cuối
+xuống hạng (chỉ nhóm > 10 người, không xuống dưới Đồng). Kết quả tuần trước được tính khi học viên vào tuần mới.
+Tên hiển thị lấy từ `LearnerNameClient` như bảng xếp hạng Game phản xạ.
+
+## Hành trình (`GET /game/journey/{courseId}`)
+
+Các bài của khóa (theo `CourseProgressService`) rải đều từ Tokyo tới Okinawa (13 thành phố). Đến thành phố nào thì mở
+tình huống hội thoại AI ở đó (`?scenario=` trên trang hội thoại AI).
+
+## Nhiệm vụ bí ẩn (hội thoại AI)
+
+`AiConversationScenarios` có thêm 3 tình huống `quest`: AI giữ một bí mật (chỉ có trong prompt) và chỉ gợi ý khi được
+hỏi bằng tiếng Nhật; `goalReached` khi học viên nói ra đáp án. Giao diện cho 1–3 sao theo số câu đã dùng.
+
+## Đấu 1–1 (`/api/nihongo-user/courses/{courseId}/duels`)
+
+Người tạo nhận mã 6 ký tự; bạn cùng khóa nhập mã để vào. 10 câu, 10 giây mỗi câu, server gửi từng câu, tính giờ và chấm
+như Game phản xạ (`100 − 50·thời gian/giới hạn`). Mỗi thay đổi gửi thông báo tới `/user/queue/duel` của cả hai (đã thêm
+vào `WalletSocketAuthorization`); trình duyệt đọc lại qua HTTP, và hỏi định kỳ khi socket không kết nối được. Phòng chờ
+hết hạn sau 15 phút; trận bỏ dở tự kết thúc khi hết thời gian.
+
+## Shadowing (`/api/nihongo-user/courses/{courseId}/shadowing`)
+
+Câu mẫu lấy từ câu ví dụ của bộ từ vựng và câu ngữ pháp (điền đáp án vào chỗ trống). Audio qua VOICEVOX (trình duyệt tự
+đọc khi không có). Trình duyệt nhận dạng giọng nói (Web Speech API, cần Chrome/Edge) và gửi chữ nghe được; server đổi cả
+hai sang kana bằng Kuromoji (`JapaneseReadingService.kanaReading`) rồi chấm theo khoảng cách chỉnh sửa. Từ 60 điểm là đạt.
+Lưu ý: chữ nghe được do trình duyệt gửi lên, nên điểm shadowing chỉ dùng để luyện và thưởng XP nhỏ có giới hạn ngày.
+
+Chính tả (`POST .../shadowing/dictations`): nghe câu mẫu rồi gõ lại; server so kana như shadowing, từ 80 điểm là đạt,
+3 XP mỗi câu, tối đa 30 XP/ngày. Mở bằng `?mode=dictation` trên trang Shadowing.
+
+## Luyện viết kanji (`POST /game/practice/kanji`)
+
+Trang `/course/:courseId/kanji-writing`: học viên vẽ từng nét, trình duyệt so với nét mẫu KanjiVG
+(`public/kanji-strokes/<mã hex>.json`, 819 chữ, giấy phép CC BY-SA 3.0, xem `LICENSE.txt` cùng thư mục) về hướng, vị trí
+và thứ tự. Viết xong một chữ với tối đa 3 lỗi được 2 XP, tối đa 40 XP/ngày. Tạo lại dữ liệu nét bằng
+`node scripts/build-kanji-strokes.mjs <thư mục svg KanjiVG>`.
+
+## Sự kiện theo mùa
+
+`SeasonalEvents`: Tết (theo âm lịch, 2026–2030), Hanami 25/3–10/4, Tanabata 1–7/7, Momiji 10–24/11, Shōgatsu 29/12–3/1.
+Trong sự kiện mọi XP nhân đôi (băng giữ chuỗi vẫn 0 XP); đạt 200 XP trong thời gian sự kiện nhận huy hiệu của sự kiện.
+Thẻ trạng thái và trang Thi đua hiện sự kiện đang diễn ra.
+
+## Xu và cửa hàng (`/game/shop`)
+
+Mỗi XP kiếm được cũng cộng 1 xu (`game_profile.coins`). Xu mua khung avatar và danh hiệu (`Cosmetic`), mua một lần, đổi
+trang bị bất cứ lúc nào: `POST /shop/{code}/buy`, `/shop/{code}/equip`, `/shop/unequip/{FRAME|TITLE}`. Khung hiện ở avatar
+trên thanh điều hướng, danh hiệu hiện trong bảng giải đấu.
+
+## Bạn bè (`/game/friends`)
+
+Mỗi người có mã bạn 6 ký tự. Gửi lời mời bằng mã, bên kia chấp nhận; xóa được từ cả hai phía. Có thể mời bạn đấu 1–1
+(`createDuel` với `friendId`): chỉ người được mời vào được phòng đó, và họ nhận thông báo INVITE qua `/user/queue/duel`.
+Huy hiệu `FRIENDS_3` khi có 3 bạn.
+
+## Báo cáo tuần và nhắc giữ chuỗi qua email
+
+`ReportJobs` (giờ Việt Nam): thứ Hai 8:05 xếp báo cáo tuần trước, 19:30 hằng ngày xếp nhắc nhở cho người có chuỗi ≥ 3 ngày
+mà hôm nay chưa học. Sự kiện `StudyReportEvent` ghi vào `game_report_outbox` (id cố định theo người/tuần/ngày nên chạy lại
+không gửi trùng) rồi đẩy lên Kafka `study.events.v1`. nihongo-notification đọc topic đó (`study.mail.enabled`), chống trùng
+bằng `study_mail_inbox` và gửi mail. Tôn trọng `StudyPreference.remindersEnabled`; cần email trong JWT (lưu vào
+`game_profile.email` khi học viên mở app).
+
+## Tối ưu
+
+- Trạng thái hôm nay (`/game/today`) cache 2 phút theo người, xóa cache mỗi khi có XP mới hay đổi trang bị.
+- Tên học viên (giải đấu, đấu 1–1) cache 30 phút; câu shadowing cache theo khóa học.
+- Hành trình đọc các mốc đã thưởng bằng một truy vấn thay vì mỗi mốc một truy vấn.
+- Giao diện dùng chung một kết nối websocket cho mỗi đường dẫn (`authenticatedRealtime.ts`).
+- Chạy local không có Kafka: `spring.kafka.admin` hết thời gian chờ sau 2 giây thay vì treo lúc khởi động.
+
+## Nâng cấp cơ sở dữ liệu
+
+- `docs/sql/gamification-migration.sql`: chạy phần "upgrade" nếu đã chạy bản phase 1 (thêm cột xu, trang bị, mã bạn,
+  email, `invited_uuid`; bảng `game_cosmetic`, `game_friendship`, `game_report_outbox`; xu ban đầu = tổng XP).
+- nihongo-notification: `docs/sql/study-mail-migration.sql` (bảng `study_mail_inbox`).
+- common-events có lớp mới `StudyReportEvent`: cần `mvn install` lại common-events trước khi chạy hai service.

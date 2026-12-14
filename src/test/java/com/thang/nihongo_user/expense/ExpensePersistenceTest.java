@@ -15,6 +15,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.util.AopTestUtils;
 import org.springframework.transaction.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import java.nio.charset.StandardCharsets;
@@ -52,7 +53,10 @@ class ExpensePersistenceTest {
 
     @BeforeEach void reset() {
         outbox.deleteAll(); expenses.deleteAll(); budgets.deleteAll(); previews.deleteAll();
-        service.clock = NOV_2026; alerts.clock = NOV_2026; imports.clock = NOV_2026;
+        // The services are transactional proxies: the clock has to be set on the beans behind them.
+        AopTestUtils.<ExpenseService>getTargetObject(service).clock = NOV_2026;
+        AopTestUtils.<BudgetAlertService>getTargetObject(alerts).clock = NOV_2026;
+        AopTestUtils.<ExpenseImportService>getTargetObject(imports).clock = NOV_2026;
     }
 
     ExpenseRequest spend(long amount, String day) { return new ExpenseRequest(amount, LocalDate.parse(day), ExpenseCategory.AN_UONG, "  cơm   trưa "); }
@@ -157,7 +161,7 @@ class ExpensePersistenceTest {
     @Test void expiredPreviewCannotBeConfirmed() {
         var file = new MockMultipartFile("file", "a.csv", "text/csv", "Ngày,Số tiền\n1/11/2026,1000\n".getBytes(StandardCharsets.UTF_8));
         var preview = imports.preview("u1", file);
-        imports.clock = Clock.offset(NOV_2026, Duration.ofMinutes(16));
+        AopTestUtils.<ExpenseImportService>getTargetObject(imports).clock = Clock.offset(NOV_2026, Duration.ofMinutes(16));
         assertEquals(410, assertThrows(ResponseStatusException.class,
             () -> imports.confirm("u1", null, new ImportConfirmRequest(preview.previewId(), List.of(2)))).getStatusCode().value());
     }

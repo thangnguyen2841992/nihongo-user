@@ -215,4 +215,15 @@ class AiConversationServiceTest {
         // 2026-12-04 00:00 in Vietnam is 2026-12-03 17:00 UTC.
         assertEquals(LocalDateTime.of(2026, 12, 3, 17, 0), service.startOfToday());
     }
+
+    @Test void mysteryQuestsKeepTheirSecretInThePromptOnly() {
+        var quest = AiConversationScenarios.find("MYSTERY_CAKE").orElseThrow();
+        assertTrue(quest.quest());
+        assertTrue(AiConversationService.secretRules(quest).contains("Kenta"));
+        assertFalse(quest.mission().contains("Kenta"), "the learner's mission must not give the answer away");
+        var everyday = AiConversationScenarios.find("KONBINI").orElseThrow();
+        assertFalse(everyday.quest());
+        assertEquals("", AiConversationService.secretRules(everyday));
+        assertEquals(3, AiConversationScenarios.ALL.stream().filter(AiConversationScenarios.Scenario::quest).count());
+    }
 }
