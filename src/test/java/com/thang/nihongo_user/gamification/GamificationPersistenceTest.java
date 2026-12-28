@@ -44,6 +44,21 @@ class GamificationPersistenceTest {
         ledger.award(new GameEvents.XpEarned(user, key, kind, xp, day));
     }
 
+    @Test void todayCarriesTheRealmAndLoadsWithoutIt() {
+        GamificationService target = org.springframework.test.util.AopTestUtils.getTargetObject(game);
+        var trials = org.mockito.Mockito.mock(TrialService.class);
+        org.mockito.Mockito.when(trials.brief("r1")).thenReturn(new TrialService.Brief(Realm.LUYEN_KHI.view(95), true, false));
+        org.mockito.Mockito.when(trials.brief("r2")).thenThrow(new IllegalStateException("down"));
+        target.setTrials(trials);
+        try {
+            assertEquals("Luyện Khí tầng 13 · viên mãn", game.today("r1").realm().fullName());
+            assertTrue(game.today("r1").tribulationReady(), "also from the cache");
+            assertNull(game.today("r2").realm());
+        } finally {
+            target.setTrials(null);
+        }
+    }
+
     @Test void sameSourceIsRewardedOnceAndTotalsAddUp() {
         assertTrue(ledger.award(new GameEvents.XpEarned("u", "card:1:2026-12-11", XpKind.CARD, 2, TODAY)));
         assertFalse(ledger.award(new GameEvents.XpEarned("u", "card:1:2026-12-11", XpKind.CARD, 2, TODAY)));

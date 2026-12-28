@@ -9,6 +9,10 @@ import java.util.List;
 import java.util.Optional;
 
 public interface AiConversationRepository extends JpaRepository<AiConversation, String> {
+    /** Finished conversations of the courses in which the learner spoke at least {@code turns} lines. */
+    @Query("select count(c) from AiConversation c where c.userId = :userId and c.courseId in :courseIds"
+            + " and c.status = 'FINISHED' and c.learnerTurns >= :turns")
+    long countFinished(String userId, java.util.Collection<Long> courseIds, int turns);
     Optional<AiConversation> findByIdAndUserId(String id, String userId);
     long countByUserIdAndCreatedAtGreaterThanEqual(String userId, LocalDateTime since);
     List<AiConversation> findTop10ByUserIdAndCourseIdOrderByUpdatedAtDesc(String userId, Long courseId);

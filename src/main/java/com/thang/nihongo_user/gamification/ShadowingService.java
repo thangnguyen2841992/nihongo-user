@@ -140,7 +140,7 @@ public class ShadowingService {
     }
 
     /** Similarity of two kana strings, 0–100 (edit distance relative to the expected length). */
-    static int score(String expected, String heard) {
+    public static int score(String expected, String heard) {
         if (expected.isEmpty()) return 0;
         if (heard.isEmpty()) return 0;
         int distance = distance(expected, heard);
@@ -163,7 +163,7 @@ public class ShadowingService {
     }
 
     /** A grammar question as one full Japanese sentence, or empty when it has none. */
-    static String grammarSentence(GrammarQuizService.Question q) {
+    public static String grammarSentence(GrammarQuizService.Question q) {
         if ("MATCH".equals(q.kind())) return "";
         String sentence = clean(q.sentence());
         String answer = clean(q.answer());

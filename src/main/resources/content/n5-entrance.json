@@ -1,0 +1,2413 @@
+{
+ "id": "n5-entrance",
+ "title": "Câu hỏi N5 cho bài thi cảnh giới",
+ "level": "N5",
+ "cards": [
+  {
+   "number": 1,
+   "unit": 1,
+   "word": "私",
+   "reading": "わたし",
+   "meaning": "tôi",
+   "sinoVietnamese": "TƯ",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 2,
+   "unit": 1,
+   "word": "先生",
+   "reading": "せんせい",
+   "meaning": "thầy cô giáo",
+   "sinoVietnamese": "TIÊN SINH",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 3,
+   "unit": 1,
+   "word": "学生",
+   "reading": "がくせい",
+   "meaning": "học sinh, sinh viên",
+   "sinoVietnamese": "HỌC SINH",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 4,
+   "unit": 1,
+   "word": "医者",
+   "reading": "いしゃ",
+   "meaning": "bác sĩ",
+   "sinoVietnamese": "Y GIẢ",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 5,
+   "unit": 1,
+   "word": "会社員",
+   "reading": "かいしゃいん",
+   "meaning": "nhân viên công ty",
+   "sinoVietnamese": "HỘI XÃ VIÊN",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 6,
+   "unit": 1,
+   "word": "父",
+   "reading": "ちち",
+   "meaning": "bố (của mình)",
+   "sinoVietnamese": "PHỤ",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 7,
+   "unit": 1,
+   "word": "母",
+   "reading": "はは",
+   "meaning": "mẹ (của mình)",
+   "sinoVietnamese": "MẪU",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 8,
+   "unit": 1,
+   "word": "兄",
+   "reading": "あに",
+   "meaning": "anh trai (của mình)",
+   "sinoVietnamese": "HUYNH",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 9,
+   "unit": 1,
+   "word": "弟",
+   "reading": "おとうと",
+   "meaning": "em trai",
+   "sinoVietnamese": "ĐỆ",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 10,
+   "unit": 1,
+   "word": "妹",
+   "reading": "いもうと",
+   "meaning": "em gái",
+   "sinoVietnamese": "MUỘI",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 11,
+   "unit": 1,
+   "word": "友達",
+   "reading": "ともだち",
+   "meaning": "bạn bè",
+   "sinoVietnamese": "HỮU ĐẠT",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 12,
+   "unit": 1,
+   "word": "子ども",
+   "reading": "こども",
+   "meaning": "trẻ con",
+   "sinoVietnamese": "TỬ",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 13,
+   "unit": 1,
+   "word": "家族",
+   "reading": "かぞく",
+   "meaning": "gia đình",
+   "sinoVietnamese": "GIA TỘC",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 14,
+   "unit": 1,
+   "word": "外国人",
+   "reading": "がいこくじん",
+   "meaning": "người nước ngoài",
+   "sinoVietnamese": "NGOẠI QUỐC NHÂN",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 15,
+   "unit": 2,
+   "word": "学校",
+   "reading": "がっこう",
+   "meaning": "trường học",
+   "sinoVietnamese": "HỌC HIỆU",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 16,
+   "unit": 2,
+   "word": "大学",
+   "reading": "だいがく",
+   "meaning": "trường đại học",
+   "sinoVietnamese": "ĐẠI HỌC",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 17,
+   "unit": 2,
+   "word": "病院",
+   "reading": "びょういん",
+   "meaning": "bệnh viện",
+   "sinoVietnamese": "BỆNH VIỆN",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 18,
+   "unit": 2,
+   "word": "銀行",
+   "reading": "ぎんこう",
+   "meaning": "ngân hàng",
+   "sinoVietnamese": "NGÂN HÀNG",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 19,
+   "unit": 2,
+   "word": "郵便局",
+   "reading": "ゆうびんきょく",
+   "meaning": "bưu điện",
+   "sinoVietnamese": "BƯU TIỆN CỤC",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 20,
+   "unit": 2,
+   "word": "駅",
+   "reading": "えき",
+   "meaning": "nhà ga",
+   "sinoVietnamese": "DỊCH",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 21,
+   "unit": 2,
+   "word": "図書館",
+   "reading": "としょかん",
+   "meaning": "thư viện",
+   "sinoVietnamese": "ĐỒ THƯ QUÁN",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 22,
+   "unit": 2,
+   "word": "食堂",
+   "reading": "しょくどう",
+   "meaning": "nhà ăn",
+   "sinoVietnamese": "THỰC ĐƯỜNG",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 23,
+   "unit": 2,
+   "word": "会社",
+   "reading": "かいしゃ",
+   "meaning": "công ty",
+   "sinoVietnamese": "HỘI XÃ",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 24,
+   "unit": 2,
+   "word": "部屋",
+   "reading": "へや",
+   "meaning": "căn phòng",
+   "sinoVietnamese": "BỘ ỐC",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 25,
+   "unit": 2,
+   "word": "公園",
+   "reading": "こうえん",
+   "meaning": "công viên",
+   "sinoVietnamese": "CÔNG VIÊN",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 26,
+   "unit": 2,
+   "word": "喫茶店",
+   "reading": "きっさてん",
+   "meaning": "quán giải khát",
+   "sinoVietnamese": "KHIẾT TRÀ ĐIẾM",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 27,
+   "unit": 2,
+   "word": "デパート",
+   "reading": "",
+   "meaning": "cửa hàng bách hóa",
+   "sinoVietnamese": "",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 28,
+   "unit": 2,
+   "word": "スーパー",
+   "reading": "",
+   "meaning": "siêu thị",
+   "sinoVietnamese": "",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 29,
+   "unit": 3,
+   "word": "本",
+   "reading": "ほん",
+   "meaning": "quyển sách",
+   "sinoVietnamese": "BẢN",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 30,
+   "unit": 3,
+   "word": "新聞",
+   "reading": "しんぶん",
+   "meaning": "tờ báo",
+   "sinoVietnamese": "TÂN VĂN",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 31,
+   "unit": 3,
+   "word": "辞書",
+   "reading": "じしょ",
+   "meaning": "từ điển",
+   "sinoVietnamese": "TỪ THƯ",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 32,
+   "unit": 3,
+   "word": "雑誌",
+   "reading": "ざっし",
+   "meaning": "tạp chí",
+   "sinoVietnamese": "TẠP CHÍ",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 33,
+   "unit": 3,
+   "word": "時計",
+   "reading": "とけい",
+   "meaning": "đồng hồ",
+   "sinoVietnamese": "THỜI KẾ",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 34,
+   "unit": 3,
+   "word": "傘",
+   "reading": "かさ",
+   "meaning": "cái ô (dù)",
+   "sinoVietnamese": "TÁN",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 35,
+   "unit": 3,
+   "word": "かばん",
+   "reading": "",
+   "meaning": "cặp, túi xách",
+   "sinoVietnamese": "",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 36,
+   "unit": 3,
+   "word": "机",
+   "reading": "つくえ",
+   "meaning": "cái bàn làm việc",
+   "sinoVietnamese": "KỶ",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 37,
+   "unit": 3,
+   "word": "いす",
+   "reading": "",
+   "meaning": "cái ghế",
+   "sinoVietnamese": "",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 38,
+   "unit": 3,
+   "word": "電話",
+   "reading": "でんわ",
+   "meaning": "điện thoại",
+   "sinoVietnamese": "ĐIỆN THOẠI",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 39,
+   "unit": 3,
+   "word": "自転車",
+   "reading": "じてんしゃ",
+   "meaning": "xe đạp",
+   "sinoVietnamese": "TỰ CHUYỂN XA",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 40,
+   "unit": 3,
+   "word": "自動車",
+   "reading": "じどうしゃ",
+   "meaning": "ô tô",
+   "sinoVietnamese": "TỰ ĐỘNG XA",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 41,
+   "unit": 3,
+   "word": "電車",
+   "reading": "でんしゃ",
+   "meaning": "tàu điện",
+   "sinoVietnamese": "ĐIỆN XA",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 42,
+   "unit": 3,
+   "word": "切符",
+   "reading": "きっぷ",
+   "meaning": "tấm vé",
+   "sinoVietnamese": "THIẾT PHÙ",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 43,
+   "unit": 3,
+   "word": "手紙",
+   "reading": "てがみ",
+   "meaning": "bức thư",
+   "sinoVietnamese": "THỦ CHỈ",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 44,
+   "unit": 3,
+   "word": "写真",
+   "reading": "しゃしん",
+   "meaning": "bức ảnh",
+   "sinoVietnamese": "TẢ CHÂN",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 45,
+   "unit": 3,
+   "word": "靴",
+   "reading": "くつ",
+   "meaning": "đôi giày",
+   "sinoVietnamese": "NGOA",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 46,
+   "unit": 4,
+   "word": "水",
+   "reading": "みず",
+   "meaning": "nước",
+   "sinoVietnamese": "THỦY",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 47,
+   "unit": 4,
+   "word": "お茶",
+   "reading": "おちゃ",
+   "meaning": "trà",
+   "sinoVietnamese": "TRÀ",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 48,
+   "unit": 4,
+   "word": "牛乳",
+   "reading": "ぎゅうにゅう",
+   "meaning": "sữa bò",
+   "sinoVietnamese": "NGƯU NHŨ",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 49,
+   "unit": 4,
+   "word": "肉",
+   "reading": "にく",
+   "meaning": "thịt",
+   "sinoVietnamese": "NHỤC",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 50,
+   "unit": 4,
+   "word": "魚",
+   "reading": "さかな",
+   "meaning": "cá",
+   "sinoVietnamese": "NGƯ",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 51,
+   "unit": 4,
+   "word": "卵",
+   "reading": "たまご",
+   "meaning": "trứng",
+   "sinoVietnamese": "NOÃN",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 52,
+   "unit": 4,
+   "word": "野菜",
+   "reading": "やさい",
+   "meaning": "rau",
+   "sinoVietnamese": "DÃ THÁI",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 53,
+   "unit": 4,
+   "word": "果物",
+   "reading": "くだもの",
+   "meaning": "hoa quả",
+   "sinoVietnamese": "QUẢ VẬT",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 54,
+   "unit": 4,
+   "word": "ご飯",
+   "reading": "ごはん",
+   "meaning": "cơm",
+   "sinoVietnamese": "PHẠN",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 55,
+   "unit": 4,
+   "word": "朝ご飯",
+   "reading": "あさごはん",
+   "meaning": "bữa sáng",
+   "sinoVietnamese": "TRIỀU PHẠN",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 56,
+   "unit": 4,
+   "word": "お酒",
+   "reading": "おさけ",
+   "meaning": "rượu",
+   "sinoVietnamese": "TỬU",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 57,
+   "unit": 4,
+   "word": "パン",
+   "reading": "",
+   "meaning": "bánh mì",
+   "sinoVietnamese": "",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 58,
+   "unit": 5,
+   "word": "今日",
+   "reading": "きょう",
+   "meaning": "hôm nay",
+   "sinoVietnamese": "KIM NHẬT",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 59,
+   "unit": 5,
+   "word": "明日",
+   "reading": "あした",
+   "meaning": "ngày mai",
+   "sinoVietnamese": "MINH NHẬT",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 60,
+   "unit": 5,
+   "word": "昨日",
+   "reading": "きのう",
+   "meaning": "hôm qua",
+   "sinoVietnamese": "TẠC NHẬT",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 61,
+   "unit": 5,
+   "word": "毎日",
+   "reading": "まいにち",
+   "meaning": "hằng ngày",
+   "sinoVietnamese": "MỖI NHẬT",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 62,
+   "unit": 5,
+   "word": "今週",
+   "reading": "こんしゅう",
+   "meaning": "tuần này",
+   "sinoVietnamese": "KIM CHU",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 63,
+   "unit": 5,
+   "word": "来年",
+   "reading": "らいねん",
+   "meaning": "năm sau",
+   "sinoVietnamese": "LAI NIÊN",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 64,
+   "unit": 5,
+   "word": "去年",
+   "reading": "きょねん",
+   "meaning": "năm ngoái",
+   "sinoVietnamese": "KHỨ NIÊN",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 65,
+   "unit": 5,
+   "word": "午前",
+   "reading": "ごぜん",
+   "meaning": "trước 12 giờ trưa",
+   "sinoVietnamese": "NGỌ TIỀN",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 66,
+   "unit": 5,
+   "word": "午後",
+   "reading": "ごご",
+   "meaning": "sau 12 giờ trưa",
+   "sinoVietnamese": "NGỌ HẬU",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 67,
+   "unit": 5,
+   "word": "日曜日",
+   "reading": "にちようび",
+   "meaning": "Chủ nhật",
+   "sinoVietnamese": "NHẬT DIỆU NHẬT",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 68,
+   "unit": 5,
+   "word": "月曜日",
+   "reading": "げつようび",
+   "meaning": "thứ Hai",
+   "sinoVietnamese": "NGUYỆT DIỆU NHẬT",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 69,
+   "unit": 5,
+   "word": "火曜日",
+   "reading": "かようび",
+   "meaning": "thứ Ba",
+   "sinoVietnamese": "HỎA DIỆU NHẬT",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 70,
+   "unit": 5,
+   "word": "誕生日",
+   "reading": "たんじょうび",
+   "meaning": "ngày sinh nhật",
+   "sinoVietnamese": "ĐẢN SINH NHẬT",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 71,
+   "unit": 5,
+   "word": "夏休み",
+   "reading": "なつやすみ",
+   "meaning": "kỳ nghỉ hè",
+   "sinoVietnamese": "HẠ HƯU",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 72,
+   "unit": 5,
+   "word": "夜",
+   "reading": "よる",
+   "meaning": "buổi tối, ban đêm",
+   "sinoVietnamese": "DẠ",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 73,
+   "unit": 6,
+   "word": "行きます",
+   "reading": "いきます",
+   "meaning": "đi",
+   "sinoVietnamese": "HÀNH",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 74,
+   "unit": 6,
+   "word": "来ます",
+   "reading": "きます",
+   "meaning": "đến",
+   "sinoVietnamese": "LAI",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 75,
+   "unit": 6,
+   "word": "帰ります",
+   "reading": "かえります",
+   "meaning": "về",
+   "sinoVietnamese": "QUY",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 76,
+   "unit": 6,
+   "word": "食べます",
+   "reading": "たべます",
+   "meaning": "ăn",
+   "sinoVietnamese": "THỰC",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 77,
+   "unit": 6,
+   "word": "飲みます",
+   "reading": "のみます",
+   "meaning": "uống",
+   "sinoVietnamese": "ẨM",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 78,
+   "unit": 6,
+   "word": "見ます",
+   "reading": "みます",
+   "meaning": "nhìn, xem",
+   "sinoVietnamese": "KIẾN",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 79,
+   "unit": 6,
+   "word": "聞きます",
+   "reading": "ききます",
+   "meaning": "nghe",
+   "sinoVietnamese": "VĂN",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 80,
+   "unit": 6,
+   "word": "読みます",
+   "reading": "よみます",
+   "meaning": "đọc",
+   "sinoVietnamese": "ĐỘC",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 81,
+   "unit": 6,
+   "word": "書きます",
+   "reading": "かきます",
+   "meaning": "viết",
+   "sinoVietnamese": "THƯ",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 82,
+   "unit": 6,
+   "word": "話します",
+   "reading": "はなします",
+   "meaning": "nói chuyện",
+   "sinoVietnamese": "THOẠI",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 83,
+   "unit": 6,
+   "word": "買います",
+   "reading": "かいます",
+   "meaning": "mua",
+   "sinoVietnamese": "MÃI",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 84,
+   "unit": 6,
+   "word": "会います",
+   "reading": "あいます",
+   "meaning": "gặp",
+   "sinoVietnamese": "HỘI",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 85,
+   "unit": 6,
+   "word": "起きます",
+   "reading": "おきます",
+   "meaning": "thức dậy",
+   "sinoVietnamese": "KHỞI",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 86,
+   "unit": 6,
+   "word": "寝ます",
+   "reading": "ねます",
+   "meaning": "ngủ",
+   "sinoVietnamese": "TẨM",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 87,
+   "unit": 6,
+   "word": "働きます",
+   "reading": "はたらきます",
+   "meaning": "làm việc",
+   "sinoVietnamese": "ĐỘNG",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 88,
+   "unit": 6,
+   "word": "休みます",
+   "reading": "やすみます",
+   "meaning": "nghỉ",
+   "sinoVietnamese": "HƯU",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 89,
+   "unit": 6,
+   "word": "勉強します",
+   "reading": "べんきょうします",
+   "meaning": "học bài",
+   "sinoVietnamese": "MIỄN CƯỜNG",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 90,
+   "unit": 6,
+   "word": "待ちます",
+   "reading": "まちます",
+   "meaning": "đợi",
+   "sinoVietnamese": "ĐÃI",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 91,
+   "unit": 6,
+   "word": "泳ぎます",
+   "reading": "およぎます",
+   "meaning": "bơi",
+   "sinoVietnamese": "VỊNH",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 92,
+   "unit": 6,
+   "word": "立ちます",
+   "reading": "たちます",
+   "meaning": "đứng",
+   "sinoVietnamese": "LẬP",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 93,
+   "unit": 6,
+   "word": "座ります",
+   "reading": "すわります",
+   "meaning": "ngồi",
+   "sinoVietnamese": "TỌA",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 94,
+   "unit": 6,
+   "word": "使います",
+   "reading": "つかいます",
+   "meaning": "sử dụng",
+   "sinoVietnamese": "SỬ",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 95,
+   "unit": 6,
+   "word": "貸します",
+   "reading": "かします",
+   "meaning": "cho mượn",
+   "sinoVietnamese": "THẢI",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 96,
+   "unit": 6,
+   "word": "借ります",
+   "reading": "かります",
+   "meaning": "mượn",
+   "sinoVietnamese": "TÁ",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 97,
+   "unit": 6,
+   "word": "教えます",
+   "reading": "おしえます",
+   "meaning": "dạy",
+   "sinoVietnamese": "GIÁO",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 98,
+   "unit": 7,
+   "word": "大きい",
+   "reading": "おおきい",
+   "meaning": "to, lớn",
+   "sinoVietnamese": "ĐẠI",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 99,
+   "unit": 7,
+   "word": "小さい",
+   "reading": "ちいさい",
+   "meaning": "nhỏ",
+   "sinoVietnamese": "TIỂU",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 100,
+   "unit": 7,
+   "word": "新しい",
+   "reading": "あたらしい",
+   "meaning": "mới",
+   "sinoVietnamese": "TÂN",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 101,
+   "unit": 7,
+   "word": "古い",
+   "reading": "ふるい",
+   "meaning": "cũ",
+   "sinoVietnamese": "CỔ",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 102,
+   "unit": 7,
+   "word": "高い",
+   "reading": "たかい",
+   "meaning": "cao, đắt",
+   "sinoVietnamese": "CAO",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 103,
+   "unit": 7,
+   "word": "低い",
+   "reading": "ひくい",
+   "meaning": "thấp",
+   "sinoVietnamese": "ĐÊ",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 104,
+   "unit": 7,
+   "word": "安い",
+   "reading": "やすい",
+   "meaning": "rẻ",
+   "sinoVietnamese": "AN",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 105,
+   "unit": 7,
+   "word": "暑い",
+   "reading": "あつい",
+   "meaning": "nóng (thời tiết)",
+   "sinoVietnamese": "THỬ",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 106,
+   "unit": 7,
+   "word": "寒い",
+   "reading": "さむい",
+   "meaning": "lạnh (thời tiết)",
+   "sinoVietnamese": "HÀN",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 107,
+   "unit": 7,
+   "word": "忙しい",
+   "reading": "いそがしい",
+   "meaning": "bận rộn",
+   "sinoVietnamese": "MANG",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 108,
+   "unit": 7,
+   "word": "楽しい",
+   "reading": "たのしい",
+   "meaning": "vui",
+   "sinoVietnamese": "LẠC",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 109,
+   "unit": 7,
+   "word": "難しい",
+   "reading": "むずかしい",
+   "meaning": "khó",
+   "sinoVietnamese": "NAN",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 110,
+   "unit": 7,
+   "word": "易しい",
+   "reading": "やさしい",
+   "meaning": "dễ",
+   "sinoVietnamese": "DỊ",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 111,
+   "unit": 7,
+   "word": "長い",
+   "reading": "ながい",
+   "meaning": "dài",
+   "sinoVietnamese": "TRƯỜNG",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 112,
+   "unit": 7,
+   "word": "短い",
+   "reading": "みじかい",
+   "meaning": "ngắn",
+   "sinoVietnamese": "ĐOẢN",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 113,
+   "unit": 7,
+   "word": "元気な",
+   "reading": "げんきな",
+   "meaning": "khỏe mạnh",
+   "sinoVietnamese": "NGUYÊN KHÍ",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 114,
+   "unit": 7,
+   "word": "有名な",
+   "reading": "ゆうめいな",
+   "meaning": "nổi tiếng",
+   "sinoVietnamese": "HỮU DANH",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 115,
+   "unit": 7,
+   "word": "静かな",
+   "reading": "しずかな",
+   "meaning": "yên tĩnh",
+   "sinoVietnamese": "TĨNH",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 116,
+   "unit": 7,
+   "word": "親切な",
+   "reading": "しんせつな",
+   "meaning": "tốt bụng",
+   "sinoVietnamese": "THÂN THIẾT",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 117,
+   "unit": 7,
+   "word": "便利な",
+   "reading": "べんりな",
+   "meaning": "tiện lợi",
+   "sinoVietnamese": "TIỆN LỢI",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 118,
+   "unit": 8,
+   "word": "山",
+   "reading": "やま",
+   "meaning": "núi",
+   "sinoVietnamese": "SƠN",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 119,
+   "unit": 8,
+   "word": "川",
+   "reading": "かわ",
+   "meaning": "sông",
+   "sinoVietnamese": "XUYÊN",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 120,
+   "unit": 8,
+   "word": "海",
+   "reading": "うみ",
+   "meaning": "biển",
+   "sinoVietnamese": "HẢI",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 121,
+   "unit": 8,
+   "word": "花",
+   "reading": "はな",
+   "meaning": "hoa",
+   "sinoVietnamese": "HOA",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 122,
+   "unit": 8,
+   "word": "犬",
+   "reading": "いぬ",
+   "meaning": "con chó",
+   "sinoVietnamese": "KHUYỂN",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 123,
+   "unit": 8,
+   "word": "猫",
+   "reading": "ねこ",
+   "meaning": "con mèo",
+   "sinoVietnamese": "MIÊU",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 124,
+   "unit": 8,
+   "word": "天気",
+   "reading": "てんき",
+   "meaning": "thời tiết",
+   "sinoVietnamese": "THIÊN KHÍ",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 125,
+   "unit": 8,
+   "word": "雨",
+   "reading": "あめ",
+   "meaning": "mưa",
+   "sinoVietnamese": "VŨ",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 126,
+   "unit": 8,
+   "word": "雪",
+   "reading": "ゆき",
+   "meaning": "tuyết",
+   "sinoVietnamese": "TUYẾT",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 127,
+   "unit": 8,
+   "word": "東",
+   "reading": "ひがし",
+   "meaning": "phía đông",
+   "sinoVietnamese": "ĐÔNG",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 128,
+   "unit": 8,
+   "word": "西",
+   "reading": "にし",
+   "meaning": "phía tây",
+   "sinoVietnamese": "TÂY",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 129,
+   "unit": 8,
+   "word": "南",
+   "reading": "みなみ",
+   "meaning": "phía nam",
+   "sinoVietnamese": "NAM",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 130,
+   "unit": 8,
+   "word": "北",
+   "reading": "きた",
+   "meaning": "phía bắc",
+   "sinoVietnamese": "BẮC",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 131,
+   "unit": 8,
+   "word": "右",
+   "reading": "みぎ",
+   "meaning": "bên phải",
+   "sinoVietnamese": "HỮU",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 132,
+   "unit": 8,
+   "word": "左",
+   "reading": "ひだり",
+   "meaning": "bên trái",
+   "sinoVietnamese": "TẢ",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 133,
+   "unit": 8,
+   "word": "上",
+   "reading": "うえ",
+   "meaning": "phía trên",
+   "sinoVietnamese": "THƯỢNG",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 134,
+   "unit": 8,
+   "word": "下",
+   "reading": "した",
+   "meaning": "phía dưới",
+   "sinoVietnamese": "HẠ",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 135,
+   "unit": 8,
+   "word": "前",
+   "reading": "まえ",
+   "meaning": "phía trước",
+   "sinoVietnamese": "TIỀN",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 136,
+   "unit": 8,
+   "word": "後ろ",
+   "reading": "うしろ",
+   "meaning": "phía sau",
+   "sinoVietnamese": "HẬU",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 137,
+   "unit": 8,
+   "word": "目",
+   "reading": "め",
+   "meaning": "mắt",
+   "sinoVietnamese": "MỤC",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 138,
+   "unit": 8,
+   "word": "耳",
+   "reading": "みみ",
+   "meaning": "tai",
+   "sinoVietnamese": "NHĨ",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 139,
+   "unit": 8,
+   "word": "口",
+   "reading": "くち",
+   "meaning": "miệng",
+   "sinoVietnamese": "KHẨU",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 140,
+   "unit": 8,
+   "word": "手",
+   "reading": "て",
+   "meaning": "bàn tay",
+   "sinoVietnamese": "THỦ",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  },
+  {
+   "number": 141,
+   "unit": 8,
+   "word": "足",
+   "reading": "あし",
+   "meaning": "chân",
+   "sinoVietnamese": "TÚC",
+   "exampleJapanese": "",
+   "exampleVietnamese": ""
+  }
+ ],
+ "lessons": [
+  {
+   "unit": 1,
+   "name": "Trợ từ"
+  },
+  {
+   "unit": 2,
+   "name": "Thì và thể lịch sự"
+  },
+  {
+   "unit": 3,
+   "name": "Thể て"
+  },
+  {
+   "unit": 4,
+   "name": "Thể ない"
+  },
+  {
+   "unit": 5,
+   "name": "Thể từ điển, thể た"
+  },
+  {
+   "unit": 6,
+   "name": "Thể thông thường"
+  },
+  {
+   "unit": 7,
+   "name": "Tính từ, so sánh, mong muốn"
+  },
+  {
+   "unit": 8,
+   "name": "Từ để hỏi, cho nhận, số đếm"
+  }
+ ],
+ "questions": [
+  {
+   "id": "n5-01",
+   "unit": 1,
+   "grammar": "N は N です",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "わたし＿＿ 学生です。",
+   "answer": "は",
+   "options": [
+    "は",
+    "を",
+    "に",
+    "で"
+   ],
+   "explanation": "は nêu chủ đề của câu."
+  },
+  {
+   "id": "n5-02",
+   "unit": 1,
+   "grammar": "Câu hỏi với か",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "あの 人は どなたです＿＿。",
+   "answer": "か",
+   "options": [
+    "か",
+    "の",
+    "を",
+    "に"
+   ],
+   "explanation": "か đặt cuối câu để hỏi."
+  },
+  {
+   "id": "n5-03",
+   "unit": 1,
+   "grammar": "N の N",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "これは わたし＿＿ 本です。",
+   "answer": "の",
+   "options": [
+    "の",
+    "を",
+    "に",
+    "へ"
+   ],
+   "explanation": "の nối hai danh từ, chỉ sở hữu."
+  },
+  {
+   "id": "n5-04",
+   "unit": 1,
+   "grammar": "Nơi diễn ra hành động ＋ で",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "図書館＿＿ 本を 読みます。",
+   "answer": "で",
+   "options": [
+    "で",
+    "に",
+    "を",
+    "へ"
+   ],
+   "explanation": "で chỉ nơi hành động diễn ra."
+  },
+  {
+   "id": "n5-05",
+   "unit": 1,
+   "grammar": "Thời điểm ＋ に",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "毎朝 6時＿＿ 起きます。",
+   "answer": "に",
+   "options": [
+    "に",
+    "で",
+    "を",
+    "へ"
+   ],
+   "explanation": "に đi sau giờ cụ thể."
+  },
+  {
+   "id": "n5-06",
+   "unit": 1,
+   "grammar": "Phương tiện ＋ で",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "電車＿＿ 会社へ 行きます。",
+   "answer": "で",
+   "options": [
+    "で",
+    "を",
+    "に",
+    "へ"
+   ],
+   "explanation": "で chỉ phương tiện đi lại."
+  },
+  {
+   "id": "n5-07",
+   "unit": 1,
+   "grammar": "N に 会います",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "駅で 友達＿＿ 会いました。",
+   "answer": "に",
+   "options": [
+    "に",
+    "を",
+    "で",
+    "へ"
+   ],
+   "explanation": "会います đi với に để chỉ người mình gặp."
+  },
+  {
+   "id": "n5-08",
+   "unit": 1,
+   "grammar": "N が います",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "庭に 犬＿＿ います。",
+   "answer": "が",
+   "options": [
+    "が",
+    "を",
+    "で",
+    "へ"
+   ],
+   "explanation": "が chỉ người, con vật đang có mặt."
+  },
+  {
+   "id": "n5-09",
+   "unit": 1,
+   "grammar": "〜から 〜まで",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "銀行は 9時から 3時＿＿です。",
+   "answer": "まで",
+   "options": [
+    "まで",
+    "に",
+    "で",
+    "を"
+   ],
+   "explanation": "から … まで: từ … đến …."
+  },
+  {
+   "id": "n5-10",
+   "unit": 1,
+   "grammar": "N が 好きです",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "わたしは 日本料理＿＿ 好きです。",
+   "answer": "が",
+   "options": [
+    "が",
+    "に",
+    "で",
+    "へ"
+   ],
+   "explanation": "Đối tượng của 好きです đi với が."
+  },
+  {
+   "id": "n5-11",
+   "unit": 1,
+   "grammar": "N と (cùng với)",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "家族＿＿ 日本へ 来ました。",
+   "answer": "と",
+   "options": [
+    "と",
+    "を",
+    "へ",
+    "に"
+   ],
+   "explanation": "と chỉ người cùng làm với mình."
+  },
+  {
+   "id": "n5-12",
+   "unit": 1,
+   "grammar": "N に もらいます",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "この かばんは 父＿＿ もらいました。",
+   "answer": "に",
+   "options": [
+    "に",
+    "を",
+    "で",
+    "へ"
+   ],
+   "explanation": "に chỉ người cho, khi dùng もらいます."
+  },
+  {
+   "id": "n5-13",
+   "unit": 1,
+   "grammar": "Dụng cụ ＋ で",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "はし＿＿ ご飯を 食べます。",
+   "answer": "で",
+   "options": [
+    "で",
+    "に",
+    "へ",
+    "が"
+   ],
+   "explanation": "で chỉ dụng cụ."
+  },
+  {
+   "id": "n5-14",
+   "unit": 1,
+   "grammar": "Từ để hỏi ＋ も ＋ phủ định",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "けさ 何＿＿ 食べませんでした。",
+   "answer": "も",
+   "options": [
+    "も",
+    "に",
+    "へ",
+    "で"
+   ],
+   "explanation": "何も ＋ phủ định: không … gì cả."
+  },
+  {
+   "id": "n5-15",
+   "unit": 1,
+   "grammar": "N に N が あります",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "机の 上＿＿ 本が あります。",
+   "answer": "に",
+   "options": [
+    "に",
+    "を",
+    "で",
+    "へ"
+   ],
+   "explanation": "に chỉ nơi đồ vật tồn tại."
+  },
+  {
+   "id": "n5-16",
+   "unit": 2,
+   "grammar": "Vました",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "きのう 映画を ＿＿。",
+   "answer": "見ました",
+   "options": [
+    "見ました",
+    "見ます",
+    "見ましょう",
+    "見ません"
+   ],
+   "explanation": "きのう là quá khứ nên dùng 〜ました."
+  },
+  {
+   "id": "n5-17",
+   "unit": 2,
+   "grammar": "Vませんでした",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "毎晩 テレビを 見ます。でも、きのうは ＿＿。",
+   "answer": "見ませんでした",
+   "options": [
+    "見ませんでした",
+    "見ません",
+    "見ます",
+    "見ましょう"
+   ],
+   "explanation": "Phủ định trong quá khứ: 〜ませんでした."
+  },
+  {
+   "id": "n5-18",
+   "unit": 2,
+   "grammar": "Vませんか",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "「いっしょに 昼ご飯を ＿＿。」「いいですね。食べましょう。」",
+   "answer": "食べませんか",
+   "options": [
+    "食べませんか",
+    "食べました",
+    "食べませんでした",
+    "食べて います"
+   ],
+   "explanation": "〜ませんか dùng để rủ, mời."
+  },
+  {
+   "id": "n5-19",
+   "unit": 2,
+   "grammar": "Vません",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "あしたは 日曜日ですから、会社へ ＿＿。",
+   "answer": "行きません",
+   "options": [
+    "行きません",
+    "行きました",
+    "行きませんでした",
+    "行って"
+   ],
+   "explanation": "あした là tương lai, phủ định dùng 〜ません."
+  },
+  {
+   "id": "n5-20",
+   "unit": 2,
+   "grammar": "まだです",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "「もう 宿題を しましたか。」「いいえ、＿＿。」",
+   "answer": "まだです",
+   "options": [
+    "まだです",
+    "もうです",
+    "もう しました",
+    "まだ しました"
+   ],
+   "explanation": "Trả lời chưa làm: いいえ、まだです."
+  },
+  {
+   "id": "n5-21",
+   "unit": 3,
+   "grammar": "Vて ください",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "すみません、ここに 名前を ＿＿ ください。",
+   "answer": "書いて",
+   "options": [
+    "書いて",
+    "書き",
+    "書く",
+    "書きます"
+   ],
+   "explanation": "書きます → 書いて."
+  },
+  {
+   "id": "n5-22",
+   "unit": 3,
+   "grammar": "Vて います",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "今 雨が ＿＿ います。",
+   "answer": "降って",
+   "options": [
+    "降って",
+    "降り",
+    "降る",
+    "降ります"
+   ],
+   "explanation": "降ります → 降って; 〜て います: đang diễn ra."
+  },
+  {
+   "id": "n5-23",
+   "unit": 3,
+   "grammar": "Vては いけません",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "ここで 写真を ＿＿ いけません。",
+   "answer": "撮っては",
+   "options": [
+    "撮っては",
+    "撮っても",
+    "撮るは",
+    "撮りは"
+   ],
+   "explanation": "〜ては いけません: không được phép."
+  },
+  {
+   "id": "n5-24",
+   "unit": 3,
+   "grammar": "Vても いいです",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "この いすに 座って＿＿ いいですか。",
+   "answer": "も",
+   "options": [
+    "も",
+    "を",
+    "に",
+    "へ"
+   ],
+   "explanation": "〜ても いいですか: xin phép."
+  },
+  {
+   "id": "n5-25",
+   "unit": 3,
+   "grammar": "V1て、V2",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "朝 起きて、顔を ＿＿、会社へ 行きます。",
+   "answer": "洗って",
+   "options": [
+    "洗って",
+    "洗う",
+    "洗います",
+    "洗った"
+   ],
+   "explanation": "Nối các việc theo thứ tự bằng thể て."
+  },
+  {
+   "id": "n5-26",
+   "unit": 3,
+   "grammar": "V1てから、V2",
+   "kind": "USAGE",
+   "prompt": "Thứ tự các việc trong câu là gì?",
+   "sentence": "昼ご飯を 食べてから、薬を 飲みます。",
+   "answer": "Ăn trưa xong rồi uống thuốc",
+   "options": [
+    "Ăn trưa xong rồi uống thuốc",
+    "Uống thuốc xong rồi ăn trưa",
+    "Vừa ăn trưa vừa uống thuốc",
+    "Không ăn trưa mà chỉ uống thuốc"
+   ],
+   "explanation": "V1てから V2: làm V1 xong rồi mới làm V2."
+  },
+  {
+   "id": "n5-27",
+   "unit": 4,
+   "grammar": "Vないで ください",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "ここは 駐車場では ありません。車を ＿＿ ください。",
+   "answer": "止めないで",
+   "options": [
+    "止めないで",
+    "止めなくて",
+    "止めない",
+    "止めません"
+   ],
+   "explanation": "〜ないで ください: xin đừng …."
+  },
+  {
+   "id": "n5-28",
+   "unit": 4,
+   "grammar": "Vなければ なりません",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "もう 遅いですから、早く ＿＿ なりません。",
+   "answer": "帰らなければ",
+   "options": [
+    "帰らなければ",
+    "帰らない",
+    "帰ります",
+    "帰って"
+   ],
+   "explanation": "〜なければ なりません: phải …."
+  },
+  {
+   "id": "n5-29",
+   "unit": 4,
+   "grammar": "Vなくても いいです",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "あしたは 休みですから、会社へ ＿＿ いいです。",
+   "answer": "行かなくても",
+   "options": [
+    "行かなくても",
+    "行きなくても",
+    "行くなくても",
+    "行かないても"
+   ],
+   "explanation": "行かない → 行かなくても いいです: không cần đi cũng được."
+  },
+  {
+   "id": "n5-30",
+   "unit": 5,
+   "grammar": "V る ことが できます",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "わたしは ピアノを ＿＿ ことが できます。",
+   "answer": "弾く",
+   "options": [
+    "弾く",
+    "弾き",
+    "弾きます",
+    "弾いて"
+   ],
+   "explanation": "ことが できます đi sau thể từ điển."
+  },
+  {
+   "id": "n5-31",
+   "unit": 5,
+   "grammar": "V る まえに",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "寝る ＿＿、歯を 磨きます。",
+   "answer": "まえに",
+   "options": [
+    "まえに",
+    "あとで",
+    "てから",
+    "ながら"
+   ],
+   "explanation": "V る まえに: trước khi …."
+  },
+  {
+   "id": "n5-32",
+   "unit": 5,
+   "grammar": "趣味は V る ことです",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "わたしの 趣味は 映画を ＿＿ ことです。",
+   "answer": "見る",
+   "options": [
+    "見る",
+    "見",
+    "見ます",
+    "見て"
+   ],
+   "explanation": "こと đi sau thể từ điển."
+  },
+  {
+   "id": "n5-33",
+   "unit": 5,
+   "grammar": "Vた ことが あります",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "わたしは 一度 富士山に ＿＿ ことが あります。",
+   "answer": "登った",
+   "options": [
+    "登った",
+    "登って",
+    "登り",
+    "登ります"
+   ],
+   "explanation": "〜た ことが あります: đã từng …."
+  },
+  {
+   "id": "n5-34",
+   "unit": 5,
+   "grammar": "Vたり、Vたり します",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "日曜日は 掃除したり、買い物＿＿ します。",
+   "answer": "したり",
+   "options": [
+    "したり",
+    "して",
+    "する",
+    "した"
+   ],
+   "explanation": "〜たり 〜たり します: lúc thì …, lúc thì …."
+  },
+  {
+   "id": "n5-35",
+   "unit": 6,
+   "grammar": "〜と 思います",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "あした 雨が ＿＿と 思います。",
+   "answer": "降る",
+   "options": [
+    "降る",
+    "降り",
+    "降って",
+    "降りる"
+   ],
+   "explanation": "Trước と 思います dùng thể thông thường: 降る."
+  },
+  {
+   "id": "n5-36",
+   "unit": 6,
+   "grammar": "〜と 言いました",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "部長は 来月 日本へ 行くと ＿＿。",
+   "answer": "言いました",
+   "options": [
+    "言いました",
+    "食べました",
+    "起きました",
+    "持ちました"
+   ],
+   "explanation": "〜と 言いました: đã nói rằng …."
+  },
+  {
+   "id": "n5-37",
+   "unit": 6,
+   "grammar": "Mệnh đề bổ nghĩa cho danh từ",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "これは 母が ＿＿ ケーキです。",
+   "answer": "作った",
+   "options": [
+    "作った",
+    "作りました",
+    "作って",
+    "作り"
+   ],
+   "explanation": "Trước danh từ dùng thể thông thường."
+  },
+  {
+   "id": "n5-38",
+   "unit": 6,
+   "grammar": "〜とき",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "漢字の 読み方が ＿＿ とき、辞書を 見ます。",
+   "answer": "わからない",
+   "options": [
+    "わからない",
+    "わかりません",
+    "わからなくて",
+    "わからないの"
+   ],
+   "explanation": "Trước とき dùng thể thông thường."
+  },
+  {
+   "id": "n5-39",
+   "unit": 6,
+   "grammar": "V る と",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "この ボタンを ＿＿と、水が 出ます。",
+   "answer": "押す",
+   "options": [
+    "押す",
+    "押し",
+    "押した",
+    "押して"
+   ],
+   "explanation": "V る と: hễ … thì …."
+  },
+  {
+   "id": "n5-40",
+   "unit": 6,
+   "grammar": "〜たら",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "雨が ＿＿、出かけません。",
+   "answer": "降ったら",
+   "options": [
+    "降ったら",
+    "降るたら",
+    "降りたら",
+    "降らたら"
+   ],
+   "explanation": "降ります → 降った → 降ったら."
+  },
+  {
+   "id": "n5-41",
+   "unit": 6,
+   "grammar": "〜ても",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "＿＿、この かばんは 買いません。",
+   "answer": "安くても",
+   "options": [
+    "安くても",
+    "安いでも",
+    "安いても",
+    "安かっても"
+   ],
+   "explanation": "Tính từ い: 安い → 安くても (dù rẻ)."
+  },
+  {
+   "id": "n5-42",
+   "unit": 7,
+   "grammar": "Quá khứ của tính từ い",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "きのうは とても ＿＿。",
+   "answer": "寒かったです",
+   "options": [
+    "寒かったです",
+    "寒いでした",
+    "寒くないでした",
+    "寒いだったです"
+   ],
+   "explanation": "寒い → 寒かったです."
+  },
+  {
+   "id": "n5-43",
+   "unit": 7,
+   "grammar": "Nối tính từ な",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "この 部屋は 静か＿＿ きれいです。",
+   "answer": "で",
+   "options": [
+    "で",
+    "くて",
+    "と",
+    "な"
+   ],
+   "explanation": "Tính từ な nối bằng で."
+  },
+  {
+   "id": "n5-44",
+   "unit": 7,
+   "grammar": "Tính từ な ＋ danh từ",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "奈良は 有名＿＿ 町です。",
+   "answer": "な",
+   "options": [
+    "な",
+    "の",
+    "い",
+    "だ"
+   ],
+   "explanation": "Tính từ な giữ な trước danh từ."
+  },
+  {
+   "id": "n5-45",
+   "unit": 7,
+   "grammar": "Phủ định của tính từ い",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "この 本は ＿＿ないです。",
+   "answer": "おもしろく",
+   "options": [
+    "おもしろく",
+    "おもしろい",
+    "おもしろ",
+    "おもしろいく"
+   ],
+   "explanation": "おもしろい → おもしろくないです."
+  },
+  {
+   "id": "n5-46",
+   "unit": 7,
+   "grammar": "A は B より 〜",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "東京は 大阪＿＿ 大きいです。",
+   "answer": "より",
+   "options": [
+    "より",
+    "まで",
+    "から",
+    "など"
+   ],
+   "explanation": "A は B より …: A … hơn B."
+  },
+  {
+   "id": "n5-47",
+   "unit": 7,
+   "grammar": "〜の 中で 〜が いちばん",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "日本料理の 中で すし＿＿ いちばん おいしいです。",
+   "answer": "が",
+   "options": [
+    "が",
+    "を",
+    "に",
+    "へ"
+   ],
+   "explanation": "Chủ thể được chọn đi với が."
+  },
+  {
+   "id": "n5-48",
+   "unit": 7,
+   "grammar": "N が 欲しいです",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "わたしは 新しい 車が ＿＿。",
+   "answer": "欲しいです",
+   "options": [
+    "欲しいです",
+    "欲しいします",
+    "欲しいでした",
+    "欲しくです"
+   ],
+   "explanation": "欲しい chia như tính từ い."
+  },
+  {
+   "id": "n5-49",
+   "unit": 7,
+   "grammar": "Vたいです",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "わたしは 日本で ＿＿です。",
+   "answer": "働きたい",
+   "options": [
+    "働きたい",
+    "働くたい",
+    "働いたい",
+    "働きますたい"
+   ],
+   "explanation": "Bỏ ます, thêm たい: 働きます → 働きたい."
+  },
+  {
+   "id": "n5-50",
+   "unit": 7,
+   "grammar": "Vますに 行きます",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "デパートへ 靴を ＿＿ 行きます。",
+   "answer": "買いに",
+   "options": [
+    "買いに",
+    "買うに",
+    "買いて",
+    "買いを"
+   ],
+   "explanation": "Mục đích: bỏ ます, thêm に."
+  },
+  {
+   "id": "n5-51",
+   "unit": 7,
+   "grammar": "Tính từ い ＋ なります",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "もう 12月です。寒く ＿＿。",
+   "answer": "なりました",
+   "options": [
+    "なりました",
+    "ありました",
+    "いました",
+    "できました"
+   ],
+   "explanation": "〜く なります: trở nên …."
+  },
+  {
+   "id": "n5-52",
+   "unit": 8,
+   "grammar": "だれ",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "「あの 人は ＿＿ですか。」「田中さんです。」",
+   "answer": "だれ",
+   "options": [
+    "だれ",
+    "どこ",
+    "いつ",
+    "いくら"
+   ],
+   "explanation": "Hỏi người dùng だれ."
+  },
+  {
+   "id": "n5-53",
+   "unit": 8,
+   "grammar": "いつ",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "「＿＿ 日本へ 来ましたか。」「去年の 9月に 来ました。」",
+   "answer": "いつ",
+   "options": [
+    "いつ",
+    "どこ",
+    "だれ",
+    "どれ"
+   ],
+   "explanation": "Hỏi thời điểm dùng いつ."
+  },
+  {
+   "id": "n5-54",
+   "unit": 8,
+   "grammar": "どうして",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "「＿＿ 学校を 休みましたか。」「頭が 痛かったですから。」",
+   "answer": "どうして",
+   "options": [
+    "どうして",
+    "どちら",
+    "いくら",
+    "どの"
+   ],
+   "explanation": "Hỏi lý do dùng どうして; trả lời bằng 〜から."
+  },
+  {
+   "id": "n5-55",
+   "unit": 8,
+   "grammar": "いくら",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "「この 傘は ＿＿ですか。」「2,000円です。」",
+   "answer": "いくら",
+   "options": [
+    "いくら",
+    "いくつ",
+    "どなた",
+    "いつ"
+   ],
+   "explanation": "Hỏi giá tiền dùng いくら."
+  },
+  {
+   "id": "n5-56",
+   "unit": 8,
+   "grammar": "N に N を あげます",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "わたしは 誕生日に 母に 花を ＿＿。",
+   "answer": "あげました",
+   "options": [
+    "あげました",
+    "くれました",
+    "いました",
+    "ありました"
+   ],
+   "explanation": "あげます: mình cho, tặng người khác."
+  },
+  {
+   "id": "n5-57",
+   "unit": 8,
+   "grammar": "くれます",
+   "kind": "USAGE",
+   "prompt": "Ai nhận được quyển sách?",
+   "sentence": "田中さんは わたしに 本を くれました。",
+   "answer": "Người nói (わたし)",
+   "options": [
+    "Người nói (わたし)",
+    "田中さん",
+    "Một người bạn của 田中さん",
+    "Không ai cả"
+   ],
+   "explanation": "くれます: người khác cho mình."
+  },
+  {
+   "id": "n5-58",
+   "unit": 8,
+   "grammar": "Vて もらいます",
+   "kind": "USAGE",
+   "prompt": "Câu này có nghĩa là gì?",
+   "sentence": "わたしは 友達に 宿題を 手伝って もらいました。",
+   "answer": "Bạn đã giúp tôi làm bài tập",
+   "options": [
+    "Bạn đã giúp tôi làm bài tập",
+    "Tôi đã giúp bạn làm bài tập",
+    "Bạn đã nhờ tôi làm bài tập",
+    "Tôi đã làm bài tập một mình"
+   ],
+   "explanation": "〜て もらいます: được người khác làm giúp."
+  },
+  {
+   "id": "n5-59",
+   "unit": 8,
+   "grammar": "Số đếm người",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "教室に 学生が 4＿＿ います。",
+   "answer": "人",
+   "options": [
+    "人",
+    "枚",
+    "本",
+    "台"
+   ],
+   "explanation": "Đếm người: 4人 (よにん)."
+  },
+  {
+   "id": "n5-60",
+   "unit": 8,
+   "grammar": "Số đếm vật mỏng",
+   "kind": "FORM",
+   "prompt": "Chọn đáp án đúng điền vào chỗ trống.",
+   "sentence": "紙を 5＿＿ ください。",
+   "answer": "枚",
+   "options": [
+    "枚",
+    "本",
+    "台",
+    "人"
+   ],
+   "explanation": "Đếm giấy, vé, áo: 〜枚."
+  }
+ ]
+}

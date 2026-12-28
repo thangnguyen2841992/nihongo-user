@@ -24,7 +24,7 @@ public class FriendService {
     private static final String CODE_LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
     public record Friend(long id, String name, String title, String frame, int level, long weekXp, LocalDate lastActive,
-                         boolean activeToday) {}
+                         boolean activeToday, Realm.View realm) {}
     public record Request(long id, String name, String title, LocalDateTime createdAt) {}
     public record Invite(String duelId, Long courseId, String code, String mode, String from) {}
     public record Friends(String myCode, List<Friend> friends, List<Request> incoming, List<Request> outgoing,
@@ -40,6 +40,13 @@ public class FriendService {
     private final TodayCache cache;
     Clock clock = Clock.systemDefaultZone();
     Random random = new SecureRandom();
+    private CultivationService cultivation;
+
+    /** Friends' realms; optional for tests. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setCultivation(CultivationService cultivation) {
+        this.cultivation = cultivation;
+    }
 
     @Transactional
     public Friends friends(String userId) {
@@ -66,6 +73,8 @@ public class FriendService {
             for (var row : events.lastActive(accepted)) last.put(row.getUserId(), row.getDay());
         }
 
+        Map<String, Realm.View> realms = cultivation == null ? Map.of() : cultivation.saved(accepted);
+
         List<Friend> friends = new ArrayList<>();
         List<Request> incoming = new ArrayList<>(), outgoing = new ArrayList<>();
         for (var f : all) {
@@ -77,7 +86,7 @@ public class FriendService {
                 LocalDate day = last.get(other);
                 friends.add(new Friend(f.getId(), name, title, p == null ? null : p.getEquippedFrame(),
                         GamificationService.level(p == null ? 0 : p.getTotalXp()), weekXp.getOrDefault(other, 0L), day,
-                        today.equals(day)));
+                        today.equals(day), realms.get(other)));
             } else if (f.getAddressee().equals(userId)) incoming.add(new Request(f.getId(), name, title, f.getCreatedAt()));
             else outgoing.add(new Request(f.getId(), name, title, f.getCreatedAt()));
         }

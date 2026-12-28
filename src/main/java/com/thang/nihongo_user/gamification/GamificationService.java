@@ -69,10 +69,12 @@ public class GamificationService {
     public record Today(LocalDate day, long totalXp, int level, long levelXp, long nextLevelXp, long xpToday,
                         int streak, int longestStreak, boolean activeToday, int freezes, int maxFreezes,
                         int freezesUsed, boolean freezeEarned, List<QuestView> quests, boolean allQuestsDone,
-                        List<BadgeView> newBadges, long coins, String frame, String title, EventView event) {
+                        List<BadgeView> newBadges, long coins, String frame, String title, EventView event,
+                        Realm.View realm, boolean tribulationReady, boolean stageReady) {
         Today withoutNotices() {
             return new Today(day, totalXp, level, levelXp, nextLevelXp, xpToday, streak, longestStreak, activeToday,
-                    freezes, maxFreezes, 0, false, quests, allQuestsDone, newBadges, coins, frame, title, event);
+                    freezes, maxFreezes, 0, false, quests, allQuestsDone, newBadges, coins, frame, title, event,
+                    realm, tribulationReady, stageReady);
         }
     }
     public record Profile(long totalXp, int level, long levelXp, long nextLevelXp, int streak, int longestStreak,
@@ -89,11 +91,18 @@ public class GamificationService {
     private final FriendshipRepository friendships;
     Clock clock = Clock.systemDefaultZone();
     private LeagueService leagues;
+    private TrialService trials;
 
     /** Loading the app also enters the learner in this week's league; optional for tests. */
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     void setLeagues(LeagueService leagues) {
         this.leagues = leagues;
+    }
+
+    /** The realm shown with today's status; optional for tests. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setTrials(TrialService trials) {
+        this.trials = trials;
     }
 
     // ------------------------------------------------------------------ levels
@@ -141,6 +150,15 @@ public class GamificationService {
             } catch (RuntimeException unavailable) {
                 // The league is a bonus: today's status still loads without it.
                 org.slf4j.LoggerFactory.getLogger(GamificationService.class).warn("Cannot join the league: {}", unavailable.toString());
+            }
+        }
+        var cultivation = new TrialService.Brief(null, false, false);
+        if (trials != null) {
+            try {
+                // Before the profile is locked: it may ask staff-service for the lessons.
+                cultivation = trials.brief(userId);
+            } catch (RuntimeException unavailable) {
+                org.slf4j.LoggerFactory.getLogger(GamificationService.class).warn("Cannot read the realm: {}", unavailable.toString());
             }
         }
         GameProfile profile = ledger.profile(userId);
@@ -202,7 +220,8 @@ public class GamificationService {
         return new Today(today, total, level, total - xpForLevel(level), xpForLevel(level + 1) - xpForLevel(level),
                 xpToday, streaks[0], streaks[1], activeToday, profile.getFreezes(), MAX_FREEZES, freezesUsed,
                 freezeEarned, quests, allDone, fresh, profile.getCoins(), profile.getEquippedFrame(),
-                Cosmetic.titleOf(profile.getEquippedTitle()), eventView);
+                Cosmetic.titleOf(profile.getEquippedTitle()), eventView,
+                cultivation.realm(), cultivation.tribulationReady(), cultivation.stageReady());
     }
 
     /** Every badge, earned or not, and the learner's totals. Marks earned badges as seen. */

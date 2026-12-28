@@ -10,5 +10,8 @@ public interface ICourseRepository extends JpaRepository<Course, Long> {
     @org.springframework.data.jpa.repository.EntityGraph(attributePaths = "packages")
     java.util.List<Course> findAll();
 
+    @org.springframework.data.jpa.repository.Query("select c.courseId from Course c where c.levelId = :levelId")
+    java.util.List<Long> idsOfLevel(Long levelId);
+
     boolean existsByCourseName(String courseName);
 }

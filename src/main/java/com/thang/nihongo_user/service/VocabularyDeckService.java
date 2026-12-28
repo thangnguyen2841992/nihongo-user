@@ -98,6 +98,11 @@ public class VocabularyDeckService {
         return deckFor(course);
     }
 
+    /** The deck of a JLPT level ("N4", "N3"), without access checks; null when there is none. */
+    public Deck deckForLevel(String level) {
+        return "N3".equalsIgnoreCase(level) ? mimiKaraN3 : "N4".equalsIgnoreCase(level) ? minnaN4 : null;
+    }
+
     private Deck deckFor(Course course) {
         if (Long.valueOf(3).equals(course.getLevelId())) return mimiKaraN3;
         String name = course.getCourseName() == null ? "" : Normalizer.normalize(course.getCourseName(), Normalizer.Form.NFKC);

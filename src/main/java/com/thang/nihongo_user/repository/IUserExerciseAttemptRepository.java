@@ -22,6 +22,10 @@ public interface IUserExerciseAttemptRepository extends JpaRepository<UserExerci
             + " where a.userId = :userId and a.lessonId in :lessonIds and (a.unansweredCount = 0 or a.unansweredCount is null)"
             + " group by a.lessonId")
     java.util.List<FullAttempt> fullAttempts(String userId, java.util.Collection<Long> lessonIds);
+    /** How many of the lessons have an attempt that scored at least {@code score}. */
+    @org.springframework.data.jpa.repository.Query("select count(distinct a.lessonId) from UserExerciseAttempt a"
+            + " where a.userId = :userId and a.lessonId in :lessonIds and a.score >= :score")
+    long countLessonsScoring(String userId, java.util.Collection<Long> lessonIds, double score);
     interface Summary { long getAttempts(); long getLessons(); Double getAverageScore(); }
     interface DayScore { java.time.LocalDate getDay(); long getAttempts(); Double getAverageScore(); }
     interface LatestLesson { Long getLessonId(); Double getScore(); java.time.LocalDateTime getSubmittedAt(); }

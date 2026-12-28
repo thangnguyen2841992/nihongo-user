@@ -2,6 +2,7 @@ package com.thang.nihongo_user.gamification;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -20,6 +21,11 @@ public class GamificationController {
     private final ShopService shop;
     private final FriendService friends;
     private final PracticeRewardService practice;
+    private final TrialService trials;
+    private final TrialSpeech speech;
+
+    public record StartTrial(Trial.Type type, Integer target) {}
+    public record TrialAnswer(Integer index, String choice) {}
 
     /** Today's quests, XP, streak and freezes; also applies freezes and grants rewards that became due. */
     @PostMapping("/today")
@@ -60,6 +66,44 @@ public class GamificationController {
     @GetMapping("/league")
     public LeagueService.Board league(@AuthenticationPrincipal Jwt jwt) {
         return leagues.board(jwt.getSubject());
+    }
+
+    // ---------------------------------------------------------------- cultivation
+
+    /** The learner's realm, what fills it, and the tests they can take now. */
+    @GetMapping("/cultivation")
+    public TrialService.State cultivation(@AuthenticationPrincipal Jwt jwt) {
+        return trials.state(jwt.getSubject());
+    }
+
+    /** Starts a stage test, a tribulation or an entrance test (or returns the unfinished one). {@code target}: the realm an entrance test opens. */
+    @PostMapping("/trials")
+    public TrialService.TrialView startTrial(@RequestBody StartTrial request, @AuthenticationPrincipal Jwt jwt) {
+        var trial = trials.start(jwt.getSubject(), request.type(), request.target());
+        speech.prepare(trials.speeches(jwt.getSubject(), trial.id()));
+        return trial;
+    }
+
+    @PostMapping("/trials/{id}/next")
+    public TrialService.QuestionView nextTrialQuestion(@PathVariable String id, @AuthenticationPrincipal Jwt jwt) {
+        return trials.next(jwt.getSubject(), id);
+    }
+
+    /** Audio of the oral question on screen; its text (JSON) while the voice engine is unavailable. */
+    @GetMapping("/trials/{id}/speech")
+    public ResponseEntity<?> trialSpeech(@PathVariable String id, @RequestParam int index, @AuthenticationPrincipal Jwt jwt) {
+        return speech.speech(trials.speech(jwt.getSubject(), id, index));
+    }
+
+    /** A sample sentence for trying the speaker before a test. */
+    @GetMapping("/speech-sample")
+    public ResponseEntity<?> speechSample() {
+        return speech.speech(TrialSpeech.SAMPLE);
+    }
+
+    @PostMapping("/trials/{id}/answers")
+    public TrialService.Answer answerTrial(@PathVariable String id, @RequestBody TrialAnswer answer, @AuthenticationPrincipal Jwt jwt) {
+        return trials.answer(jwt.getSubject(), id, answer.index(), answer.choice());
     }
 
     // ---------------------------------------------------------------- shop

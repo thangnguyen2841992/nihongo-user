@@ -1,0 +1,38 @@
+package com.thang.nihongo_user.gamification;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+/** One cultivation test. The questions, their answers and the clock stay on the server. */
+@Entity @Getter @Setter
+@Table(name = "game_trial", indexes = @Index(name = "idx_game_trial_user", columnList = "user_uuid,trial_type,trial_day"))
+public class Trial {
+    /** TRIBULATION: opens the next realm; PLACEMENT: the entrance test into a higher level. */
+    /** STAGE_…: the tests into the middle and late stage of the learner's own realm ({@code target} is that realm). */
+    public enum Type { PLACEMENT, TRIBULATION, STAGE_MIDDLE, STAGE_LATE }
+
+    @Id @Column(length = 36) private String id;
+    @Column(name = "user_uuid", nullable = false, length = 36) private String userId;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "trial_type", nullable = false, length = 16) private Type type;
+    /** Position in {@link Realm} of the realm this test opens. */
+    @Column(name = "target_realm", nullable = false) private int target;
+    @Lob @Column(name = "questions_json", nullable = false, columnDefinition = "MEDIUMTEXT") private String questions;
+    @Lob @Column(name = "answers_json", nullable = false, columnDefinition = "MEDIUMTEXT") private String answers = "[]";
+    /** Day it was started (Vietnam time): the daily and weekly limits count from it. */
+    @Column(name = "trial_day", nullable = false) private LocalDate day;
+    @Column(name = "created_at", nullable = false) private LocalDateTime createdAt;
+    /** Epoch milliseconds after which the rest counts as wrong. */
+    @Column(nullable = false) private long deadline;
+    /** Epoch milliseconds when the current question was first sent; null before. */
+    @Column(name = "shown_at") private Long shownAt;
+    @Column(name = "finished_at") private LocalDateTime finishedAt;
+    /** Null until finished. */
+    private Boolean passed;
+    /** Realm a finished entrance test opened ({@link Realm} position). */
+    private Integer placed;
+}

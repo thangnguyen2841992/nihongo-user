@@ -39,6 +39,7 @@ class ShopAndFriendsTest {
     @Autowired DuelRepository duels;
     @MockitoBean LearnerNameClient names;
     @MockitoBean InternalCredentials internal;
+    @MockitoBean CultivationService cultivation;
 
     private void coins(String user, int amount) {
         ledger.award(new GameEvents.XpEarned(user, "seed:" + amount, XpKind.LESSON, amount, LocalDate.of(2026, 10, 1)));
@@ -72,6 +73,8 @@ class ShopAndFriendsTest {
         assertEquals("Tên a", b.incoming().get(0).name());
         var accepted = friends.accept("b", b.incoming().get(0).id());
         assertEquals(1, accepted.friends().size());
+        when(cultivation.saved(any())).thenReturn(java.util.Map.of("a", Realm.TRUC_CO.view(40)));
+        assertEquals("Trúc Cơ trung kỳ", friends.friends("b").friends().get(0).realm().fullName());
         assertEquals("a", friends.friendOf("b", accepted.friends().get(0).id()));
         assertThrows(ResponseStatusException.class, () -> friends.friendOf("c", accepted.friends().get(0).id()));
 
