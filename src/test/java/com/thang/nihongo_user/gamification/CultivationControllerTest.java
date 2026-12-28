@@ -74,6 +74,13 @@ class CultivationControllerTest {
         mvc.perform(get(GAME + "/speech-sample")).andExpect(status().isUnauthorized());
     }
 
+    /** Without it the learner only reads "Chưa bắt đầu được bài thi", never why. */
+    @Test void aRefusedTrialSaysWhy() throws Exception {
+        when(trials.start("owner", Trial.Type.TRIBULATION, null)).thenThrow(new ResponseStatusException(HttpStatus.CONFLICT, "Bạn đang có một bài thi khác chưa xong."));
+        mvc.perform(post(GAME + "/trials").with(owner()).contentType("application/json").content("{\"type\":\"TRIBULATION\"}")).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Bạn đang có một bài thi khác chưa xong."));
+    }
+
     @Test void breakthroughsShowNoUserId() throws Exception {
         when(breakthroughs.recent()).thenReturn(List.of(new Breakthroughs.View("t", "Lan T.", 1, 1, "Trúc Cơ", java.time.Instant.parse("2026-12-28T03:00:00Z"))));
         mvc.perform(get(GAME + "/breakthroughs")).andExpect(status().isUnauthorized());
