@@ -41,31 +41,22 @@ class RealmTest {
         }
     }
 
-    @Test void entranceNeedsTheTotalAndEveryLevel() {
-        assertEquals(new TrialRules.Outcome(true, KET_DAN), entrance(scores(18, 14), KET_DAN));
-        assertEquals(new TrialRules.Outcome(false, TRUC_CO), entrance(scores(19, 13), KET_DAN)); // 32, but 13 in N4
-        assertEquals(new TrialRules.Outcome(false, TRUC_CO), entrance(scores(17, 11), KET_DAN));
-        assertEquals(new TrialRules.Outcome(false, LUYEN_KHI), entrance(scores(15, 16), KET_DAN)); // 31, N5 under 16
-        assertEquals(new TrialRules.Outcome(true, TRUC_CO), entrance(scores(16), TRUC_CO));
-        assertEquals(new TrialRules.Outcome(false, LUYEN_KHI), entrance(scores(15), TRUC_CO));
-        assertEquals(new TrialRules.Outcome(true, NGUYEN_ANH), entrance(scores(16, 16, 16), NGUYEN_ANH));
-        assertEquals(new TrialRules.Outcome(false, KET_DAN), entrance(scores(20, 20, 13), NGUYEN_ANH));
+    @Test void entranceNeeds95PercentOfAllLevels() {
+        assertEquals(new TrialRules.Outcome(true, KET_DAN), entrance(List.of(19, 19), KET_DAN));
+        assertEquals(new TrialRules.Outcome(true, KET_DAN), entrance(List.of(18, 20), KET_DAN));
+        assertEquals(new TrialRules.Outcome(false, TRUC_CO), entrance(List.of(19, 18), KET_DAN));
+        assertEquals(new TrialRules.Outcome(false, LUYEN_KHI), entrance(List.of(18, 19), KET_DAN)); // N5 is not solid
+        assertEquals(new TrialRules.Outcome(true, TRUC_CO), entrance(List.of(19), TRUC_CO));
+        assertEquals(new TrialRules.Outcome(false, LUYEN_KHI), entrance(List.of(18), TRUC_CO));
+        assertEquals(new TrialRules.Outcome(true, NGUYEN_ANH), entrance(List.of(19, 19, 19), NGUYEN_ANH));
+        assertEquals(new TrialRules.Outcome(false, KET_DAN), entrance(List.of(20, 20, 16), NGUYEN_ANH));
     }
 
-    /** Right answers with a perfect oral part. */
-    private static List<TrialRules.Score> scores(int... correct) {
-        return java.util.Arrays.stream(correct).mapToObj(n -> new TrialRules.Score(n, 10)).toList();
-    }
-
-    @Test void theOralPartHasItsOwnPassMark() {
-        assertTrue(TrialRules.stagePassed(new TrialRules.Score(16, 7)));
-        assertFalse(TrialRules.stagePassed(new TrialRules.Score(16, 6)));
-        assertFalse(TrialRules.stagePassed(new TrialRules.Score(15, 10)));
-        assertFalse(entrance(List.of(new TrialRules.Score(16, 6)), TRUC_CO).passed());
-        assertEquals(new TrialRules.Outcome(false, LUYEN_KHI), entrance(List.of(new TrialRules.Score(16, 6), new TrialRules.Score(20, 10)), KET_DAN));
-        assertEquals(20, TrialRules.FULL.total());
-        assertEquals(10, TrialRules.FULL.oral());
-        assertEquals(TrialService.TRIBULATION_QUESTIONS, TrialRules.SHORT.total());
+    @Test void everyTestNeeds95Percent() {
+        assertEquals(List.of(19, 38, 57), List.of(TrialRules.pass(20), TrialRules.pass(40), TrialRules.pass(60)));
+        assertEquals(10, TrialRules.pass(10), "never rounded down");
+        assertEquals(20, TrialRules.MIX.total());
+        assertEquals(10, TrialRules.MIX.heard());
     }
 
     @Test void aStageWaitsForItsTest() {

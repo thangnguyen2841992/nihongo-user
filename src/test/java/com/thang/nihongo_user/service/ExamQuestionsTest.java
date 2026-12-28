@@ -22,19 +22,17 @@ class ExamQuestionsTest {
         exam = new ExamQuestions(decks, grammar, mapper);
     }
 
-    static final ExamQuestions.Mix FULL = new ExamQuestions.Mix(4, 2, 4, 3, 3, 4);
+    static final ExamQuestions.Mix FULL = new ExamQuestions.Mix(4, 2, 4, 10);
 
     private void check(List<ExamQuestions.Asked> list, String where) {
         assertEquals(20, list.size(), where);
         assertEquals(4, count(list, "GRAMMAR"));
         assertEquals(2, count(list, "READING") + count(list, "HAN_VIET"));
-        assertEquals(3, count(list, "LISTENING"));
-        assertEquals(3, count(list, "DICTATION"));
-        assertEquals(4, count(list, "SHADOWING"));
+        assertEquals(10, count(list, "HEARD"));
         for (var asked : list) {
             var q = asked.question();
-            boolean sentence = List.of("DICTATION", "SHADOWING").contains(q.kind());
-            assertEquals(sentence || q.kind().equals("LISTENING"), asked.speech() != null);
+            boolean sentence = q.kind().equals("HEARD");
+            assertEquals(sentence, asked.speech() != null);
             if (asked.speech() != null) assertEquals("", q.prompt(), "the learner must listen");
             if (sentence) {
                 assertEquals(asked.speech(), q.answer());
@@ -46,7 +44,7 @@ class ExamQuestionsTest {
         }
         assertEquals(20, list.stream().map(a -> a.question().kind().equals("GRAMMAR") ? "gr-" + a.question().ref() : a.question().ref()).distinct().count(),
                 "nothing is asked twice");
-        assertEquals(7, list.stream().filter(a -> a.question().options().isEmpty()).map(ExamQuestions.Asked::speech).distinct().count());
+        assertEquals(10, list.stream().filter(a -> a.question().options().isEmpty()).map(ExamQuestions.Asked::speech).distinct().count());
     }
     private static long count(List<ExamQuestions.Asked> list, String kind) {
         return list.stream().filter(a -> a.question().kind().equals(kind)).count();

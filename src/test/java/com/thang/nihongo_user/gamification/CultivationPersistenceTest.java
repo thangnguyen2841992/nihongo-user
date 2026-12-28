@@ -86,9 +86,9 @@ class CultivationPersistenceTest {
     /** The last questions of a level are the oral ones; all are answered with "right". */
     private static List<ExamQuestions.Asked> questions(String level, ExamQuestions.Mix mix) {
         return IntStream.range(0, mix.total()).mapToObj(n -> {
-            boolean oral = n >= mix.total() - mix.oral();
-            return new ExamQuestions.Asked(new PlayQuestion(level + "-" + n, oral ? "LISTENING" : "MEANING", level + "-" + n, "?", "ja", "vi",
-                    List.of("right", "a", "b", "c"), "right", "note"), oral ? "heard " + n : null);
+            boolean oral = n >= mix.total() - mix.heard();
+            return new ExamQuestions.Asked(new PlayQuestion(level + "-" + n, oral ? "HEARD" : "MEANING", level + "-" + n, "?", "ja", "vi",
+                    List.of("right", "a", "b", "c"), "right", "note"), oral ? "right" : null);
         }).toList();
     }
 
@@ -124,7 +124,7 @@ class CultivationPersistenceTest {
     /** Answers the current question; {@code right} decides from its prompt ("N5-3"). */
     private TrialService.Answer reply(String user, String id, java.util.function.Predicate<String> right) {
         var q = trials.next(user, id);
-        return trials.answer(user, id, q.index(), right.test(q.prompt()) ? "right" : "a");
+        return trials.answer(user, id, q.index(), right.test(q.prompt()) ? "right" : "a", false);
     }
     private TrialService.Answer replyAll(String user, String id, java.util.function.Predicate<String> right) {
         TrialService.Answer last;
@@ -227,38 +227,37 @@ class CultivationPersistenceTest {
 
     // ------------------------------------------------------------------ tribulation
 
-    @Test void eightOfTenOpensTheNextRealm() {
+    @Test void nineteenOfTwentyOpensTheNextRealm() {
         perfected("u");
         assertTrue(trials.state("u").tribulationReady());
         var trial = trials.start("u", TRIBULATION, null);
         assertEquals("Trúc Cơ", trial.target());
-        var last = replyAll("u", trial.id(), p -> !p.equals("N5-0") && !p.equals("N5-5"));
-        assertEquals(9, last.index());
+        var last = replyAll("u", trial.id(), p -> !p.equals("N5-5"));
+        assertEquals(19, last.index());
         assertTrue(last.result().passed());
-        assertEquals(8, last.result().correct());
+        assertEquals(19, last.result().correct());
         assertEquals("Trúc Cơ sơ kỳ", last.result().realm().fullName());
-        assertEquals(2, last.result().mistakes().size());
+        assertEquals(1, last.result().mistakes().size());
         assertEquals("right", last.result().mistakes().get(0).expected());
     }
 
-    @Test void theThirdMistakeEndsIt() {
+    @Test void theSecondMistakeEndsIt() {
         perfected("u");
         var last = replyAll("u", trials.start("u", TRIBULATION, null).id(), p -> false);
-        assertEquals(2, last.index());
+        assertEquals(1, last.index());
         assertFalse(last.result().passed());
         assertEquals(LUYEN_KHI.ordinal(), last.result().realm().index());
     }
 
-    @Test void oneTribulationADayInVietnam() {
+    @Test void aFailedTribulationCanBeTakenAgainAtOnce() {
         perfected("u");
-        replyAll("u", trials.start("u", TRIBULATION, null).id(), p -> false);
-        assertTrue(trials.state("u").triedToday());
-        assertFalse(trials.state("u").tribulationReady());
-        assertEquals(409, status(() -> trials.start("u", TRIBULATION, null)));
-        clock.now = Instant.parse("2026-12-28T16:59:00Z"); // 23:59
-        assertEquals(409, status(() -> trials.start("u", TRIBULATION, null)));
-        clock.now = Instant.parse("2026-12-28T17:00:00Z"); // midnight
-        assertNotNull(trials.start("u", TRIBULATION, null));
+        var first = trials.start("u", TRIBULATION, null);
+        replyAll("u", first.id(), p -> false);
+        assertTrue(trials.state("u").tribulationReady());
+        var second = trials.start("u", TRIBULATION, null);
+        assertNotEquals(first.id(), second.id());
+        assertFalse(trials.state("u").tribulationReady(), "resumes the unfinished one instead");
+        assertTrue(replyAll("u", second.id(), p -> true).result().passed());
     }
 
     @Test void needsPerfection() {
@@ -273,21 +272,21 @@ class CultivationPersistenceTest {
     @Test void entranceIntoN3AsksN5AndN4() {
         course("u", 3);
         var state = trials.state("u");
-        assertEquals(List.of(new TrialService.Entrance(1, "Trúc Cơ", List.of("N5"), 20, 16, 20, 16, 10, 7, 17, null),
-                new TrialService.Entrance(2, "Kết Đan", List.of("N5", "N4"), 40, 32, 20, 14, 10, 7, 34, null)), state.entrances());
+        assertEquals(List.of(new TrialService.Entrance(1, "Trúc Cơ", List.of("N5"), 20, 19, 19),
+                new TrialService.Entrance(2, "Kết Đan", List.of("N5", "N4"), 40, 38, 37)), state.entrances());
         var trial = trials.start("u", PLACEMENT, KET_DAN.ordinal());
         assertEquals(40, trial.total());
-        var last = replyAll("u", trial.id(), scoring(18, 14));
+        var last = replyAll("u", trial.id(), scoring(20, 18));
         assertTrue(last.result().passed());
         assertEquals("Kết Đan", last.result().placed());
         assertEquals("Kết Đan sơ kỳ", last.result().realm().fullName());
-        assertEquals(List.of(new TrialService.LevelScore("N5", 18, 20, 10, 10), new TrialService.LevelScore("N4", 14, 20, 10, 10)), last.result().levels());
-        assertEquals(8, last.result().mistakes().size());
+        assertEquals(List.of(new TrialService.LevelScore("N5", 20, 20, 10, 10), new TrialService.LevelScore("N4", 18, 20, 10, 10)), last.result().levels());
+        assertEquals(2, last.result().mistakes().size());
     }
 
     @Test void aFailedEntranceStillPlacesByN5() {
         course("u", 3);
-        var last = replyAll("u", trials.start("u", PLACEMENT, KET_DAN.ordinal()).id(), scoring(17, 11));
+        var last = replyAll("u", trials.start("u", PLACEMENT, KET_DAN.ordinal()).id(), scoring(19, 11));
         assertFalse(last.result().passed());
         assertEquals("Trúc Cơ", last.result().placed());
         assertEquals("Trúc Cơ sơ kỳ", last.result().realm().fullName());
@@ -303,18 +302,17 @@ class CultivationPersistenceTest {
         assertEquals(0, trials.state("u").active().wrong());
     }
 
-    @Test void entranceAgainAfterSevenDays() {
+    @Test void aFailedEntranceCanBeTakenAgainAtOnce() {
         course("u", 4);
-        replyAll("u", trials.start("u", PLACEMENT, TRUC_CO.ordinal()).id(), p -> false);
-        assertEquals(LocalDate.of(2027, 1, 4), trials.state("u").entrances().get(0).nextDay());
-        clock.advance(Duration.ofDays(6));
-        assertEquals(409, status(() -> trials.start("u", PLACEMENT, TRUC_CO.ordinal())));
-        clock.advance(Duration.ofDays(1));
-        assertNull(trials.state("u").entrances().get(0).nextDay());
-        assertNotNull(trials.start("u", PLACEMENT, TRUC_CO.ordinal()));
+        var first = trials.start("u", PLACEMENT, TRUC_CO.ordinal());
+        assertFalse(replyAll("u", first.id(), p -> false).result().passed());
+        assertEquals(1, trials.state("u").entrances().size());
+        var second = trials.start("u", PLACEMENT, TRUC_CO.ordinal());
+        assertNotEquals(first.id(), second.id());
+        assertTrue(replyAll("u", second.id(), p -> true).result().passed());
     }
 
-    @Test void realmsCanBeTakenOneByOneAndEachTestWaitsOnItsOwn() {
+    @Test void realmsCanBeTakenOneByOne() {
         course("u", 3);
         var n5 = trials.start("u", PLACEMENT, TRUC_CO.ordinal());
         assertEquals(20, n5.total());
@@ -325,14 +323,12 @@ class CultivationPersistenceTest {
         var next = trials.start("u", PLACEMENT, KET_DAN.ordinal()); // the same day
         assertEquals(40, next.total());
         assertEquals("Trúc Cơ sơ kỳ", replyAll("u", next.id(), p -> false).result().realm().fullName());
-        assertEquals(LocalDate.of(2027, 1, 4), trials.state("u").entrances().get(0).nextDay());
     }
 
-    @Test void failingTheHigherTestLeavesTheLowerOneOpen() {
+    @Test void failingLeavesEveryTestOpen() {
         course("u", 3);
         replyAll("u", trials.start("u", PLACEMENT, KET_DAN.ordinal()).id(), p -> false);
-        assertNull(trials.state("u").entrances().get(0).nextDay());
-        assertNotNull(trials.state("u").entrances().get(1).nextDay());
+        assertEquals(List.of("Trúc Cơ", "Kết Đan"), trials.state("u").entrances().stream().map(TrialService.Entrance::target).toList());
         assertEquals(400, status(() -> trials.start("u", PLACEMENT, null)));
         assertEquals(403, status(() -> trials.start("u", PLACEMENT, NGUYEN_ANH.ordinal())), "above the course");
         assertEquals(403, status(() -> trials.start("u", PLACEMENT, 0)));
@@ -371,7 +367,7 @@ class CultivationPersistenceTest {
         when(names.of(anyCollection())).thenReturn(Map.of("u", "Lan T."));
         course("u", 3);
         course("u", 4);
-        replyAll("u", trials.start("u", PLACEMENT, KET_DAN.ordinal()).id(), scoring(17, 11)); // failed, but opened Trúc Cơ
+        replyAll("u", trials.start("u", PLACEMENT, KET_DAN.ordinal()).id(), scoring(19, 11)); // failed, but opened Trúc Cơ
         course("v", 4);
         replyAll("v", trials.start("v", PLACEMENT, TRUC_CO.ordinal()).id(), p -> false);
         assertEquals(List.of("u PLACEMENT 1"), announced());
@@ -397,7 +393,7 @@ class CultivationPersistenceTest {
 
     @Test void aStageOpensOnlyWithItsTest() {
         trucCo("u", 34);
-        assertEquals(new TrialService.StageTest(STAGE_MIDDLE, "Trúc Cơ trung kỳ", "Bài 26–34", 35, 20, 16, 10, 7, 17, false, false), trials.state("u").stage());
+        assertEquals(new TrialService.StageTest(STAGE_MIDDLE, "Trúc Cơ trung kỳ", "Bài 26–34", 35, 20, 19, 19, false), trials.state("u").stage());
         assertEquals(409, status(() -> trials.start("u", STAGE_MIDDLE, null)));
         lessons(4, 100, 80);
         assertEquals("Trúc Cơ sơ kỳ", trials.state("u").realm().fullName());
@@ -428,25 +424,13 @@ class CultivationPersistenceTest {
         assertTrue(trials.state("u").tribulationReady());
     }
 
-    @Test void aFailedStageTestWaitsUntilTomorrow() {
+    @Test void aFailedStageTestCanBeTakenAgainAtOnce() {
         trucCo("u", 40);
-        var result = replyAll("u", trials.start("u", STAGE_MIDDLE, null).id(), scoring(0, 15)).result();
+        var result = replyAll("u", trials.start("u", STAGE_MIDDLE, null).id(), scoring(0, 18)).result();
         assertFalse(result.passed());
         assertEquals("Trúc Cơ sơ kỳ", result.realm().fullName());
-        assertTrue(trials.state("u").stage().triedToday());
-        assertFalse(trials.state("u").stage().ready());
-        assertEquals(409, status(() -> trials.start("u", STAGE_MIDDLE, null)));
-        clock.advance(Duration.ofDays(1));
-        assertNotNull(trials.start("u", STAGE_MIDDLE, null));
-    }
-
-    @Test void goodReadingDoesNotMakeUpForWeakListening() {
-        trucCo("u", 40);
-        // 16 right, but only 6 of the 10 oral ones.
-        var result = replyAll("u", trials.start("u", STAGE_MIDDLE, null).id(), p -> Integer.parseInt(p.substring(3)) < 16).result();
-        assertEquals(16, result.correct());
-        assertEquals(new TrialService.LevelScore("N4", 16, 20, 6, 10), result.levels().get(0));
-        assertFalse(result.passed());
+        assertTrue(trials.state("u").stage().ready());
+        assertTrue(replyAll("u", trials.start("u", STAGE_MIDDLE, null).id(), p -> true).result().passed());
     }
 
     @Test void realmsWithoutStageQuestionsRiseWithStudy() {
@@ -459,34 +443,38 @@ class CultivationPersistenceTest {
 
     // ------------------------------------------------------------------ listening and speaking
 
-    @Test void sentencesAreComparedBySoundAndOnlyTheOneOnScreenIsHeard() {
+    @Test void aHeardSentenceCanBeTypedOrSpoken() {
         String sentence = "今にも 雨が 降りそうです。";
-        doReturn(Stream.of("DICTATION", "SHADOWING", "SHADOWING", "DICTATION", "MEANING").map(kind ->
+        doReturn(Stream.of("HEARD", "HEARD", "HEARD", "HEARD", "HEARD", "MEANING").map(kind ->
                 new ExamQuestions.Asked(new PlayQuestion("x", kind, "", "?", "ja", "ja", List.of(), sentence, ""), kind.equals("MEANING") ? null : sentence)).toList())
                 .when(exam).pickStage(anyString(), anyInt(), any());
         trucCo("u", 40);
         String id = trials.start("u", STAGE_MIDDLE, null).id();
-        assertEquals(List.of(sentence, sentence, sentence, sentence), trials.speeches("u", id));
+        assertEquals(Collections.nCopies(5, sentence), trials.speeches("u", id));
         assertEquals(409, status(() -> trials.speech("u", id, 0)), "not shown yet");
         var q = trials.next("u", id);
-        assertEquals("DICTATION", q.kind());
+        assertEquals("HEARD", q.kind());
         assertEquals("", q.prompt());
         assertEquals(60_000, q.limitMs());
         assertEquals(sentence, trials.speech("u", id, 0));
         assertEquals(409, status(() -> trials.speech("u", id, 1)));
         assertEquals(404, status(() -> trials.speech("other", id, 0)));
         clock.advance(Duration.ofSeconds(59));
-        trials.answer("u", id, 0, "いまにもあめがふりそうです");
+        trials.answer("u", id, 0, "いまにもあめがふりそうです", false);
         trials.next("u", id);
-        trials.answer("u", id, 1, "今にも雨が降りそう"); // close enough to be understood
+        trials.answer("u", id, 1, "今にも雨が降りそうです", true);
+        // 77% alike: a machine may have misheard, but a hand has not.
         trials.next("u", id);
-        trials.answer("u", id, 2, "雨です");
+        trials.answer("u", id, 2, "今にも雨が降ります", true);
         trials.next("u", id);
-        trials.answer("u", id, 3, " ");
+        trials.answer("u", id, 3, "今にも雨が降ります", false);
+        trials.next("u", id);
+        trials.answer("u", id, 4, " ", true);
         assertEquals("CHOICE", trials.next("u", id).kind());
-        assertEquals(404, status(() -> trials.speech("u", id, 4)));
-        var result = trials.answer("u", id, 4, "x").result();
-        assertEquals(2, result.correct());
+        assertEquals(404, status(() -> trials.speech("u", id, 5)));
+        var result = trials.answer("u", id, 5, "x", false).result();
+        assertEquals(3, result.correct());
+        assertEquals("今にも雨が降ります", result.mistakes().get(0).choice());
         assertEquals(sentence, result.mistakes().get(0).expected());
     }
 
@@ -496,34 +484,33 @@ class CultivationPersistenceTest {
         course("u", 4);
         var trial = trials.start("u", PLACEMENT, TRUC_CO.ordinal());
         var first = trials.next("u", trial.id());
-        assertEquals(30_000, first.remainingMs());
+        assertEquals(first.limitMs(), first.remainingMs());
         clock.advance(Duration.ofSeconds(12));
         var again = trials.next("u", trial.id());
         assertEquals(first.prompt(), again.prompt());
-        assertEquals(18_000, again.remainingMs());
+        assertEquals(first.limitMs() - 12_000, again.remainingMs());
     }
 
     @Test void anAnswerSentTwiceGetsTheSameResult() {
         perfected("u");
         var trial = trials.start("u", TRIBULATION, null);
         trials.next("u", trial.id());
-        var first = trials.answer("u", trial.id(), 0, "a");
-        assertEquals(first, trials.answer("u", trial.id(), 0, "right"));
+        var first = trials.answer("u", trial.id(), 0, "a", false);
+        assertEquals(first, trials.answer("u", trial.id(), 0, "right", false));
         assertEquals(1, trials.state("u").active().position());
-        reply("u", trial.id(), p -> false);
         var last = reply("u", trial.id(), p -> false);
         assertNotNull(last.result());
-        assertEquals(last, trials.answer("u", trial.id(), 2, "right"));
+        assertEquals(last, trials.answer("u", trial.id(), 1, "right", false));
     }
 
     @Test void answersOnlyTheQuestionOnScreen() {
         perfected("u");
         var trial = trials.start("u", TRIBULATION, null);
-        assertEquals(409, status(() -> trials.answer("u", trial.id(), 0, "right"))); // not shown yet
-        assertEquals(400, status(() -> trials.answer("u", trial.id(), -1, "right")));
-        assertEquals(400, status(() -> trials.answer("u", trial.id(), null, "right")));
+        assertEquals(409, status(() -> trials.answer("u", trial.id(), 0, "right", false))); // not shown yet
+        assertEquals(400, status(() -> trials.answer("u", trial.id(), -1, "right", false)));
+        assertEquals(400, status(() -> trials.answer("u", trial.id(), null, "right", false)));
         trials.next("u", trial.id());
-        assertEquals(409, status(() -> trials.answer("u", trial.id(), 5, "right")));
+        assertEquals(409, status(() -> trials.answer("u", trial.id(), 5, "right", false)));
         assertEquals(404, status(() -> trials.next("someone-else", trial.id())));
     }
 
@@ -541,33 +528,31 @@ class CultivationPersistenceTest {
         var trial = trials.start("u", TRIBULATION, null);
         trials.next("u", trial.id());
         clock.advance(Duration.ofMillis(30_299));
-        assertTrue(trials.answer("u", trial.id(), 0, "right").correct());
+        assertTrue(trials.answer("u", trial.id(), 0, "right", false).correct());
         trials.next("u", trial.id());
         clock.advance(Duration.ofMillis(30_300));
-        var late = trials.answer("u", trial.id(), 1, "right");
+        var late = trials.answer("u", trial.id(), 1, "right", false);
         assertTrue(late.timedOut());
         assertFalse(late.correct());
     }
 
-    @Test void aTrialLeftOverMidnightIsGradedForItsOwnDay() {
+    @Test void aTrialLeftOverIsGradedWhenItsTimeIsOver() {
         perfected("u");
-        clock.now = Instant.parse("2026-12-28T16:55:00Z"); // 23:55
         var trial = trials.start("u", TRIBULATION, null);
         reply("u", trial.id(), p -> true);
-        clock.advance(Duration.ofMinutes(11));
+        clock.advance(Duration.ofMinutes(19));
         assertEquals(410, status(() -> trials.next("u", trial.id())));
         assertFalse(stored.findById(trial.id()).orElseThrow().getPassed());
         var state = trials.state("u");
         assertNull(state.active());
-        assertFalse(state.triedToday());
         assertTrue(state.tribulationReady());
     }
 
     @Test void enoughRightAnswersStillPassWhenTimeRunsOut() {
         perfected("u");
         var trial = trials.start("u", TRIBULATION, null);
-        for (int i = 0; i < 8; i++) reply("u", trial.id(), p -> true);
-        clock.advance(Duration.ofMinutes(11));
+        for (int i = 0; i < 19; i++) reply("u", trial.id(), p -> true);
+        clock.advance(Duration.ofMinutes(19));
         assertEquals("Trúc Cơ", trials.state("u").realm().name());
     }
 }

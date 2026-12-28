@@ -118,17 +118,18 @@ bằng `study_mail_inbox` và gửi mail. Tôn trọng `StudyPreference.reminder
   trung kỳ, hậu kỳ). Cảnh giới không phụ thuộc XP và không bao giờ giảm.
 - Tu vi của cấp (`CultivationMeter`): bài học 50, bài tập từ 80 điểm 20, 15 hội thoại từ 5 lượt nói 15, 150 câu
   shadowing khác nhau 15. Cấp không có bộ từ vựng: bài học 70, bài tập 30. Dưới 10 bài học thì chưa tính.
-- Trung kỳ và hậu kỳ mở bằng bài kiểm tra (`STAGE_MIDDLE`, `STAGE_LATE`), làm được khi đủ 35% / 70% tu vi, mỗi ngày một lần.
+- Trung kỳ và hậu kỳ mở bằng bài kiểm tra (`STAGE_MIDDLE`, `STAGE_LATE`), làm được khi đủ 35% / 70% tu vi.
   Đủ tu vi mà chưa đậu thì ở lại tiểu cảnh giới cũ. Nội dung: N4 bài 26–34, 35–42; N3 từ vựng chương 1–4, 5–8 và ngữ pháp
   bài 1–7, 8–14 (`ExamQuestions.PARTS`). Cấp chưa có câu hỏi (N2, N1) lên theo tu vi; 13 tầng Luyện Khí cũng vậy.
   Bài đã đậu đọc từ `game_trial`, không có cột riêng.
-- Từ 90% ở hậu kỳ: thiên kiếp 10 câu, đúng 8 lên cảnh giới, mỗi ngày một lần. Có khóa của cấp cao hơn: thi vượt cấp, 20 câu
-  mỗi cấp bên dưới, đúng 80% và ít nhất 14/20 mỗi cấp, mỗi bài thi lại sau 7 ngày. Học viên tự chọn bài: mọi cảnh giới cao
-  hơn, tới cấp của khóa cao nhất đang có. Trượt vẫn được xếp theo các cấp đã đạt.
-- Mọi bài thi có một nửa là nghe hiểu, chép chính tả (giống từ 80%) và shadowing (giống từ 70%, so theo âm kana); số câu ở
-  `TrialRules.FULL` và `SHORT`. Bài tiểu cảnh giới và mỗi cấp của bài vượt cấp cần đúng từ 7/10 câu nghe nói.
+- Mọi bài thi đạt khi đúng từ 95% (`TrialRules.pass`): 19/20, 38/40, 57/60. Trượt thì thi lại được ngay, không giới hạn số lần.
+- Từ 90% ở hậu kỳ: thiên kiếp 20 câu, sai câu thứ 2 là dừng. Có khóa của cấp cao hơn: thi vượt cấp, 20 câu
+  mỗi cấp bên dưới. Học viên tự chọn bài: mọi cảnh giới cao
+  hơn, tới cấp của khóa cao nhất đang có. Trượt vẫn được xếp theo các cấp liên tiếp từ N5 đúng từ 19/20.
+- Mọi bài thi có một nửa là câu nghe (`HEARD`): nghe tối đa 2 lần rồi gõ hoặc nói lại cả câu, so theo âm kana. Gõ giống từ 80%,
+  nói giống từ 70% là đúng; `spoken` trong `POST …/answers` cho biết câu được nói. Số câu ở `TrialRules.MIX`.
 - Âm thanh: `GET /game/trials/{id}/speech?index=` trả WAV của câu đang làm; khi VOICEVOX tắt thì trả `{"text"}` để trình duyệt
-  tự đọc. `GET /game/speech-sample` để thử loa. Phần nói cần Chrome hoặc Edge và micro.
+  tự đọc. `GET /game/speech-sample` để thử loa. Nói cần Chrome hoặc Edge và micro; không có thì gõ.
 - Câu hỏi: `ExamQuestions`. N5 dùng `content/n5-entrance.json`; N4, N3 dùng bộ từ vựng và ngữ pháp có sẵn.
 - API: `GET /game/cultivation`, `POST /game/trials` (`type`, `target` là vị trí cảnh giới 0–4, chỉ cho thi vượt cấp), `POST /game/trials/{id}/next`,
   `POST /game/trials/{id}/answers`. Bài thi đã kết thúc trả 410.

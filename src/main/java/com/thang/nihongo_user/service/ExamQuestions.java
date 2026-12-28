@@ -13,7 +13,7 @@ import java.util.*;
 import java.util.regex.Pattern;
 
 /**
- * Written and oral questions of a JLPT level for the cultivation tests, whatever courses the learner owns: the textbook decks and
+ * Written and heard questions of a JLPT level for the cultivation tests, whatever courses the learner owns: the textbook decks and
  * grammar banks of N4 and N3, and a set written for N5, which has no textbook deck.
  */
 @Service
@@ -21,13 +21,13 @@ public class ExamQuestions {
     /** The N5 set: used in tests only, never offered as a course's flashcards or grammar quiz. */
     record Entrance(String id, String title, String level, List<VocabularyDeckService.Card> cards,
                     List<GrammarQuizService.Lesson> lessons, List<GrammarQuizService.Question> questions) {}
-    /** How many questions of each kind; the last three are oral: their {@link Asked#speech} is heard, never shown. */
-    public record Mix(int vocabulary, int kanji, int grammar, int listening, int dictation, int shadowing) {
-        public int oral() { return listening + dictation + shadowing; }
-        public int total() { return vocabulary + kanji + grammar + oral(); }
+    /** How many questions of each kind. The {@link Asked#speech} of the {@code heard} ones is played, never shown. */
+    public record Mix(int vocabulary, int kanji, int grammar, int heard) {
+        public int total() { return vocabulary + kanji + grammar + heard; }
     }
-    public static final String LISTENING = "LISTENING", DICTATION = "DICTATION", SHADOWING = "SHADOWING";
-    /** {@code speech}: the Japanese to play for an oral question; null for a written one. */
+    /** A sentence to hear, then to type or say again. */
+    public static final String HEARD = "HEARD";
+    /** {@code speech}: the Japanese to play for a {@link #HEARD} question; null for a written one. */
     public record Asked(PlayQuestion question, String speech) {}
 
     /** The lessons a stage test asks about. */
@@ -116,7 +116,6 @@ public class ExamQuestions {
         List<Asked> questions = new ArrayList<>();
         for (var q : written) questions.add(new Asked(new PlayQuestion(q.ref(), q.kind().name(), q.prompt(), q.question(),
                 q.promptLang(), q.optionLang(), q.options(), q.answer(), q.note()), null));
-        questions.addAll(listening(source.cards(), words, mix.listening()));
 
         // Sentence without spaces -> question; first the grammar bank, then the example sentences of unused words.
         Map<String, Asked> sentences = new LinkedHashMap<>();
@@ -131,12 +130,7 @@ public class ExamQuestions {
         sentences.keySet().removeAll(known);
         List<Asked> spoken = new ArrayList<>(sentences.values());
         Collections.shuffle(spoken, random);
-        for (int i = 0; i < Math.min(spoken.size(), mix.dictation() + mix.shadowing()); i++) {
-            var q = spoken.get(i).question();
-            boolean dictation = i < mix.dictation();
-            questions.add(new Asked(new PlayQuestion(q.ref(), dictation ? DICTATION : SHADOWING, "",
-                    dictation ? "Nghe rồi gõ lại cả câu." : "Nghe rồi nói lại cả câu.", "ja", "ja", List.of(), q.answer(), q.note()), q.answer()));
-        }
+        questions.addAll(spoken.subList(0, Math.min(spoken.size(), mix.heard())));
         if (questions.size() != mix.total()) throw new IllegalStateException("Not enough exam questions for " + level);
         Collections.shuffle(questions, random);
         return questions;
@@ -146,39 +140,8 @@ public class ExamQuestions {
         String text = clean(sentence);
         int length = plain(text).length();
         if (length < SHORTEST || length > LONGEST || UNFIT.matcher(text).find()) return;
-        sentences.putIfAbsent(plain(text), new Asked(new PlayQuestion(ref, "", "", "", "ja", "ja", List.of(), text, clean(note)), text));
-    }
-
-    /** Hear an example sentence (or the word itself in a deck without them) and choose its meaning; adds to {@code used}. */
-    private List<Asked> listening(List<VocabularyDeckService.Card> cards, Set<String> used, int count) {
-        record Heard(VocabularyDeckService.Card card, String speech, String meaning, boolean sentence) {}
-        List<Heard> pool = new ArrayList<>();
-        for (var card : cards) {
-            boolean sentence = !clean(card.exampleJapanese()).isEmpty() && !clean(card.exampleVietnamese()).isEmpty();
-            String speech = sentence ? clean(card.exampleJapanese())
-                    : clean((clean(card.reading()).isEmpty() ? clean(card.word()) : card.reading()).replaceAll("［.*?］", ""));
-            String meaning = clean(sentence ? card.exampleVietnamese() : card.meaning());
-            if (!speech.isEmpty() && !meaning.isEmpty() && !speech.contains("〜")) pool.add(new Heard(card, speech, meaning, sentence));
-        }
-        Collections.shuffle(pool, random);
-        List<Asked> questions = new ArrayList<>();
-        for (var heard : pool) {
-            if (questions.size() == count) break;
-            if (used.contains(String.valueOf(heard.card().number()))) continue;
-            // Words that sound the same would also be right.
-            List<String> options = new ArrayList<>(pool.stream()
-                    .filter(other -> !plain(other.speech()).equals(plain(heard.speech())) && !other.meaning().equals(heard.meaning()))
-                    .sorted(Comparator.comparing((Heard other) -> other.card().unit() != heard.card().unit()))
-                    .map(Heard::meaning).distinct().limit(3).toList());
-            if (options.size() < 3) continue;
-            options.add(heard.meaning());
-            Collections.shuffle(options, random);
-            used.add(String.valueOf(heard.card().number()));
-            questions.add(new Asked(new PlayQuestion(String.valueOf(heard.card().number()), LISTENING, "",
-                    heard.sentence() ? "Nghe câu rồi chọn nghĩa đúng." : "Nghe từ rồi chọn nghĩa đúng.", "ja", "vi", options,
-                    heard.meaning(), heard.sentence() || clean(heard.card().word()).equals(heard.speech()) ? "" : clean(heard.card().word())), heard.speech()));
-        }
-        return questions;
+        sentences.putIfAbsent(plain(text), new Asked(new PlayQuestion(ref, HEARD, "", "Nghe rồi gõ hoặc nói lại cả câu.",
+                "ja", "ja", List.of(), text, clean(note)), text));
     }
 
     private static String clean(String text) {

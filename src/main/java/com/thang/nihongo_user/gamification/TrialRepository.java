@@ -6,7 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -36,9 +35,4 @@ public interface TrialRepository extends JpaRepository<Trial, String> {
                   and c.reachedBy = com.thang.nihongo_user.gamification.Cultivation.Reason.ENTRANCE))
             order by t.finishedAt desc""")
     List<Breakthrough> breakthroughs(LocalDateTime since, Limit limit);
-
-    boolean existsByUserIdAndTypeAndDay(String userId, Trial.Type type, LocalDate day);
-
-    @Query("select max(t.day) from Trial t where t.userId = :userId and t.type = :type and t.target = :target")
-    LocalDate lastDay(String userId, Trial.Type type, int target);
 }

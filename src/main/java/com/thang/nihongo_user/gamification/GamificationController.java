@@ -26,7 +26,8 @@ public class GamificationController {
     private final Breakthroughs breakthroughs;
 
     public record StartTrial(Trial.Type type, Integer target) {}
-    public record TrialAnswer(Integer index, String choice) {}
+    /** {@code spoken}: {@code choice} was said, not typed; absent means typed. */
+    public record TrialAnswer(Integer index, String choice, boolean spoken) {}
 
     /** Today's quests, XP, streak and freezes; also applies freezes and grants rewards that became due. */
     @PostMapping("/today")
@@ -104,7 +105,7 @@ public class GamificationController {
 
     @PostMapping("/trials/{id}/answers")
     public TrialService.Answer answerTrial(@PathVariable String id, @RequestBody TrialAnswer answer, @AuthenticationPrincipal Jwt jwt) {
-        return trials.answer(jwt.getSubject(), id, answer.index(), answer.choice());
+        return trials.answer(jwt.getSubject(), id, answer.index(), answer.choice(), answer.spoken());
     }
 
     // ---------------------------------------------------------------- shop

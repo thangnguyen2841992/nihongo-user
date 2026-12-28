@@ -51,13 +51,12 @@ class CultivationControllerTest {
     @Test void stateHasTheFieldsTheAppReads() throws Exception {
         when(trials.state("owner")).thenReturn(new TrialService.State(Realm.TRUC_CO.view(40), List.of("Luyện Khí", "Trúc Cơ"),
                 "Kết Đan", "N4", CultivationMeter.Status.READY, List.of(new CultivationMeter.Part("LESSONS", "Bài học", "bài", 50, 1, 2)),
-                false, true, new TrialService.StageTest(Trial.Type.STAGE_LATE, "Trúc Cơ hậu kỳ", "Bài 35–42", 70, 20, 16, 10, 7, 17, true, false), List.of(new TrialService.Entrance(2, "Kết Đan", List.of("N5", "N4"), 40, 32, 20, 14, 10, 7, 34, LocalDate.of(2027, 1, 4))), null));
+                false, new TrialService.StageTest(Trial.Type.STAGE_LATE, "Trúc Cơ hậu kỳ", "Bài 35–42", 70, 20, 19, 19, true), List.of(new TrialService.Entrance(2, "Kết Đan", List.of("N5", "N4"), 40, 38, 37)), null));
         mvc.perform(get(GAME + "/cultivation").param("userId", "other").with(owner())).andExpect(status().isOk())
                 .andExpect(jsonPath("$.realm.fullName").value("Trúc Cơ trung kỳ"))
                 .andExpect(jsonPath("$.realm.perfected").value(false))
                 .andExpect(jsonPath("$.parts[0].weight").value(50))
-                .andExpect(jsonPath("$.entrances[0].nextDay").value("2027-01-04"))
-                .andExpect(jsonPath("$.entrances[0].levelPass").value(14))
+                .andExpect(jsonPath("$.entrances[0].pass").value(38))
                 .andExpect(jsonPath("$.stage.type").value("STAGE_LATE"))
                 .andExpect(jsonPath("$.stage.lessons").value("Bài 35–42"))
                 .andExpect(jsonPath("$.stage.ready").value(true));
@@ -89,7 +88,9 @@ class CultivationControllerTest {
         mvc.perform(post(GAME + "/trials/t1/next").with(owner())).andExpect(status().isOk());
         verify(trials).next("owner", "t1");
         mvc.perform(post(GAME + "/trials/t1/answers").with(owner()).contentType("application/json").content("{\"index\":3,\"choice\":\"本\"}")).andExpect(status().isOk());
-        verify(trials).answer("owner", "t1", 3, "本");
+        verify(trials).answer("owner", "t1", 3, "本", false);
+        mvc.perform(post(GAME + "/trials/t1/answers").with(owner()).contentType("application/json").content("{\"index\":4,\"choice\":\"本です\",\"spoken\":true}")).andExpect(status().isOk());
+        verify(trials).answer("owner", "t1", 4, "本です", true);
         when(trials.next("owner", "t2")).thenThrow(new ResponseStatusException(HttpStatus.GONE, "Bài thi đã kết thúc."));
         mvc.perform(post(GAME + "/trials/t2/next").with(owner())).andExpect(status().isGone());
     }

@@ -54,6 +54,17 @@ Hệ quả:
 - Làm lại cùng một bài, một câu không cộng thêm.
 - Khi `staff` không trả lời: giữ bậc đã lưu, không báo lỗi trên thanh trạng thái.
 
+## Thay đổi đã duyệt sau bản này: câu nghe và mức đạt 95%
+Thay cho số câu và mức đạt ghi ở hai mục bên dưới.
+- **Mục đích:** người học không đoán bừa được phần nghe, và lên cảnh giới khó hơn.
+- Mỗi cấp trong đề có 20 câu: 10 câu chữ (từ vựng, kanji, ngữ pháp) và 10 câu nghe. Nghe tối đa 2 lần rồi gõ hoặc nói lại cả
+  câu, mỗi câu 60 giây. Bỏ kiểu nghe rồi chọn nghĩa. Gõ giống từ 80%, nói giống từ 70% là đúng. Micro không bắt buộc.
+- Mọi bài đạt khi đúng từ 95%: 19/20, 38/40, 57/60. Bỏ điểm sàn riêng của từng cấp và của phần nghe.
+- Trượt bài vượt cấp: cấp nào đúng từ 19/20, liên tiếp từ N5, mới được tính.
+- Thiên kiếp 20 câu, sai câu thứ 2 là dừng. Hướng bị loại: giữ 10 câu và phải đúng cả 10, vì micro nghe nhầm một lần là trượt.
+- Mọi bài thi: trượt thì thi lại được ngay, không giới hạn số lần (trước là mỗi ngày một lần, bài vượt cấp sau 7 ngày).
+- Cảnh giới và bài đã đạt giữ nguyên. Không đổi database.
+
 ## Thiên kiếp
 10 câu của cấp hiện tại, 30 giây mỗi câu, xong trong 10 phút. Đúng 8 câu thì lên cảnh giới; sai câu thứ 3 thì dừng.
 Mỗi ngày thử một lần (giờ Việt Nam). Trượt không mất gì.

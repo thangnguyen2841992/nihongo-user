@@ -23,7 +23,7 @@ public class Trial {
     @Column(name = "target_realm", nullable = false) private int target;
     @Lob @Column(name = "questions_json", nullable = false, columnDefinition = "MEDIUMTEXT") private String questions;
     @Lob @Column(name = "answers_json", nullable = false, columnDefinition = "MEDIUMTEXT") private String answers = "[]";
-    /** Day it was started (Vietnam time): the daily and weekly limits count from it. */
+    /** Day it was started (Vietnam time). */
     @Column(name = "trial_day", nullable = false) private LocalDate day;
     @Column(name = "created_at", nullable = false) private LocalDateTime createdAt;
     /** Epoch milliseconds after which the rest counts as wrong. */

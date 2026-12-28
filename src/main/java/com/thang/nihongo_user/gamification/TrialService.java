@@ -22,10 +22,10 @@ import java.util.*;
 
 /**
  * The tests of cultivation: into the middle and late stage of the learner's realm, about the lessons before it; the
- * tribulation ("thiên kiếp") into the next realm, 10 questions of the learner's own level; and the entrance test ("thi
- * vượt cấp") into a higher level, 20 questions of every level below it. All have written questions, listening,
- * dictation and shadowing ({@link TrialRules}). The server picks, times
- * and grades every question; the browser gets one question at a time, without its answer.
+ * tribulation ("thiên kiếp") into the next realm, about the learner's whole level; and the entrance test ("thi vượt
+ * cấp") into a higher level, about every level below it. Each asks 20 questions a level, half of them sentences to hear
+ * and then type or say again ({@link TrialRules}). The server picks, times and grades every question; the browser gets
+ * one question at a time, without its answer. A failed test can be taken again at once.
  *
  * <p>Every method locks the learner's game profile first, so two tabs or a double click take turns. A
  * {@link ResponseStatusException} does not roll back: a test found over is graded, and then reported as over.
@@ -34,40 +34,35 @@ import java.util.*;
 @RequiredArgsConstructor
 public class TrialService {
     static final int LIMIT_MS = 30_000;
-    /** Dictation and shadowing: hearing the sentence, then typing or saying it. */
+    /** Hearing a sentence, then typing or saying it. */
     static final int SENTENCE_LIMIT_MS = 60_000;
     /** Added to the time of the whole test for every question: loading it and its audio. */
     static final int PAUSE_MS = 10_000;
-    static final int DICTATION_PASS = ShadowingService.DICTATION_PASS;
-    /** Stricter than the practice page's {@link ShadowingService#PASS_SCORE}. */
-    static final int SHADOWING_PASS = 70;
-    static final int TRIBULATION_QUESTIONS = 10;
-    static final int TRIBULATION_PASS = 8;
-    static final long TRIBULATION_MS = Duration.ofMinutes(10).toMillis();
-    static final int ENTRANCE_WAIT_DAYS = 7;
+    /** How much a typed sentence must sound like the one heard, 0–100. */
+    static final int TYPED_PASS = ShadowingService.DICTATION_PASS;
+    /**
+     * Lower for a spoken one, because the browser may mishear; stricter than the practice page's
+     * {@link ShadowingService#PASS_SCORE}.
+     */
+    static final int SPOKEN_PASS = 70;
     static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 
-    /** {@code speech}: what an oral question plays; null for a written one. */
+    /** {@code speech}: the sentence a heard question plays; null for a written one. */
     public record Item(String level, PlayQuestion question, String speech) {
-        boolean is(String kind) { return kind.equals(question.kind()); }
-        int limitMs() { return is(ExamQuestions.DICTATION) || is(ExamQuestions.SHADOWING) ? SENTENCE_LIMIT_MS : LIMIT_MS; }
+        int limitMs() { return speech == null ? LIMIT_MS : SENTENCE_LIMIT_MS; }
     }
     public record Given(String choice, boolean correct, boolean timedOut) {}
 
     public record TrialView(String id, Trial.Type type, int position, int total, int wrong, String target) {}
-    /** An entrance test the learner may choose; {@code realm} is the target's position, {@code nextDay} null when open. */
-    public record Entrance(int realm, String target, List<String> levels, int questions, int pass, int perLevel, int levelPass,
-                           int oral, int oralPass, int minutes, LocalDate nextDay) {}
-    /**
-     * The test into the next stage of the learner's realm, about {@code lessons}; it opens at {@code percent}. Of its
-     * questions {@code oral} are listening, dictation and shadowing, with their own pass mark.
-     */
-    public record StageTest(Trial.Type type, String target, String lessons, int percent, int questions, int pass, int oral,
-                            int oralPass, int minutes, boolean ready, boolean triedToday) {}
+    /** An entrance test the learner may choose; {@code realm} is the target's position. */
+    public record Entrance(int realm, String target, List<String> levels, int questions, int pass, int minutes) {}
+    /** The test into the next stage of the learner's realm, about {@code lessons}; it opens at {@code percent}. */
+    public record StageTest(Trial.Type type, String target, String lessons, int percent, int questions, int pass, int minutes,
+                            boolean ready) {}
     public record State(Realm.View realm, List<String> realms, String nextRealm, String level,
                         CultivationMeter.Status study, List<CultivationMeter.Part> parts, boolean tribulationReady,
-                        boolean triedToday, StageTest stage, List<Entrance> entrances, TrialView active) {}
-    /** {@code kind}: CHOICE, or an oral kind of {@link ExamQuestions}, whose text is only heard. */
+                        StageTest stage, List<Entrance> entrances, TrialView active) {}
+    /** {@code kind}: CHOICE, or {@link ExamQuestions#HEARD}, whose text is only heard. */
     public record QuestionView(int index, int total, String kind, String prompt, String question, String promptLang,
                                String optionLang, List<String> options, int limitMs, int remainingMs) {}
     public record Mistake(String prompt, String question, String choice, String expected, String note, boolean timedOut) {}
@@ -95,12 +90,10 @@ public class TrialService {
         Trial active = active(userId);
         var status = cultivation.current(userId);
         Realm next = status.realm().next();
-        boolean tried = trials.existsByUserIdAndTypeAndDay(userId, Trial.Type.TRIBULATION, today());
-        var entrances = entranceTargets(userId, status.realm()).stream().map(target -> entrance(userId, target)).toList();
+        var entrances = entranceTargets(userId, status.realm()).stream().map(TrialService::entrance).toList();
         return new State(status.view(), Arrays.stream(Realm.values()).map(Realm::title).toList(),
                 next == null ? null : next.title(), status.realm().level(), status.meter().status(), status.meter().parts(),
-                active == null && next != null && status.view().perfected() && !tried && exam.available(status.realm().level()),
-                tried, stageTest(userId, status), entrances, active == null ? null : view(active));
+                active == null && tribulationReady(status), stageTest(status), entrances, active == null ? null : view(active));
     }
 
     /**
@@ -110,26 +103,23 @@ public class TrialService {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public Brief brief(String userId) {
         var status = cultivation.current(userId);
-        var stage = stageTest(userId, status);
-        return new Brief(status.view(), tribulationReady(userId, status), stage != null && stage.ready());
+        var stage = stageTest(status);
+        return new Brief(status.view(), tribulationReady(status), stage != null && stage.ready());
     }
 
-    private boolean tribulationReady(String userId, CultivationService.Status status) {
-        return status.view().perfected() && status.realm().next() != null && exam.available(status.realm().level())
-                && !trials.existsByUserIdAndTypeAndDay(userId, Trial.Type.TRIBULATION, today());
+    private boolean tribulationReady(CultivationService.Status status) {
+        return status.view().perfected() && status.realm().next() != null && exam.available(status.realm().level());
     }
 
     /** The test into the learner's next stage, or null: in the last one, and in realms without stage tests. */
-    private StageTest stageTest(String userId, CultivationService.Status status) {
+    private StageTest stageTest(CultivationService.Status status) {
         String level = status.realm().level();
         int stage = status.opened() + 1;
         if (stage > Realm.LAST_STAGE || !exam.hasStages(level)) return null;
         var type = stage == 2 ? Trial.Type.STAGE_MIDDLE : Trial.Type.STAGE_LATE;
         int percent = status.realm().start(stage);
-        boolean tried = trials.existsByUserIdAndTypeAndDay(userId, type, today());
         return new StageTest(type, status.realm().stageName(stage), exam.lessons(level, stage), percent, TrialRules.PER_LEVEL,
-                TrialRules.STAGE_PASS, TrialRules.FULL.oral(), TrialRules.ORAL_MIN, minutes(1),
-                status.view().percent() >= percent && !tried, tried);
+                TrialRules.pass(TrialRules.PER_LEVEL), minutes(1), status.view().percent() >= percent);
     }
 
     /** Starts a test, or returns the unfinished one. {@code wanted}: the {@link Realm} position an entrance test opens. */
@@ -145,36 +135,27 @@ public class TrialService {
         var status = cultivation.current(userId);
         List<Item> items = new ArrayList<>();
         Realm target;
-        long duration;
         if (type == Trial.Type.TRIBULATION) {
             target = status.realm().next();
             String level = status.realm().level();
             if (target == null) throw conflict("Bạn đã ở cảnh giới cao nhất.");
             if (!status.view().perfected()) throw conflict("Cần đạt " + Realm.PERFECT + "% tu vi để độ thiên kiếp.");
             if (!exam.available(level)) throw conflict("Cấp này chưa có câu hỏi thiên kiếp.");
-            if (trials.existsByUserIdAndTypeAndDay(userId, type, today()))
-                throw conflict("Hôm nay bạn đã độ kiếp. Mai bạn thử lại nhé.");
-            exam.pick(level, TrialRules.SHORT).forEach(q -> items.add(new Item(level, q.question(), q.speech())));
-            duration = TRIBULATION_MS;
+            exam.pick(level, TrialRules.MIX).forEach(q -> items.add(new Item(level, q.question(), q.speech())));
         } else if (type != Trial.Type.PLACEMENT) {
             target = status.realm();
             String level = target.level();
-            var test = stageTest(userId, status);
+            var test = stageTest(status);
             if (test == null || test.type() != type) throw conflict("Bạn chưa cần làm bài kiểm tra này.");
-            if (test.triedToday()) throw conflict("Hôm nay bạn đã làm bài kiểm tra này. Mai bạn thử lại nhé.");
             if (!test.ready()) throw conflict("Cần đạt " + test.percent() + "% tu vi để kiểm tra lên " + test.target() + ".");
-            exam.pickStage(level, status.opened() + 1, TrialRules.FULL).forEach(q -> items.add(new Item(level, q.question(), q.speech())));
-            duration = duration(items);
+            exam.pickStage(level, status.opened() + 1, TrialRules.MIX).forEach(q -> items.add(new Item(level, q.question(), q.speech())));
         } else {
             if (wanted == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chọn cảnh giới muốn thi lên.");
             target = entranceTargets(userId, status.realm()).stream().filter(realm -> realm.ordinal() == wanted).findFirst().orElse(null);
             if (target == null)
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn chưa thi được lên cảnh giới này. Cần khóa học còn hạn của cấp đó hoặc cao hơn.");
-            LocalDate again = entranceAgain(userId, target);
-            if (again != null) throw conflict("Bạn được thi lại từ ngày " + again.getDayOfMonth() + "/" + again.getMonthValue() + ".");
-            for (String level : levelsBelow(target)) exam.pick(level, TrialRules.FULL).forEach(q -> items.add(new Item(level, q.question(), q.speech())));
+            for (String level : levelsBelow(target)) exam.pick(level, TrialRules.MIX).forEach(q -> items.add(new Item(level, q.question(), q.speech())));
             Collections.shuffle(items);
-            duration = duration(items);
         }
         var trial = new Trial();
         trial.setId(UUID.randomUUID().toString());
@@ -184,9 +165,8 @@ public class TrialService {
         trial.setQuestions(write(items));
         trial.setDay(today());
         trial.setCreatedAt(LocalDateTime.now(clock.withZone(ZONE)));
-        trial.setDeadline(clock.millis() + duration);
+        trial.setDeadline(clock.millis() + duration(items));
         trials.save(trial);
-        cache.evict(userId); // today's status says whether a tribulation can be taken
         return view(trial);
     }
 
@@ -206,7 +186,7 @@ public class TrialService {
                 q.options(), item.limitMs(), (int) Math.max(0, left));
     }
 
-    /** What the oral question on screen says. Only that one: the text of the next is not given away. */
+    /** What the heard question on screen says. Only that one: the text of the next is not given away. */
     @Transactional(noRollbackFor = ResponseStatusException.class)
     public String speech(String userId, String id, int index) {
         Trial trial = owned(userId, id);
@@ -224,8 +204,9 @@ public class TrialService {
         return items(trial).stream().skip(given(trial).size()).map(Item::speech).filter(Objects::nonNull).toList();
     }
 
+    /** {@code spoken}: the browser wrote {@code choice} down from the learner's voice. */
     @Transactional(noRollbackFor = ResponseStatusException.class)
-    public Answer answer(String userId, String id, Integer index, String choice) {
+    public Answer answer(String userId, String id, Integer index, String choice, boolean spoken) {
         if (index == null || index < 0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Câu trả lời không hợp lệ.");
         Trial trial = owned(userId, id);
         List<Given> given = given(trial);
@@ -237,24 +218,22 @@ public class TrialService {
         var item = items.get(index);
         boolean timedOut = clock.millis() - trial.getShownAt() - WordGameService.GRACE_MS >= item.limitMs();
         given.add(new Given(choice == null ? "" : choice.substring(0, Math.min(200, choice.length())),
-                !timedOut && right(item, choice), timedOut));
+                !timedOut && right(item, choice, spoken), timedOut));
         trial.setAnswers(write(given));
         trial.setShownAt(null);
-        boolean failed = trial.getType() == Trial.Type.TRIBULATION
-                && wrong(given) > TRIBULATION_QUESTIONS - TRIBULATION_PASS;
+        boolean failed = trial.getType() == Trial.Type.TRIBULATION && wrong(given) > items.size() - TrialRules.pass(items.size());
         if (failed || given.size() == items.size()) finish(trial);
         return answered(trial, given);
     }
 
     // ------------------------------------------------------------------ helpers
 
-    /** Dictation and shadowing are compared by sound, so kana and kanji are the same. */
-    private boolean right(Item item, String choice) {
-        int pass = item.is(ExamQuestions.DICTATION) ? DICTATION_PASS : item.is(ExamQuestions.SHADOWING) ? SHADOWING_PASS : 0;
-        if (pass == 0) return WordGameService.sameAnswer(choice, item.question().answer());
+    /** A heard sentence is compared by sound, so kana and kanji are the same. */
+    private boolean right(Item item, String choice, boolean spoken) {
+        if (item.speech() == null) return WordGameService.sameAnswer(choice, item.question().answer());
         if (choice == null || choice.isBlank()) return false;
         return ShadowingService.score(readings.kanaReading(item.speech()),
-                readings.kanaReading(Normalizer.normalize(choice, Normalizer.Form.NFKC))) >= pass;
+                readings.kanaReading(Normalizer.normalize(choice, Normalizer.Form.NFKC))) >= (spoken ? SPOKEN_PASS : TYPED_PASS);
     }
 
     private static long duration(List<Item> items) {
@@ -263,9 +242,8 @@ public class TrialService {
 
     /** Longest a test of this many levels can take. */
     private static int minutes(int levels) {
-        var mix = TrialRules.FULL;
-        int sentences = mix.dictation() + mix.shadowing();
-        long ms = levels * ((long) mix.total() * (LIMIT_MS + PAUSE_MS) + (long) sentences * (SENTENCE_LIMIT_MS - LIMIT_MS));
+        var mix = TrialRules.MIX;
+        long ms = levels * ((long) mix.total() * (LIMIT_MS + PAUSE_MS) + (long) mix.heard() * (SENTENCE_LIMIT_MS - LIMIT_MS));
         return (int) Math.ceil(ms / 60_000.0);
     }
 
@@ -294,18 +272,20 @@ public class TrialService {
     /** Grades the test (questions without an answer are wrong) and opens the realm it earned. */
     private void finish(Trial trial) {
         Realm target = Realm.values()[trial.getTarget()];
+        var items = items(trial);
         List<Given> given = given(trial);
         boolean up;
+        boolean enough = given.size() - wrong(given) >= TrialRules.pass(items.size());
         if (trial.getType() == Trial.Type.TRIBULATION) {
-            trial.setPassed(given.size() - wrong(given) >= TRIBULATION_PASS);
+            trial.setPassed(enough);
             up = trial.getPassed() && cultivation.advance(trial.getUserId(), target, Cultivation.Reason.TRIBULATION);
         } else if (trial.getType() != Trial.Type.PLACEMENT) {
             // CultivationService reads the open stage from the passed tests.
-            trial.setPassed(TrialRules.stagePassed(rules(items(trial), given).get(0)));
+            trial.setPassed(enough);
             up = trial.getPassed();
             cache.evict(trial.getUserId());
         } else {
-            var outcome = TrialRules.entrance(rules(items(trial), given), target);
+            var outcome = TrialRules.entrance(scores(items, given).stream().map(LevelScore::correct).toList(), target);
             trial.setPassed(outcome.passed());
             trial.setPlaced(outcome.placed().ordinal());
             up = cultivation.advance(trial.getUserId(), outcome.placed(), Cultivation.Reason.ENTRANCE);
@@ -330,9 +310,7 @@ public class TrialService {
         for (int i = 0; i < given.size(); i++) {
             var g = given.get(i);
             var q = items.get(i).question();
-            // A word that was only heard can be read now; the sentences are the expected answer itself.
-            String prompt = items.get(i).is(ExamQuestions.LISTENING) ? items.get(i).speech() : q.prompt();
-            if (!g.correct()) mistakes.add(new Mistake(prompt, q.question(), g.choice(), q.answer(), q.note(), g.timedOut()));
+            if (!g.correct()) mistakes.add(new Mistake(q.prompt(), q.question(), g.choice(), q.answer(), q.note(), g.timedOut()));
         }
         return new Result(trial.getType(), trial.getPassed(), given.size() - wrong(given), items.size(),
                 trial.getPlaced() == null ? null : Realm.values()[trial.getPlaced()].title(),
@@ -353,10 +331,6 @@ public class TrialService {
         return levels.entrySet().stream().map(e -> new LevelScore(e.getKey(), e.getValue()[0], e.getValue()[1], e.getValue()[2], e.getValue()[3])).toList();
     }
 
-    private static List<TrialRules.Score> rules(List<Item> items, List<Given> given) {
-        return scores(items, given).stream().map(level -> new TrialRules.Score(level.correct(), level.oral())).toList();
-    }
-
     /** Realms above the learner's, up to the level of their highest course, whose test has questions. */
     private List<Realm> entranceTargets(String userId, Realm current) {
         List<Long> levels = subscriptions.accessibleLevels(userId, Arrays.stream(Realm.values()).map(Realm::levelId).toList());
@@ -369,19 +343,10 @@ public class TrialService {
         return Arrays.stream(Realm.values()).limit(target.ordinal()).map(Realm::level).toList();
     }
 
-    private Entrance entrance(String userId, Realm target) {
+    private static Entrance entrance(Realm target) {
         var levels = levelsBelow(target);
-        return new Entrance(target.ordinal(), target.title(), levels, levels.size() * TrialRules.PER_LEVEL, levels.size() * TrialRules.LEVEL_PASS,
-                TrialRules.PER_LEVEL, levels.size() == 1 ? TrialRules.LEVEL_PASS : TrialRules.LEVEL_MIN,
-                TrialRules.FULL.oral(), TrialRules.ORAL_MIN, minutes(levels.size()),
-                entranceAgain(userId, target));
-    }
-
-    /** Day the entrance test into {@code target} opens again, or null when it is open. Each test waits on its own. */
-    private LocalDate entranceAgain(String userId, Realm target) {
-        LocalDate last = trials.lastDay(userId, Trial.Type.PLACEMENT, target.ordinal());
-        LocalDate again = last == null ? null : last.plusDays(ENTRANCE_WAIT_DAYS);
-        return again != null && again.isAfter(today()) ? again : null;
+        int questions = levels.size() * TrialRules.PER_LEVEL;
+        return new Entrance(target.ordinal(), target.title(), levels, questions, TrialRules.pass(questions), minutes(levels.size()));
     }
 
     private TrialView view(Trial trial) {
