@@ -14,6 +14,9 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.test.context.event.ApplicationEvents;
+import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.AopTestUtils;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -35,12 +38,13 @@ import static org.mockito.Mockito.*;
 
 @DataJpaTest(properties = {"spring.config.import=", "spring.jpa.hibernate.ddl-auto=create-drop",
         "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect", "spring.jpa.show-sql=false"})
+@RecordApplicationEvents
 @ContextConfiguration(classes = CultivationPersistenceTest.Config.class)
 class CultivationPersistenceTest {
     @TestConfiguration
     @EntityScan(basePackageClasses = {StudyCard.class, XpEvent.class})
     @EnableJpaRepositories(basePackageClasses = {StudyCardRepository.class, XpEventRepository.class})
-    @Import({CultivationMeter.class, CultivationService.class, TrialService.class, XpLedger.class, TodayCache.class, JapaneseReadingService.class, ObjectMapper.class})
+    @Import({CultivationMeter.class, CultivationService.class, TrialService.class, Breakthroughs.class, XpLedger.class, TodayCache.class, JapaneseReadingService.class, ObjectMapper.class})
     static class Config {}
 
     static final class TestClock extends Clock {
@@ -59,6 +63,10 @@ class CultivationPersistenceTest {
     @Autowired XpLedger ledger;
     @Autowired EntityManager em;
     @Autowired PlatformTransactionManager transactions;
+    @Autowired Breakthroughs breakthroughs;
+    @Autowired ApplicationEvents events;
+    @MockitoBean LearnerNames names;
+    @MockitoBean SimpMessagingTemplate messaging;
     @MockitoBean CourseProgressService progress;
     @MockitoBean VocabularyDeckService decks;
     @MockitoBean ExamQuestions exam;
@@ -349,6 +357,42 @@ class CultivationPersistenceTest {
         course(user, 4);
         lessons(4, 100, percent * 2);
         cultivation.advance(user, TRUC_CO, Cultivation.Reason.ENTRANCE);
+    }
+
+    // ------------------------------------------------------------------ breakthroughs
+
+    private List<String> announced() {
+        return events.stream(Breakthroughs.Reached.class).map(r -> r.userId() + " " + r.type() + " " + r.realm()).toList();
+    }
+
+    @Test void everyRiseIsAnnouncedOnceWithAShortName() {
+        breakthroughs.clock = clock;
+        ((CultivationService) AopTestUtils.getTargetObject(cultivation)).clock = Clock.fixed(clock.now, ZoneId.of("Asia/Ho_Chi_Minh"));
+        when(names.of(anyCollection())).thenReturn(Map.of("u", "Lan T."));
+        course("u", 3);
+        course("u", 4);
+        replyAll("u", trials.start("u", PLACEMENT, KET_DAN.ordinal()).id(), scoring(17, 11)); // failed, but opened Trúc Cơ
+        course("v", 4);
+        replyAll("v", trials.start("v", PLACEMENT, TRUC_CO.ordinal()).id(), p -> false);
+        assertEquals(List.of("u PLACEMENT 1"), announced());
+        clock.advance(Duration.ofMinutes(5));
+        lessons(4, 100, 100);
+        replyAll("u", trials.start("u", STAGE_MIDDLE, null).id(), p -> true);
+        assertEquals(List.of("u PLACEMENT 1", "u STAGE_MIDDLE 1"), announced());
+
+        assertEquals(List.of("Lan T. Trúc Cơ trung kỳ 2", "Lan T. Trúc Cơ 1"),
+                breakthroughs.recent().stream().map(b -> b.name() + " " + b.title() + " " + b.stage()).toList());
+        assertEquals(clock.now, breakthroughs.recent().get(0).at());
+        when(names.of(anyCollection())).thenReturn(Map.of());
+        assertEquals("Một học viên", breakthroughs.recent().get(0).name());
+        clock.advance(Duration.ofHours(24).minusMinutes(2));
+        assertEquals(1, breakthroughs.recent().size());
+    }
+
+    @Test void aBreakthroughGoesToEveryoneWithoutTheUserId() {
+        when(names.of("u", Breakthroughs.UNKNOWN)).thenReturn("Lan T.");
+        breakthroughs.publish(new Breakthroughs.Reached("t", "u", TRIBULATION, 2, clock.now));
+        verify(messaging, timeout(3000)).convertAndSend("/topic/breakthrough", new Breakthroughs.View("t", "Lan T.", 2, 1, "Kết Đan", clock.now));
     }
 
     @Test void aStageOpensOnlyWithItsTest() {

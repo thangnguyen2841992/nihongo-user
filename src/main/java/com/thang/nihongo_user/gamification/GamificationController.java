@@ -23,6 +23,7 @@ public class GamificationController {
     private final PracticeRewardService practice;
     private final TrialService trials;
     private final TrialSpeech speech;
+    private final Breakthroughs breakthroughs;
 
     public record StartTrial(Trial.Type type, Integer target) {}
     public record TrialAnswer(Integer index, String choice) {}
@@ -157,5 +158,11 @@ public class GamificationController {
     @PostMapping("/practice/kanji")
     public PracticeRewardService.Reward kanji(@RequestBody PracticeRewardService.Kanji written, @AuthenticationPrincipal Jwt jwt) {
         return practice.kanji(jwt.getSubject(), written);
+    }
+
+    /** Learners who reached a new realm or stage in the last day; new ones arrive on {@link Breakthroughs#TOPIC}. */
+    @GetMapping("/breakthroughs")
+    public java.util.List<Breakthroughs.View> breakthroughs() {
+        return breakthroughs.recent();
     }
 }

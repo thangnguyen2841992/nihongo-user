@@ -26,6 +26,7 @@ public class WalletSocketAuthorization implements ChannelInterceptor {
                 && !"/user/queue/support".equals(headers.getDestination())
                 && !"/user/queue/expense".equals(headers.getDestination())
                 && !"/user/queue/duel".equals(headers.getDestination())
+                && !com.thang.nihongo_user.gamification.Breakthroughs.TOPIC.equals(headers.getDestination())
                 && !(admin && "/topic/wallet-admin".equals(headers.getDestination()))
                 && !((admin || staff) && "/topic/support-staff".equals(headers.getDestination())))
                 throw new AccessDeniedException("Subscription forbidden");

@@ -36,6 +36,7 @@ class CultivationControllerTest {
     @MockitoBean ShopService shop;
     @MockitoBean FriendService friends;
     @MockitoBean PracticeRewardService practice;
+    @MockitoBean Breakthroughs breakthroughs;
     @MockitoBean JwtDecoder decoder;
 
     private static RequestPostProcessor owner() {
@@ -72,6 +73,13 @@ class CultivationControllerTest {
         when(trials.speech("owner", "t", 4)).thenThrow(new ResponseStatusException(HttpStatus.CONFLICT));
         mvc.perform(get(GAME + "/trials/t/speech").param("index", "4").with(owner())).andExpect(status().isConflict());
         mvc.perform(get(GAME + "/speech-sample")).andExpect(status().isUnauthorized());
+    }
+
+    @Test void breakthroughsShowNoUserId() throws Exception {
+        when(breakthroughs.recent()).thenReturn(List.of(new Breakthroughs.View("t", "Lan T.", 1, 1, "Trúc Cơ", java.time.Instant.parse("2026-12-28T03:00:00Z"))));
+        mvc.perform(get(GAME + "/breakthroughs")).andExpect(status().isUnauthorized());
+        mvc.perform(get(GAME + "/breakthroughs").with(owner())).andExpect(status().isOk())
+                .andExpect(content().json("[{\"id\":\"t\",\"name\":\"Lan T.\",\"realm\":1,\"stage\":1,\"title\":\"Trúc Cơ\",\"at\":\"2026-12-28T03:00:00Z\"}]", org.springframework.test.json.JsonCompareMode.STRICT));
     }
 
     @Test void trialsBelongToTheSignedInLearner() throws Exception {

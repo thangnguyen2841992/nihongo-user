@@ -46,17 +46,18 @@ public class CultivationService {
         return new Status(realm(row), realm(row).view(best, opened), measured, opened);
     }
 
-    /** Opens a realm; does nothing when the learner is already there or higher. */
+    /** Opens a realm; does nothing, and returns false, when the learner is already there or higher. */
     @Transactional
-    public void advance(String userId, Realm realm, Cultivation.Reason reason) {
-        if (realm.ordinal() <= realm(rows.findById(userId).orElse(null)).ordinal()) return;
+    public boolean advance(String userId, Realm realm, Cultivation.Reason reason) {
+        if (realm.ordinal() <= realm(rows.findById(userId).orElse(null)).ordinal()) return false;
         Cultivation row = locked(userId);
-        if (realm.ordinal() <= row.getRealm()) return;
+        if (realm.ordinal() <= row.getRealm()) return false;
         row.setRealm(realm.ordinal());
         row.setBestPercent(0);
         row.setReachedBy(reason);
         row.setReachedAt(LocalDateTime.now(clock));
         cache.evict(userId);
+        return true;
     }
 
     /** Last known realm of several learners, without measuring them again. */

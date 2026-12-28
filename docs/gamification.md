@@ -132,5 +132,9 @@ bằng `study_mail_inbox` và gửi mail. Tôn trọng `StudyPreference.reminder
 - Câu hỏi: `ExamQuestions`. N5 dùng `content/n5-entrance.json`; N4, N3 dùng bộ từ vựng và ngữ pháp có sẵn.
 - API: `GET /game/cultivation`, `POST /game/trials` (`type`, `target` là vị trí cảnh giới 0–4, chỉ cho thi vượt cấp), `POST /game/trials/{id}/next`,
   `POST /game/trials/{id}/answers`. Bài thi đã kết thúc trả 410.
+- Tin chúc mừng toàn server (`Breakthroughs`): ai lên cảnh giới, trung kỳ hoặc hậu kỳ thì mọi học viên đang mở web nhận tin qua socket
+  `/topic/breakthrough`. Người vào sau đọc 5 tin mới nhất trong 24 giờ ở `GET /game/breakthroughs`, lấy từ `game_trial`. Tên là tên
+  rút gọn như bảng xếp hạng ("Lan T."), không kèm mã học viên. Nhiều bản `nihongo-user` chạy cùng lúc thì tin tức thời chỉ tới
+  người nối vào cùng bản; người khác thấy khi mở lại web.
 - Cho mọi học viên thi lại từ đầu: `docs/sql/cultivation-reset.sql`.
 - Hai bảng `game_cultivation`, `game_trial`: `docs/sql/cultivation-migration.sql`.

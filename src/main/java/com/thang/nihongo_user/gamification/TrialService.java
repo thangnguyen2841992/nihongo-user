@@ -9,6 +9,7 @@ import com.thang.nihongo_user.service.JapaneseReadingService;
 import com.thang.nihongo_user.service.WordGameService;
 import com.thang.nihongo_user.service.WordGameService.PlayQuestion;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -85,6 +86,7 @@ public class TrialService {
     private final XpLedger ledger;
     private final TodayCache cache;
     private final ObjectMapper mapper;
+    private final ApplicationEventPublisher events;
     Clock clock = Clock.systemUTC();
 
     @Transactional(noRollbackFor = ResponseStatusException.class)
@@ -293,21 +295,25 @@ public class TrialService {
     private void finish(Trial trial) {
         Realm target = Realm.values()[trial.getTarget()];
         List<Given> given = given(trial);
+        boolean up;
         if (trial.getType() == Trial.Type.TRIBULATION) {
             trial.setPassed(given.size() - wrong(given) >= TRIBULATION_PASS);
-            if (trial.getPassed()) cultivation.advance(trial.getUserId(), target, Cultivation.Reason.TRIBULATION);
+            up = trial.getPassed() && cultivation.advance(trial.getUserId(), target, Cultivation.Reason.TRIBULATION);
         } else if (trial.getType() != Trial.Type.PLACEMENT) {
             // CultivationService reads the open stage from the passed tests.
             trial.setPassed(TrialRules.stagePassed(rules(items(trial), given).get(0)));
+            up = trial.getPassed();
             cache.evict(trial.getUserId());
         } else {
             var outcome = TrialRules.entrance(rules(items(trial), given), target);
             trial.setPassed(outcome.passed());
             trial.setPlaced(outcome.placed().ordinal());
-            cultivation.advance(trial.getUserId(), outcome.placed(), Cultivation.Reason.ENTRANCE);
+            up = cultivation.advance(trial.getUserId(), outcome.placed(), Cultivation.Reason.ENTRANCE);
         }
         trial.setShownAt(null);
         trial.setFinishedAt(LocalDateTime.now(clock.withZone(ZONE)));
+        if (up) events.publishEvent(new Breakthroughs.Reached(trial.getId(), trial.getUserId(), trial.getType(),
+                trial.getPlaced() == null ? trial.getTarget() : trial.getPlaced(), clock.instant()));
     }
 
     /** What the last answer of {@code given} returned. */
