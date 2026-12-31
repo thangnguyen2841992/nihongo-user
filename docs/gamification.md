@@ -139,3 +139,15 @@ bằng `study_mail_inbox` và gửi mail. Tôn trọng `StudyPreference.reminder
   người nối vào cùng bản; người khác thấy khi mở lại web.
 - Cho mọi học viên thi lại từ đầu: `docs/sql/cultivation-reset.sql`.
 - Hai bảng `game_cultivation`, `game_trial`: `docs/sql/cultivation-migration.sql`.
+
+## Loạn Tinh Hải (`GET /game/star-sea?courseId=`)
+- Trang `/user/star-sea`. Mọi thứ tính từ dữ liệu đã có, không có bảng mới, không cho thêm XP hay xu.
+- Hải đồ: bài học của khóa chia đều vào tối đa 10 đảo, khoảng 3 bài một đảo khi khóa ngắn. Đảo đầu tiên còn bài chưa xong là chỗ
+  thuyền đang đậu; đảo phía sau chưa học bài nào thì còn sương. Từ Trúc Cơ mới ra khơi, bài học không bị khóa.
+- Yêu thú là Boss tuần với bốn loài đổi theo tuần (`BossService.BOSSES`). Mỗi Boss đã hạ là một viên yêu đan: 10 máu thượng phẩm,
+  từ 6 máu trung phẩm, còn lại hạ phẩm.
+- Hư Thiên Điện là bài thi loại `VOID_PALACE` (`POST /game/trials`), mở thứ Bảy và Chủ nhật giờ Việt Nam, từ Trúc Cơ. 5 tầng, mỗi tầng 3 câu
+  chữ và 1 câu nghe, lên cao dần tới cấp của học viên (cao nhất là cấp đã có câu hỏi). Sai câu thứ 4 là dừng, vào lại không giới hạn;
+  mỗi cuối tuần chinh phục một lần, được bảo vật kế tiếp trong 8 món. Không đổi cảnh giới, không báo tin toàn server.
+- `docs/sql/cultivation-reset.sql` xóa `game_trial` nên cũng xóa bảo vật.
+- Hình ở `nihongo-app/src/assets/star-sea`: thay file cùng tên để dùng hình khác.

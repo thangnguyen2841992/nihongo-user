@@ -9,6 +9,8 @@ import java.util.Optional;
 
 public interface BossBattleRepository extends JpaRepository<BossBattle, Long> {
     Optional<BossBattle> findByUserIdAndWeekStart(String userId, LocalDate weekStart);
+    java.util.List<BossBattle> findByUserIdAndStatusOrderByWeekStartDesc(String userId, BossBattle.Status status);
+
     long countByUserIdAndStatus(String userId, BossBattle.Status status);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

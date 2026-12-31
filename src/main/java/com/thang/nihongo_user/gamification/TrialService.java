@@ -18,6 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.text.Normalizer;
 import java.time.*;
+import java.time.temporal.TemporalAdjusters;
 import java.util.*;
 
 /**
@@ -66,11 +67,17 @@ public class TrialService {
     public record QuestionView(int index, int total, String kind, String prompt, String question, String promptLang,
                                String optionLang, List<String> options, int limitMs, int remainingMs) {}
     public record Mistake(String prompt, String question, String choice, String expected, String note, boolean timedOut) {}
+    /**
+     * "Hư Thiên Điện": open at weekends to learners from the second realm on, until climbed once.
+     * {@code opens}: first day of this weekend, or of the next; {@code floors}: the level of each floor.
+     */
+    public record Palace(boolean open, LocalDate opens, boolean conquered, long conquests, List<String> floors, int perFloor,
+                         int shield, int minutes, TrialView active) {}
     public record Brief(Realm.View realm, boolean tribulationReady, boolean stageReady) {}
     public record LevelScore(String level, int correct, int total, int oral, int oralTotal) {}
     public record Result(Trial.Type type, boolean passed, int correct, int total, String placed, Realm.View realm,
                          List<LevelScore> levels, List<Mistake> mistakes) {}
-    /** {@code correct} is null except in a tribulation: the others are judged at the end. */
+    /** {@code correct} is null except in a tribulation and the palace: the others are judged at the end. */
     public record Answer(int index, Boolean correct, boolean timedOut, int wrong, Result result) {}
 
     private final TrialRepository trials;
@@ -105,6 +112,55 @@ public class TrialService {
         var status = cultivation.current(userId);
         var stage = stageTest(status);
         return new Brief(status.view(), tribulationReady(status), stage != null && stage.ready());
+    }
+
+    /** The palace as the learner finds it now. */
+    @Transactional(noRollbackFor = ResponseStatusException.class)
+    public Palace palace(String userId, Realm realm) {
+        ledger.profile(userId);
+        Trial active = active(userId);
+        LocalDate saturday = saturday();
+        var floors = TrialRules.floors(highestAsked(realm));
+        long ms = TrialRules.FLOORS * ((long) (TrialRules.PER_FLOOR - 1) * LIMIT_MS + SENTENCE_LIMIT_MS + (long) TrialRules.PER_FLOOR * PAUSE_MS);
+        return new Palace(!today().isBefore(saturday), saturday, conqueredSince(userId, saturday),
+                trials.countByUserIdAndTypeAndPassedTrue(userId, Trial.Type.VOID_PALACE), floors.stream().map(Realm::level).toList(),
+                TrialRules.PER_FLOOR, TrialRules.allowed(Trial.Type.VOID_PALACE, 0), (int) Math.ceil(ms / 60_000.0),
+                active == null || active.getType() != Trial.Type.VOID_PALACE ? null : view(active));
+    }
+
+    /** Saturday of this week: today or earlier while the palace is open. */
+    private LocalDate saturday() {
+        return today().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).plusDays(5);
+    }
+
+    private boolean conqueredSince(String userId, LocalDate saturday) {
+        return trials.existsByUserIdAndTypeAndPassedTrueAndDayGreaterThanEqual(userId, Trial.Type.VOID_PALACE, saturday);
+    }
+
+    /** The learner's realm, or the highest below it whose level has questions. */
+    private Realm highestAsked(Realm realm) {
+        Realm top = realm;
+        while (top.ordinal() > 0 && !exam.available(top.level())) top = Realm.values()[top.ordinal() - 1];
+        return top;
+    }
+
+    /** The questions of the palace, floor by floor; the last of each floor is heard. No question comes twice. */
+    private List<Item> climb(Realm realm) {
+        var floors = TrialRules.floors(highestAsked(realm));
+        Map<Realm, List<Item>> written = new EnumMap<>(Realm.class), heard = new EnumMap<>(Realm.class);
+        for (Realm level : EnumSet.copyOf(floors)) {
+            int n = Collections.frequency(floors, level);
+            var picked = exam.pick(level.level(), new ExamQuestions.Mix(n, n, n, n)).stream()
+                    .map(q -> new Item(level.level(), q.question(), q.speech())).toList();
+            written.put(level, new ArrayList<>(picked.stream().filter(item -> item.speech() == null).toList()));
+            heard.put(level, new ArrayList<>(picked.stream().filter(item -> item.speech() != null).toList()));
+        }
+        List<Item> items = new ArrayList<>();
+        for (Realm level : floors) {
+            for (int i = 1; i < TrialRules.PER_FLOOR; i++) items.add(written.get(level).remove(0));
+            items.add(heard.get(level).remove(0));
+        }
+        return items;
     }
 
     private boolean tribulationReady(CultivationService.Status status) {
@@ -142,6 +198,13 @@ public class TrialService {
             if (!status.view().perfected()) throw conflict("Cần đạt " + Realm.PERFECT + "% tu vi để độ thiên kiếp.");
             if (!exam.available(level)) throw conflict("Cấp này chưa có câu hỏi thiên kiếp.");
             exam.pick(level, TrialRules.MIX).forEach(q -> items.add(new Item(level, q.question(), q.speech())));
+        } else if (type == Trial.Type.VOID_PALACE) {
+            target = status.realm();
+            LocalDate saturday = saturday();
+            if (target == Realm.LUYEN_KHI) throw conflict("Hư Thiên Điện chỉ đón người từ Trúc Cơ trở lên.");
+            if (today().isBefore(saturday)) throw conflict("Hư Thiên Điện chỉ mở vào thứ Bảy và Chủ nhật.");
+            if (conqueredSince(userId, saturday)) throw conflict("Bạn đã chinh phục Hư Thiên Điện cuối tuần này. Hẹn bạn thứ Bảy tới.");
+            items.addAll(climb(target));
         } else if (type != Trial.Type.PLACEMENT) {
             target = status.realm();
             String level = target.level();
@@ -221,7 +284,7 @@ public class TrialService {
                 !timedOut && right(item, choice, spoken), timedOut));
         trial.setAnswers(write(given));
         trial.setShownAt(null);
-        boolean failed = trial.getType() == Trial.Type.TRIBULATION && wrong(given) > items.size() - TrialRules.pass(items.size());
+        boolean failed = TrialRules.live(trial.getType()) && wrong(given) > TrialRules.allowed(trial.getType(), items.size());
         if (failed || given.size() == items.size()) finish(trial);
         return answered(trial, given);
     }
@@ -275,10 +338,13 @@ public class TrialService {
         var items = items(trial);
         List<Given> given = given(trial);
         boolean up;
-        boolean enough = given.size() - wrong(given) >= TrialRules.pass(items.size());
+        boolean enough = given.size() - wrong(given) >= items.size() - TrialRules.allowed(trial.getType(), items.size());
         if (trial.getType() == Trial.Type.TRIBULATION) {
             trial.setPassed(enough);
             up = trial.getPassed() && cultivation.advance(trial.getUserId(), target, Cultivation.Reason.TRIBULATION);
+        } else if (trial.getType() == Trial.Type.VOID_PALACE) {
+            trial.setPassed(enough);
+            up = false;
         } else if (trial.getType() != Trial.Type.PLACEMENT) {
             // CultivationService reads the open stage from the passed tests.
             trial.setPassed(enough);
@@ -299,7 +365,7 @@ public class TrialService {
     /** What the last answer of {@code given} returned. */
     private Answer answered(Trial trial, List<Given> given) {
         var last = given.get(given.size() - 1);
-        boolean open = trial.getType() == Trial.Type.TRIBULATION;
+        boolean open = TrialRules.live(trial.getType());
         return new Answer(given.size() - 1, open ? last.correct() : null, last.timedOut(), open ? wrong(given) : 0,
                 trial.getFinishedAt() == null ? null : result(trial, given));
     }
@@ -352,9 +418,10 @@ public class TrialService {
     private TrialView view(Trial trial) {
         var given = given(trial);
         return new TrialView(trial.getId(), trial.getType(), given.size(), items(trial).size(),
-                trial.getType() == Trial.Type.TRIBULATION ? wrong(given) : 0, switch (trial.getType()) {
+                TrialRules.live(trial.getType()) ? wrong(given) : 0, switch (trial.getType()) {
                     case STAGE_MIDDLE -> Realm.values()[trial.getTarget()].stageName(2);
                     case STAGE_LATE -> Realm.values()[trial.getTarget()].stageName(3);
+                    case VOID_PALACE -> "Hư Thiên Điện";
                     default -> Realm.values()[trial.getTarget()].title();
                 });
     }

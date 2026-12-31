@@ -555,4 +555,79 @@ class CultivationPersistenceTest {
         clock.advance(Duration.ofMinutes(19));
         assertEquals("Trúc Cơ", trials.state("u").realm().name());
     }
+
+    // ------------------------------------------------------------------ Hư Thiên Điện
+
+    private static final Instant SATURDAY = Instant.parse("2027-01-02T03:00:00Z");
+    private void realm(String user, Realm realm) {
+        var row = new Cultivation();
+        row.setUserId(user); row.setRealm(realm.ordinal()); row.setBestPercent(0); row.setReachedAt(LocalDateTime.now());
+        rows.saveAndFlush(row);
+    }
+
+    @Test void palaceOpensAtWeekendsFromTheSecondRealm() {
+        realm("u", TRUC_CO);
+        var closed = trials.palace("u", TRUC_CO);
+        assertFalse(closed.open());
+        assertEquals(LocalDate.parse("2027-01-02"), closed.opens());
+        assertEquals(409, status(() -> trials.start("u", VOID_PALACE, null)));
+        clock.now = Instant.parse("2027-01-01T17:00:00Z"); // midnight in Vietnam
+        assertTrue(trials.palace("u", TRUC_CO).open());
+        assertEquals(20, trials.start("u", VOID_PALACE, null).total());
+        assertEquals(409, status(() -> trials.start("beginner", VOID_PALACE, null)));
+        clock.now = Instant.parse("2027-01-03T17:00:00Z"); // Monday
+        assertFalse(trials.palace("u", TRUC_CO).open());
+    }
+
+    @Test void palaceFloorsGetHarderAndEndWithAHeardQuestion() {
+        realm("u", KET_DAN);
+        clock.now = SATURDAY;
+        assertEquals(List.of("N5", "N4", "N4", "N3", "N3"), trials.palace("u", KET_DAN).floors());
+        assertEquals(List.of("N5", "N4", "N4", "N3", "N3"), trials.palace("u", HOA_THAN).floors(), "N2 and N1 have no questions yet");
+        String id = trials.start("u", VOID_PALACE, null).id();
+        List<String> levels = new ArrayList<>(), kinds = new ArrayList<>();
+        Set<String> asked = new HashSet<>();
+        TrialService.Answer last;
+        do {
+            var q = trials.next("u", id);
+            levels.add(q.prompt().substring(0, 2)); kinds.add(q.kind()); asked.add(q.prompt());
+            last = trials.answer("u", id, q.index(), "right", false);
+            assertEquals(true, last.correct());
+        } while (last.result() == null);
+        assertEquals(List.of("N5", "N4", "N4", "N3", "N3"), IntStream.range(0, 5).mapToObj(f -> levels.get(f * 4)).toList());
+        for (int i = 0; i < 20; i++) assertEquals(i % 4 == 3 ? "HEARD" : "CHOICE", kinds.get(i));
+        assertEquals(20, asked.size());
+    }
+
+    @Test void climbingThePalaceGivesOneTreasureAWeekendAndNoRealm() {
+        realm("u", TRUC_CO);
+        clock.now = SATURDAY;
+        String id = trials.start("u", VOID_PALACE, null).id();
+        int[] n = {0};
+        var done = replyAll("u", id, prompt -> n[0]++ >= 3); // three wrong answers are forgiven
+        assertTrue(done.result().passed());
+        assertEquals(17, done.result().correct());
+        assertEquals(TRUC_CO.ordinal(), done.result().realm().index());
+        var palace = trials.palace("u", TRUC_CO);
+        assertTrue(palace.conquered());
+        assertEquals(1, palace.conquests());
+        assertEquals(409, status(() -> trials.start("u", VOID_PALACE, null)));
+        assertEquals(0, events.stream(Breakthroughs.Reached.class).count());
+        assertTrue(stored.breakthroughs(LocalDateTime.of(2026, 1, 1, 0, 0), org.springframework.data.domain.Limit.of(5)).isEmpty());
+        clock.advance(Duration.ofDays(7));
+        assertFalse(trials.palace("u", TRUC_CO).conquered());
+        assertDoesNotThrow(() -> trials.start("u", VOID_PALACE, null));
+    }
+
+    @Test void theFourthMistakeThrowsTheLearnerOutAndTheyMayTryAgain() {
+        realm("u", TRUC_CO);
+        clock.now = SATURDAY;
+        String id = trials.start("u", VOID_PALACE, null).id();
+        for (int i = 0; i < 3; i++) assertNull(reply("u", id, prompt -> false).result());
+        assertEquals(3, trials.palace("u", TRUC_CO).active().wrong());
+        var out = reply("u", id, prompt -> false);
+        assertFalse(out.result().passed());
+        assertEquals(0, trials.palace("u", TRUC_CO).conquests());
+        assertNotEquals(id, trials.start("u", VOID_PALACE, null).id());
+    }
 }

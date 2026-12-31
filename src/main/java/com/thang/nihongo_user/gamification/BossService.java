@@ -27,12 +27,12 @@ public class BossService {
     public static final int MAX_HP = 10;
     public static final int DEFEAT_XP = 50;
 
-    /** A different yokai each week. */
+    /** A different sea beast ("yêu thú") each week. */
     static final List<String[]> BOSSES = List.of(
-            new String[]{"Oni Trợ Từ", "oni"},
-            new String[]{"Kappa Chia Động Từ", "kappa"},
-            new String[]{"Tengu Kanji", "tengu"},
-            new String[]{"Yuki-onna Từ Vựng", "yuki"});
+            new String[]{"Huyền Quy Trợ Từ", "turtle"},
+            new String[]{"Giao Long Chia Động Từ", "dragon"},
+            new String[]{"Bát Trảo Kanji", "octopus"},
+            new String[]{"Lôi Man Từ Vựng", "eel"});
 
     public record Battle(int maxHp, int damage, int hp, String status, LocalDateTime defeatedAt) {}
     public record State(LocalDate weekStart, LocalDate weekEnd, String bossName, String bossKind, long wrongAnswers,
@@ -92,12 +92,17 @@ public class BossService {
 
     private State state(String userId, LocalDate week, BossBattle battle) {
         long wrong = wrongAnswers.countByUserId(userId);
-        String[] boss = BOSSES.get((int) Math.floorMod(week.toEpochDay() / 7, BOSSES.size()));
+        String[] boss = beast(week);
         Battle view = battle == null ? null : new Battle(battle.getMaxHp(), battle.getDamage(),
                 battle.getMaxHp() - battle.getDamage(), battle.getStatus().name(), battle.getDefeatedAt());
         return new State(week, week.plusDays(6), boss[0], boss[1], wrong, MIN_WRONG_ANSWERS,
                 battle == null && wrong >= MIN_WRONG_ANSWERS, view,
                 battles.countByUserIdAndStatus(userId, BossBattle.Status.DEFEATED), DEFEAT_XP);
+    }
+
+    /** Name and kind of the beast of the week starting on {@code week}. */
+    static String[] beast(LocalDate week) {
+        return BOSSES.get((int) Math.floorMod(week.toEpochDay() / 7, BOSSES.size()));
     }
 
     LocalDate weekStart() {

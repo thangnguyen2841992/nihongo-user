@@ -13,7 +13,8 @@ import java.time.LocalDateTime;
 public class Trial {
     /** TRIBULATION: opens the next realm; PLACEMENT: the entrance test into a higher level. */
     /** STAGE_…: the tests into the middle and late stage of the learner's own realm ({@code target} is that realm). */
-    public enum Type { PLACEMENT, TRIBULATION, STAGE_MIDDLE, STAGE_LATE }
+    /** VOID_PALACE: the weekend's climb in the Star Sea; opens no realm ({@code target} is the learner's own). */
+    public enum Type { PLACEMENT, TRIBULATION, STAGE_MIDDLE, STAGE_LATE, VOID_PALACE }
 
     @Id @Column(length = 36) private String id;
     @Column(name = "user_uuid", nullable = false, length = 36) private String userId;
