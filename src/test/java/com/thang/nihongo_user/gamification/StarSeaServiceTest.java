@@ -4,6 +4,7 @@ import com.thang.nihongo_user.model.Course;
 import com.thang.nihongo_user.model.CourseStatus;
 import com.thang.nihongo_user.repository.*;
 import com.thang.nihongo_user.service.CourseProgressService;
+import com.thang.nihongo_user.service.LessonAutoCompletion;
 import org.junit.jupiter.api.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -24,7 +25,8 @@ class StarSeaServiceTest {
     private final ICourseRepository courses = mock(ICourseRepository.class);
     private final IUserSubscriptionRepository subscriptions = mock(IUserSubscriptionRepository.class);
     private final CourseProgressService progress = mock(CourseProgressService.class);
-    private final StarSeaService service = new StarSeaService(cultivation, trials, boss, battles, courses, subscriptions, progress);
+    private final LessonAutoCompletion completion = mock(LessonAutoCompletion.class);
+    private final StarSeaService service = new StarSeaService(cultivation, trials, boss, battles, courses, subscriptions, progress, completion);
 
     @BeforeEach void setUp() {
         realm(Realm.TRUC_CO, 0);
@@ -64,6 +66,7 @@ class StarSeaServiceTest {
         when(courses.findById(7L)).thenReturn(Optional.of(Course.builder().courseId(7L).courseName("N3").levelId(3L).active(CourseStatus.ACTIVE).build()));
         when(subscriptions.existsActive("u", 7L)).thenReturn(true);
         when(progress.lessons(3L)).thenReturn(tryN3());
+        when(completion.hasQuiz(eq(3L), anyString())).thenReturn(true);
     }
 
     @Test void eachChapterOfTryN3IsAnIslandWithItsLessons() {
@@ -78,6 +81,52 @@ class StarSeaServiceTest {
         assertEquals(List.of(CLEARED, CURRENT, FOG), chart.islands().stream().limit(3).map(StarSeaService.Island::state).toList());
         assertEquals(List.of(new StarSeaService.Stop(3L, 6L, "03. Kuro, chú cún của tôi (1)", true), new StarSeaService.Stop(4L, 6L, "04. Kuro, chú cún của tôi (2)", false)),
                 chart.islands().get(1).stops());
+    }
+
+    private void finished(Long... lessons) {
+        when(progress.finished(eq("u"), anyMap())).thenReturn(Set.of(lessons));
+    }
+    private List<Boolean> locks(long course) {
+        return service.sea("u", course).chart().islands().stream().limit(4).map(StarSeaService.Island::locked).toList();
+    }
+
+    @Test void anIslandOpensOnlyWhenEveryLessonBeforeItIsFinished() {
+        n3();
+        finished();
+        assertEquals(List.of(false, true, true, true), locks(7));
+        finished(1L);
+        assertEquals(List.of(false, true, true, true), locks(7), "one lesson of the first island is left");
+        finished(1L, 2L);
+        assertEquals(List.of(false, false, true, true), locks(7));
+        finished(1L, 2L, 5L, 6L); // the third island was studied before the second
+        assertEquals(List.of(false, false, true, true), locks(7));
+        finished(1L, 2L, 3L, 4L, 5L, 6L);
+        assertEquals(List.of(false, false, false, false), locks(7));
+    }
+
+    @Test void closedLessonsAreThoseLeftOnLockedIslands() {
+        n3();
+        finished(1L, 2L, 5L);
+        var closed = service.closedLessons("u", 3L);
+        assertEquals(LongStream.rangeClosed(6, 21).boxed().toList(), closed, "3 and 4 are on the open island, 5 was finished before");
+        finished(tryN3().stream().map(IStaffClient.LessonChecklistItem::lessonId).toArray(Long[]::new));
+        assertEquals(List.of(), service.closedLessons("u", 3L));
+    }
+
+    @Test void nothingIsClosedInOtherLevelsOrWithoutTheContentService() {
+        when(progress.lessons(4L)).thenReturn(lessons(9));
+        finished();
+        assertEquals(List.of(), service.closedLessons("u", 4L));
+        assertEquals(List.of(), service.closedLessons("u", 3L));
+        assertEquals(List.of(false, false, false), locks(5));
+    }
+
+    /** Otherwise nobody could ever leave its island. */
+    @Test void aLessonThatCannotBeTickedLocksNothing() {
+        n3();
+        when(completion.hasQuiz(3L, "02. Lần đầu leo núi Phú Sĩ (2)")).thenReturn(false);
+        finished(1L);
+        assertEquals(List.of(false, false, true, true), locks(7));
     }
 
     @Test void onlyTheSeaOfN3EndsInSeclusion() {
@@ -103,7 +152,7 @@ class StarSeaServiceTest {
     }
 
     @Test void tooManyChaptersAreSpreadEvenlyAndStillListTheirLessons() {
-        var islands = StarSeaService.chapters(lessons(26).stream().map(l -> new IStaffClient.LessonChecklistItem(l.lessonId(), "Chương " + l.lessonId() + "x", 5L, 1)).toList(), Set.of());
+        var islands = StarSeaService.chapters(lessons(26).stream().map(l -> new IStaffClient.LessonChecklistItem(l.lessonId(), "Chương " + l.lessonId() + "x", 5L, 1)).toList(), Set.of(), lesson -> true);
         assertEquals(9, islands.size());
         assertEquals(26, islands.stream().mapToInt(i -> i.stops().size()).sum());
         assertTrue(islands.stream().allMatch(i -> i.chapter() == null));

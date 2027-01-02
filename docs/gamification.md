@@ -150,6 +150,10 @@ bằng `study_mail_inbox` và gửi mail. Tôn trọng `StudyPreference.reminder
 - Khóa N3 học ngay trên hải đồ (`/course/:courseId/star-sea`), mỗi chương TRY! N3 là một đảo. Dưới Trúc Cơ thì bài N3 bị khóa thật:
   `CourseGate` làm `GET /access/levels/3` trả về `false` nên nihongo-staff từ chối sách và bài học. Người mới lên Trúc Cơ bằng phó bản
   Luyện Khí. Học hết các đảo thì mở bài bế quan. Chương nhận ra theo tên bài ("01. Tên chương (1)"); nhiều hơn 11 chương thì quay về chia đều.
+- Đảo N3 mở lần lượt: xong hết bài ở mọi đảo trước thì đảo sau mới mở (`Island.locked`). Bài đã xong từ trước vẫn mở để ôn. Bài không
+  có bài kiểm tra ngữ pháp thì không bao giờ được đánh dấu xong, nên không giữ khóa đảo sau. Khóa thật ở nihongo-staff: `ContentAccess`
+  hỏi `GET /access/levels/{levelId}/closed-lessons` rồi từ chối nội dung, bài tập, âm thanh của bài còn khóa và bỏ bài đó khỏi danh sách
+  bài của sách. Học xong là mở ngay. Không hỏi được danh sách thì không chặn, vì đây là thứ tự học chứ không phải quyền mua.
 - Yêu thú là Boss tuần với bốn loài đổi theo tuần (`BossService.BOSSES`). Mỗi Boss đã hạ là một viên yêu đan: 10 máu thượng phẩm,
   từ 6 máu trung phẩm, còn lại hạ phẩm.
 - Hư Thiên Điện là bài thi loại `VOID_PALACE` (`POST /game/trials`), mở thứ Bảy và Chủ nhật giờ Việt Nam, từ Trúc Cơ. 5 tầng, mỗi tầng 3 câu

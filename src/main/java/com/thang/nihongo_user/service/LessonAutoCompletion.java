@@ -89,6 +89,13 @@ public class LessonAutoCompletion {
         return null;
     }
 
+    /** Whether the lesson has a grammar quiz. In N3 a lesson without one is never ticked. */
+    public boolean hasQuiz(Long levelId, String lessonName) {
+        Integer unit = unitOf(lessonName);
+        var bank = unit == null ? null : grammar.bankForLevel("N" + levelId);
+        return bank != null && bank.questions().stream().anyMatch(q -> q.unit() == unit);
+    }
+
     private Rule rule(Course course, Integer unit) {
         var deck = decks.forCourse(course);
         if (unit == null || deck == null) return Rule.NONE;
