@@ -81,7 +81,7 @@ public class LessonAutoCompletion {
     private final WritingSubmissionRepository writings;
 
     /** Lesson number written in a lesson name, or null. */
-    static Integer unitOf(String name) {
+    public static Integer unitOf(String name) {
         if (name == null) return null;
         Matcher m = LESSON_NUMBER.matcher(Normalizer.normalize(name, Normalizer.Form.NFKC));
         if (!m.find()) return null;

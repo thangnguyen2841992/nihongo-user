@@ -149,12 +149,22 @@ bằng `study_mail_inbox` và gửi mail. Tôn trọng `StudyPreference.reminder
   thuyền đang đậu; đảo phía sau chưa học bài nào thì còn sương. Từ Trúc Cơ mới ra khơi, bài học không bị khóa (trừ N3).
 - Khóa N3 học ngay trên hải đồ (`/course/:courseId/star-sea`), mỗi chương TRY! N3 là một đảo. Dưới Trúc Cơ thì bài N3 bị khóa thật:
   `CourseGate` làm `GET /access/levels/3` trả về `false` nên nihongo-staff từ chối sách và bài học. Người mới lên Trúc Cơ bằng phó bản
-  Luyện Khí. Học hết các đảo thì mở bài bế quan. Chương nhận ra theo tên bài ("01. Tên chương (1)"); nhiều hơn 11 chương thì quay về chia đều.
-- Đảo N3 mở lần lượt: xong hết bài ở mọi đảo trước thì đảo sau mới mở (`Island.locked`). Bài đã xong từ trước vẫn mở để ôn. Bài không
+  Luyện Khí. Chinh phục hết các đảo thì mở bài bế quan. Chương nhận ra theo tên bài ("01. Tên chương (1)"); nhiều hơn 11 chương thì quay về chia đều.
+- Đảo N3 mở lần lượt: xong hết bài và hạ yêu thú ở mọi đảo trước thì đảo sau mới mở (`Island.locked`). Bài đã xong từ trước vẫn mở để ôn. Bài không
   có bài kiểm tra ngữ pháp thì không bao giờ được đánh dấu xong, nên không giữ khóa đảo sau. Khóa thật ở nihongo-staff: `ContentAccess`
   hỏi `GET /access/levels/{levelId}/closed-lessons` rồi từ chối nội dung, bài tập, âm thanh của bài còn khóa và bỏ bài đó khỏi danh sách
-  bài của sách. Học xong là mở ngay. Không hỏi được danh sách thì không chặn, vì đây là thứ tự học chứ không phải quyền mua.
-- Yêu thú là Boss tuần với bốn loài đổi theo tuần (`BossService.BOSSES`). Mỗi Boss đã hạ là một viên yêu đan: 10 máu thượng phẩm,
+  bài của sách. Hạ yêu thú là mở ngay. Không hỏi được danh sách thì không chặn, vì đây là thứ tự học chứ không phải quyền mua.
+- Yêu thú canh đảo N3 (`IslandBeasts`): mỗi chương TRY! N3 một con, thức dậy khi đảo đã mở và học xong bài của đảo. Phải thắng cả hai phần,
+  phần nào trước cũng được, và cả hai chỉ hỏi kiến thức của chương đó:
+  - Trận đánh: bài thi loại `ISLAND` (`POST /game/trials` với `beast` là số chương), 15 câu: 5 ngữ pháp, 5 từ vựng, 5 câu nghe. Đủ 13 câu đúng là
+    thắng ngay, sai câu thứ 3 là thua, đánh lại không giới hạn. `Trial.target` lưu số của yêu thú, không phải cảnh giới. Ngữ pháp và câu nghe lấy từ
+    `try-n3-grammar-quiz.json` theo bài của chương. Từ vựng lấy từ `try-n3-island-words.json`, `unit` là số chương; chỉ thêm từ có trong câu của
+    chương đó (có test kiểm tra). Đáp án sai của câu từ vựng cũng lấy trong chương.
+  - Hội thoại AI: tình huống `ISLE_<số>` (`POST /courses/{courseId}/ai-conversation/beasts/{beast}`), không hiện ở trang Hội thoại thường. Cần 4 câu
+    đúng khác nhau và dùng 3 mẫu ngữ pháp của chương trong các câu đúng. AI chỉ chấm từng câu, còn đủ hay chưa là do server đếm. Dùng chung giới hạn
+    câu mỗi ngày của Hội thoại AI.
+  - Nếu cấp N3 có nhiều hơn 11 chương (ví dụ còn mở sách thứ hai) thì đảo bị chia đều và không có yêu thú, chỉ khóa theo bài học.
+- Yêu thú tuần này là Boss tuần với bốn loài đổi theo tuần (`BossService.BOSSES`). Mỗi Boss đã hạ là một viên yêu đan: 10 máu thượng phẩm,
   từ 6 máu trung phẩm, còn lại hạ phẩm.
 - Hư Thiên Điện là bài thi loại `VOID_PALACE` (`POST /game/trials`), mở thứ Bảy và Chủ nhật giờ Việt Nam, từ Trúc Cơ. 5 tầng, mỗi tầng 3 câu
   chữ và 1 câu nghe, lên cao dần tới cấp của học viên (cao nhất là cấp đã có câu hỏi). Sai câu thứ 4 là dừng, vào lại không giới hạn;

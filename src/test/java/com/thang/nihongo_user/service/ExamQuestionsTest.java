@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -76,6 +77,49 @@ class ExamQuestionsTest {
             boolean isGrammar = asked.question().kind().equals("GRAMMAR") || ref.startsWith("gr-");
             int unit = isGrammar ? bank.get(ref.replaceFirst("^gr-", "")) : words.get(ref.replaceFirst("^ex-", ""));
             assertTrue(isGrammar ? unit >= grammarFrom && unit <= grammarTo : unit >= from && unit <= to, level + " " + asked);
+        }
+    }
+
+    private static String plain(String japanese) { return japanese.replaceAll("[\\s。、！？!?]", ""); }
+
+    /** The words of an island are words its learner has met in the lessons of that island. */
+    @Test void theWordsOfABeastComeFromItsLessons() {
+        var bank = grammar.bankForLevel("N3").questions();
+        for (var beast : IslandBeasts.ALL) {
+            String lessons = bank.stream().filter(q -> beast.teaches(q.unit()) && q.sentence() != null)
+                    .map(q -> plain(q.sentence().replace("＿＿", q.answer()))).collect(java.util.stream.Collectors.joining("|"));
+            var words = exam.islandWords(beast.number());
+            assertTrue(words.size() >= 12, beast.name());
+            assertEquals(words.size(), words.stream().map(VocabularyDeckService.Card::meaning).distinct().count());
+            for (var card : words) {
+                String stem = card.word().matches(".*[一-龯].*") ? card.word().replaceAll("[ぁ-ん]+$", "") : card.word();
+                assertTrue(lessons.contains(stem), beast.name() + " " + card.word());
+            }
+        }
+    }
+
+    @Test void aBeastAsksOnlyAboutItsOwnChapter() {
+        var bank = new java.util.HashMap<String, GrammarQuizService.Question>();
+        grammar.bankForLevel("N3").questions().forEach(q -> bank.put(q.id(), q));
+        var mix = new ExamQuestions.Mix(3, 2, 5, 5);
+        for (var beast : IslandBeasts.ALL) for (int round = 0; round < 40; round++) {
+            var list = exam.pickIsland(beast.number(), mix);
+            assertEquals(15, list.size(), beast.name());
+            assertEquals(5, count(list, "GRAMMAR"));
+            assertEquals(5, count(list, "HEARD"));
+            var words = exam.islandWords(beast.number());
+            Set<String> numbers = new HashSet<>(), texts = new HashSet<>();
+            for (var card : words) { numbers.add(String.valueOf(card.number())); texts.addAll(List.of(card.word(), card.reading(), card.meaning())); }
+            for (var asked : list) {
+                var q = asked.question();
+                if (q.kind().equals("GRAMMAR") || q.kind().equals("HEARD"))
+                    assertTrue(beast.teaches(bank.get(q.ref().replaceFirst("^gr-", "")).unit()), beast.name() + " " + q);
+                else {
+                    assertTrue(numbers.contains(q.ref()), beast.name() + " " + q);
+                    assertTrue(q.options().size() == 4 && new HashSet<>(q.options()).size() == 4 && q.options().contains(q.answer()), q.toString());
+                    if (q.kind().equals("MEANING") || q.kind().equals("WORD")) assertTrue(texts.containsAll(q.options()), "wrong options are from the island too: " + q);
+                }
+            }
         }
     }
 

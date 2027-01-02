@@ -76,7 +76,7 @@ class CultivationControllerTest {
 
     /** Without it the learner only reads "Chưa bắt đầu được bài thi", never why. */
     @Test void aRefusedTrialSaysWhy() throws Exception {
-        when(trials.start("owner", Trial.Type.TRIBULATION)).thenThrow(new ResponseStatusException(HttpStatus.CONFLICT, "Bạn đang có một bài thi khác chưa xong."));
+        when(trials.start("owner", Trial.Type.TRIBULATION, null)).thenThrow(new ResponseStatusException(HttpStatus.CONFLICT, "Bạn đang có một bài thi khác chưa xong."));
         mvc.perform(post(GAME + "/trials").with(owner()).contentType("application/json").content("{\"type\":\"TRIBULATION\"}")).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("Bạn đang có một bài thi khác chưa xong."));
     }
@@ -89,9 +89,9 @@ class CultivationControllerTest {
     }
 
     @Test void trialsBelongToTheSignedInLearner() throws Exception {
-        when(trials.start("owner", Trial.Type.DUNGEON)).thenReturn(new TrialService.TrialView("t1", Trial.Type.DUNGEON, 0, 20, 0, "Phó bản Luyện Khí"));
+        when(trials.start("owner", Trial.Type.DUNGEON, null)).thenReturn(new TrialService.TrialView("t1", Trial.Type.DUNGEON, 0, 20, 0, "Phó bản Luyện Khí"));
         mvc.perform(post(GAME + "/trials").with(owner()).contentType("application/json").content("{\"type\":\"DUNGEON\"}")).andExpect(status().isOk());
-        verify(trials).start("owner", Trial.Type.DUNGEON);
+        verify(trials).start("owner", Trial.Type.DUNGEON, null);
         mvc.perform(post(GAME + "/trials/t1/next").with(owner())).andExpect(status().isOk());
         verify(trials).next("owner", "t1");
         mvc.perform(post(GAME + "/trials/t1/answers").with(owner()).contentType("application/json").content("{\"index\":3,\"choice\":\"本\"}")).andExpect(status().isOk());

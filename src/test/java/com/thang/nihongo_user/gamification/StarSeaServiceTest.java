@@ -3,6 +3,8 @@ package com.thang.nihongo_user.gamification;
 import com.thang.nihongo_user.model.Course;
 import com.thang.nihongo_user.model.CourseStatus;
 import com.thang.nihongo_user.repository.*;
+import com.thang.nihongo_user.repository.AiConversationRepository;
+import com.thang.nihongo_user.service.AiConversationService;
 import com.thang.nihongo_user.service.CourseProgressService;
 import com.thang.nihongo_user.service.LessonAutoCompletion;
 import org.junit.jupiter.api.*;
@@ -10,9 +12,10 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.util.*;
+import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 
-import static com.thang.nihongo_user.gamification.StarSeaService.Fog.*;
+import static com.thang.nihongo_user.gamification.StarSeaIslands.Fog.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -26,7 +29,11 @@ class StarSeaServiceTest {
     private final IUserSubscriptionRepository subscriptions = mock(IUserSubscriptionRepository.class);
     private final CourseProgressService progress = mock(CourseProgressService.class);
     private final LessonAutoCompletion completion = mock(LessonAutoCompletion.class);
-    private final StarSeaService service = new StarSeaService(cultivation, trials, boss, battles, courses, subscriptions, progress, completion);
+    private final TrialRepository stored = mock(TrialRepository.class);
+    private final AiConversationRepository talks = mock(AiConversationRepository.class);
+    private final AiConversationService conversations = mock(AiConversationService.class);
+    private final StarSeaService service = new StarSeaService(cultivation, trials, boss, battles, courses, subscriptions, progress,
+            new StarSeaIslands(progress, completion, stored, talks), conversations);
 
     @BeforeEach void setUp() {
         realm(Realm.TRUC_CO, 0);
@@ -43,9 +50,9 @@ class StarSeaServiceTest {
 
     @Test void everyLessonIsOnOneIsland() {
         for (int n : new int[]{0, 1, 3, 4, 26, 49, 200}) {
-            var islands = StarSeaService.islands(lessons(n), Set.of());
-            assertEquals(n, islands.stream().mapToInt(StarSeaService.Island::lessons).sum());
-            assertTrue(islands.size() <= StarSeaService.ISLANDS.size());
+            var islands = StarSeaIslands.plain(lessons(n), Set.of());
+            assertEquals(n, islands.stream().mapToInt(StarSeaIslands.Island::lessons).sum());
+            assertTrue(islands.size() <= StarSeaIslands.NAMES.size());
             assertTrue(islands.stream().allMatch(i -> i.lessons() > 0));
         }
     }
@@ -67,7 +74,14 @@ class StarSeaServiceTest {
         when(subscriptions.existsActive("u", 7L)).thenReturn(true);
         when(progress.lessons(3L)).thenReturn(tryN3());
         when(completion.hasQuiz(eq(3L), anyString())).thenReturn(true);
+        beaten(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11);
     }
+    private void beaten(Integer... beasts) { won(List.of(beasts), List.of(beasts)); }
+    private void won(List<Integer> battles, List<Integer> conversations) {
+        when(stored.wonIslands("u")).thenReturn(battles);
+        when(talks.reachedAmong(eq("u"), anyCollection())).thenReturn(conversations.stream().map(n -> "ISLE_" + n).toList());
+    }
+    private StarSeaIslands.Beast beast(int island) { return service.sea("u", 7L).chart().islands().get(island - 1).beast(); }
 
     @Test void eachChapterOfTryN3IsAnIslandWithItsLessons() {
         n3();
@@ -75,11 +89,11 @@ class StarSeaServiceTest {
         var chart = service.sea("u", 7L).chart();
         assertTrue(chart.gated());
         assertEquals(21, chart.lessons());
-        assertEquals(TRY_N3, chart.islands().stream().map(StarSeaService.Island::chapter).toList());
+        assertEquals(TRY_N3, chart.islands().stream().map(StarSeaIslands.Island::chapter).toList());
         assertEquals(List.of(2, 2, 2, 2, 2, 2, 2, 1, 2, 2, 2), chart.islands().stream().map(i -> i.stops().size()).toList());
-        assertEquals(11, chart.islands().stream().map(StarSeaService.Island::name).distinct().count());
-        assertEquals(List.of(CLEARED, CURRENT, FOG), chart.islands().stream().limit(3).map(StarSeaService.Island::state).toList());
-        assertEquals(List.of(new StarSeaService.Stop(3L, 6L, "03. Kuro, chú cún của tôi (1)", true), new StarSeaService.Stop(4L, 6L, "04. Kuro, chú cún của tôi (2)", false)),
+        assertEquals(11, chart.islands().stream().map(StarSeaIslands.Island::name).distinct().count());
+        assertEquals(List.of(CLEARED, CURRENT, FOG), chart.islands().stream().limit(3).map(StarSeaIslands.Island::state).toList());
+        assertEquals(List.of(new StarSeaIslands.Stop(3L, 6L, "03. Kuro, chú cún của tôi (1)", true), new StarSeaIslands.Stop(4L, 6L, "04. Kuro, chú cún của tôi (2)", false)),
                 chart.islands().get(1).stops());
     }
 
@@ -87,7 +101,7 @@ class StarSeaServiceTest {
         when(progress.finished(eq("u"), anyMap())).thenReturn(Set.of(lessons));
     }
     private List<Boolean> locks(long course) {
-        return service.sea("u", course).chart().islands().stream().limit(4).map(StarSeaService.Island::locked).toList();
+        return service.sea("u", course).chart().islands().stream().limit(4).map(StarSeaIslands.Island::locked).toList();
     }
 
     @Test void anIslandOpensOnlyWhenEveryLessonBeforeItIsFinished() {
@@ -121,6 +135,72 @@ class StarSeaServiceTest {
         assertEquals(List.of(false, false, false), locks(5));
     }
 
+    @Test void theNextIslandWaitsForBothHalvesOfTheBeast() {
+        n3();
+        finished(1L, 2L);
+        beaten();
+        assertEquals(List.of(false, true, true, true), locks(7));
+        assertEquals(LongStream.rangeClosed(3, 21).boxed().toList(), service.closedLessons("u", 3L));
+        won(List.of(1), List.of());
+        assertEquals(List.of(false, true, true, true), locks(7), "the conversation is left");
+        won(List.of(), List.of(1));
+        assertEquals(List.of(false, true, true, true), locks(7), "the battle is left");
+        assertEquals(CURRENT, service.sea("u", 7L).chart().islands().get(0).state(), "the boat stays with the beast");
+        beaten(1);
+        assertEquals(List.of(false, false, true, true), locks(7));
+        assertEquals(CLEARED, service.sea("u", 7L).chart().islands().get(0).state());
+        assertEquals(LongStream.rangeClosed(5, 21).boxed().toList(), service.closedLessons("u", 3L));
+    }
+
+    @Test void aBeastWakesWhenTheLessonsOfItsOpenIslandAreFinished() {
+        n3();
+        beaten();
+        finished(1L);
+        assertFalse(beast(1).awake());
+        finished(1L, 2L, 3L, 4L);
+        assertTrue(beast(1).awake());
+        assertFalse(beast(2).awake(), "its island is still locked");
+        won(List.of(1), List.of());
+        assertTrue(beast(1).awake() && beast(1).fought() && !beast(1).talked() && !beast(1).beaten());
+        beaten(1);
+        assertFalse(beast(1).awake());
+        assertTrue(beast(1).beaten());
+        assertTrue(beast(2).awake());
+        assertEquals(List.of(15, 13), List.of(beast(1).questions(), beast(1).pass()));
+    }
+
+    @Test void everyIslandOfN3HasItsOwnBeastAndOtherCoursesHaveNone() {
+        n3();
+        finished();
+        var beasts = service.sea("u", 7L).chart().islands().stream().map(StarSeaIslands.Island::beast).toList();
+        assertEquals(IntStream.rangeClosed(1, 11).boxed().toList(), beasts.stream().map(StarSeaIslands.Beast::number).toList());
+        assertEquals(11, beasts.stream().map(StarSeaIslands.Beast::name).distinct().count());
+        when(progress.lessons(4L)).thenReturn(lessons(9));
+        assertTrue(service.sea("u", 5L).chart().islands().stream().allMatch(i -> i.beast() == null));
+    }
+
+    @Test void onlyAnAwakeBeastTalks() {
+        n3();
+        beaten();
+        finished(1L);
+        assertEquals(409, refused(() -> service.talk("u", 7L, 1)));
+        finished(1L, 2L);
+        service.talk("u", 7L, 1);
+        verify(conversations).startBeast("u", 7L, 1);
+        assertEquals(409, refused(() -> service.talk("u", 7L, 2)));
+        assertEquals(404, refused(() -> service.talk("u", 7L, 12)));
+        assertEquals(404, refused(() -> service.talk("u", 5L, 1)));
+        won(List.of(), List.of(1));
+        assertEquals(409, refused(() -> service.talk("u", 7L, 1)), "already passed");
+        beaten();
+        realm(Realm.LUYEN_KHI, 0);
+        assertEquals(409, refused(() -> service.talk("u", 7L, 1)));
+        verifyNoMoreInteractions(conversations);
+    }
+    private static int refused(org.junit.jupiter.api.function.Executable call) {
+        return assertThrows(ResponseStatusException.class, call).getStatusCode().value();
+    }
+
     /** Otherwise nobody could ever leave its island. */
     @Test void aLessonThatCannotBeTickedLocksNothing() {
         n3();
@@ -152,7 +232,7 @@ class StarSeaServiceTest {
     }
 
     @Test void tooManyChaptersAreSpreadEvenlyAndStillListTheirLessons() {
-        var islands = StarSeaService.chapters(lessons(26).stream().map(l -> new IStaffClient.LessonChecklistItem(l.lessonId(), "Chương " + l.lessonId() + "x", 5L, 1)).toList(), Set.of(), lesson -> true);
+        var islands = StarSeaIslands.chapters(lessons(26).stream().map(l -> new IStaffClient.LessonChecklistItem(l.lessonId(), "Chương " + l.lessonId() + "x", 5L, 1)).toList(), Set.of(), lesson -> true, new StarSeaIslands.Won(Set.of(), Set.of()));
         assertEquals(9, islands.size());
         assertEquals(26, islands.stream().mapToInt(i -> i.stops().size()).sum());
         assertTrue(islands.stream().allMatch(i -> i.chapter() == null));
@@ -168,12 +248,12 @@ class StarSeaServiceTest {
     }
 
     @Test void fogLiftsAsLessonsAreFinishedInAnyOrder() {
-        var islands = StarSeaService.islands(lessons(12), Set.of(1L, 2L, 3L, 4L, 12L));
-        assertEquals(List.of(CLEARED, CURRENT, FOG, VISITED), islands.stream().map(StarSeaService.Island::state).toList());
+        var islands = StarSeaIslands.plain(lessons(12), Set.of(1L, 2L, 3L, 4L, 12L));
+        assertEquals(List.of(CLEARED, CURRENT, FOG, VISITED), islands.stream().map(StarSeaIslands.Island::state).toList());
         assertEquals(5L, islands.get(1).nextLessonId());
         assertEquals("Bài 4", islands.get(1).first());
         assertNull(islands.get(0).nextLessonId());
-        assertTrue(StarSeaService.islands(lessons(6), Set.of(1L, 2L, 3L, 4L, 5L, 6L)).stream().allMatch(i -> i.state() == CLEARED));
+        assertTrue(StarSeaIslands.plain(lessons(6), Set.of(1L, 2L, 3L, 4L, 5L, 6L)).stream().allMatch(i -> i.state() == CLEARED));
     }
 
     @Test void beginnersSeeTheSeaButMayNotSailYet() {

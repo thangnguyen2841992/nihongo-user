@@ -47,6 +47,13 @@ class RealmTest {
         assertFalse(TrialRules.live(Trial.Type.SECLUSION));
     }
 
+    @Test void aBeastForgivesTwoMistakesAndAsksMostlyAboutItsChaptersSkills() {
+        var mix = TrialRules.ISLAND_MIX;
+        assertEquals(List.of(5, 5, 5), List.of(mix.vocabulary() + mix.kanji(), mix.grammar(), mix.heard()));
+        assertEquals(2, TrialRules.allowed(Trial.Type.ISLAND, mix.total()));
+        assertTrue(TrialRules.live(Trial.Type.ISLAND));
+    }
+
     @Test void everyTestNeeds95Percent() {
         assertEquals(List.of(19, 38, 57), List.of(TrialRules.pass(20), TrialRules.pass(40), TrialRules.pass(60)));
         assertEquals(10, TrialRules.pass(10), "never rounded down");

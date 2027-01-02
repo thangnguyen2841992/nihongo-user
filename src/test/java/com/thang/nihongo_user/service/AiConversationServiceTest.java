@@ -85,6 +85,62 @@ class AiConversationServiceTest {
         assertFalse(prompt.contains("飼います"), "words of other lessons stay out");
     }
 
+    /** The conversation with the third beast of N3, whose chapter teaches four patterns here; lesson 7 is another chapter. */
+    private AiConversationService.Session duel() throws Exception {
+        var pairs = List.of(new GrammarQuizService.Pair("〜させてもらう", "được phép làm"), new GrammarQuizService.Pair("〜がる", "tỏ ra"),
+                new GrammarQuizService.Pair("〜たとたん", "vừa… thì"), new GrammarQuizService.Pair("〜出す", "bắt đầu"));
+        when(grammar.bankForLevel("N3")).thenReturn(new GrammarQuizService.Bank("n3", "N3", "N3", 2, List.of(), List.of(
+                new GrammarQuizService.Question("q5", 5, "", "MATCH", "", "", "", List.of(), "", pairs),
+                new GrammarQuizService.Question("q7", 7, "", "MATCH", "", "", "", List.of(), "", List.of(new GrammarQuizService.Pair("〜ようとする", "định làm"))))));
+        when(gemini.generate(prompts.capture(), any(), anyDouble())).thenReturn(node("{\"reply\":\"はい、農園です。\",\"replyTranslation\":\"Vâng, nông trại đây.\"}"));
+        return service.startBeast("u1", 9L, 3);
+    }
+    private AiConversationService.Session say(String id, String text, boolean correct, String used) throws Exception {
+        when(gemini.generate(prompts.capture(), any(), anyDouble())).thenReturn(node("{\"feedback\":{\"correct\":" + correct
+                + ",\"corrected\":\"直\",\"explanation\":\"\",\"natural\":\"\"},\"reply\":\"そうですか。\",\"replyTranslation\":\"Vậy à.\",\"goalReached\":true,\"usedPatterns\":" + used + "}"));
+        return service.send("u1", id, new AiConversationService.Message(text));
+    }
+
+    @Test void theBeastTalksAboutItsOwnChapterOnly() throws Exception {
+        var session = duel();
+        assertEquals(List.of("〜させてもらう", "〜がる", "〜たとたん", "〜出す"), session.duel().patterns().stream().map(AiConversationService.Pattern::pattern).toList());
+        assertTrue(prompts.getValue().contains("1. 〜させてもらう") && prompts.getValue().contains("4. 〜出す"));
+        assertFalse(prompts.getValue().contains("ようとする"), "patterns of other islands stay out");
+        assertFalse(prompts.getValue().contains("見ます"), "so do the words of the course deck");
+        assertNull(session.unitName(), "it is no practice of a single lesson");
+    }
+
+    @Test void theBeastFallsAfterEnoughCorrectLinesWithEnoughPatterns() throws Exception {
+        String id = duel().id();
+        assertFalse(say(id, "一つ目", true, "[1, 9, 0]").goalReached(), "what the AI says about the goal does not count");
+        say(id, "二つ目", false, "[2, 3]");
+        var half = say(id, "三つ目", true, "[1, 2]");
+        assertEquals(List.of(2, 2), List.of(half.duel().correct(), half.duel().used()), "wrong lines and unknown numbers do not count");
+        assertTrue(prompts.getValue().contains("1. 〜させてもらう (được phép làm) — already used"));
+        half = say(id, "三つ目！", true, "[1]");
+        assertEquals(2, half.duel().correct(), "the same line said again counts once");
+        assertFalse(say(id, "四つ目", true, "[]").goalReached());
+        assertFalse(say(id, "五つ目", true, "[]").goalReached(), "four lines, but only two patterns");
+        var won = say(id, "六つ目", true, "[4]");
+        assertTrue(won.goalReached());
+        assertEquals(List.of(true, true, false, true), won.duel().patterns().stream().map(AiConversationService.Pattern::used).toList());
+    }
+
+    @Test void theBeastGoesOnWithItsUnfinishedConversation() throws Exception {
+        var first = duel();
+        when(conversations.findFirstByUserIdAndCourseIdAndScenarioAndStatusOrderByCreatedAtDesc("u1", 9L, "ISLE_3", "ACTIVE")).thenReturn(Optional.of(stored.get(first.id())));
+        assertEquals(first.id(), service.startBeast("u1", 9L, 3).id());
+        stored.get(first.id()).setLearnerTurns(AiConversationService.MAX_TURNS);
+        assertNotEquals(first.id(), service.startBeast("u1", 9L, 3).id(), "nothing more can be said there");
+    }
+
+    @Test void theBeastsAreMetOnTheirIslandsOnly() {
+        assertEquals(400, assertThrows(ResponseStatusException.class,
+                () -> service.start("u1", 9L, new AiConversationService.Start("ISLE_3", null))).getStatusCode().value());
+        assertTrue(AiConversationScenarios.ALL.stream().noneMatch(s -> s.id().startsWith("ISLE_")));
+        assertNull(IslandBeasts.ofTalk("KONBINI").orElse(null));
+    }
+
     @Test void rejectsAFocusLessonOutsideTheCourse() {
         var error = assertThrows(ResponseStatusException.class,
                 () -> service.start("u1", 9L, new AiConversationService.Start("ASK_WAY", 99)));

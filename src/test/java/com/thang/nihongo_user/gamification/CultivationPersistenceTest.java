@@ -44,7 +44,7 @@ class CultivationPersistenceTest {
     @TestConfiguration
     @EntityScan(basePackageClasses = {StudyCard.class, XpEvent.class})
     @EnableJpaRepositories(basePackageClasses = {StudyCardRepository.class, XpEventRepository.class})
-    @Import({CultivationMeter.class, CultivationService.class, TrialService.class, Breakthroughs.class, XpLedger.class, TodayCache.class, JapaneseReadingService.class, ObjectMapper.class})
+    @Import({CultivationMeter.class, CultivationService.class, TrialService.class, StarSeaIslands.class, Breakthroughs.class, XpLedger.class, TodayCache.class, JapaneseReadingService.class, ObjectMapper.class})
     static class Config {}
 
     static final class TestClock extends Clock {
@@ -70,6 +70,7 @@ class CultivationPersistenceTest {
     @MockitoBean CourseProgressService progress;
     @MockitoBean VocabularyDeckService decks;
     @MockitoBean ExamQuestions exam;
+    @MockitoBean LessonAutoCompletion completion;
     final TestClock clock = new TestClock();
     final Map<Long, Long> courseOfLevel = new HashMap<>();
 
@@ -78,6 +79,8 @@ class CultivationPersistenceTest {
         when(decks.deckForLevel("N4")).thenReturn(new VocabularyDeckService.Deck("n4", "N4", "N4", 0, List.of()));
         when(exam.available(anyString())).thenAnswer(i -> Set.of("N5", "N4", "N3").contains(i.<String>getArgument(0)));
         when(exam.pick(anyString(), any())).thenAnswer(i -> questions(i.getArgument(0), i.getArgument(1)));
+        when(completion.hasQuiz(eq(3L), anyString())).thenReturn(true);
+        when(exam.pickIsland(anyInt(), any())).thenAnswer(i -> questions("N3", i.getArgument(1)));
         when(exam.hasStages(anyString())).thenAnswer(i -> Set.of("N4", "N3").contains(i.<String>getArgument(0)));
         when(exam.lessons(anyString(), anyInt())).thenReturn("Bài 26–34");
         when(exam.pickStage(anyString(), anyInt(), any())).thenAnswer(i -> questions(i.getArgument(0), i.getArgument(2)));
@@ -321,10 +324,101 @@ class CultivationPersistenceTest {
 
     // ------------------------------------------------------------------ seclusion at the end of the N3 sea
 
-    /** A learner with an N3 course who has finished {@code done} of its 21 lessons. */
+    /** The 21 lessons of TRY! N3, one or two a chapter, of which the first {@code done} are finished. */
+    private void sea(int done) {
+        lessons(3, 21, done);
+        when(progress.lessons(3L)).thenReturn(IntStream.rangeClosed(1, 21).mapToObj(i -> new com.thang.nihongo_user.repository.IStaffClient.LessonChecklistItem(3000L + i,
+                String.format("%02d. Chương %s", i, IslandBeasts.ofLesson(i).orElseThrow().number() + 64), 6L, 5)).toList());
+    }
+    /** A battle won earlier. */
+    private void battle(String user, int beast) {
+        var trial = new Trial();
+        trial.setUserId(user); trial.setType(Trial.Type.ISLAND); trial.setTarget(beast); trial.setQuestions("[]"); trial.setAnswers("[]");
+        trial.setId(UUID.randomUUID().toString()); trial.setDay(LocalDate.of(2026, 12, 1)); trial.setCreatedAt(LocalDateTime.of(2026, 12, 1, 0, 0)); trial.setFinishedAt(LocalDateTime.of(2026, 12, 1, 0, 9)); trial.setPassed(true);
+        em.persist(trial);
+    }
+    private void talked(String user, int beast) {
+        var c = new AiConversation();
+        c.setId(UUID.randomUUID().toString()); c.setUserId(user); c.setCourseId(courseOfLevel.get(3L)); c.setScenario("ISLE_" + beast);
+        c.setLevel("N3"); c.setStatus("FINISHED"); c.setLearnerTurns(0); c.setGoalReached(true); // no lines: they would add study
+        c.setCreatedAt(LocalDateTime.now()); c.setUpdatedAt(LocalDateTime.now());
+        em.persist(c);
+    }
+
+    // ------------------------------------------------------------------ the beasts of the islands
+
+    /** An N3 learner in Trúc Cơ with {@code done} lessons finished and no beast beaten. */
+    private void sailor(String user, int done) {
+        course(user, 3);
+        sea(done);
+        cultivation.advance(user, TRUC_CO, Cultivation.Reason.DUNGEON);
+    }
+
+    @Test void aBeastFallsWithItsThirteenthHit() {
+        sailor("u", 2);
+        var trial = trials.start("u", ISLAND, 1);
+        assertEquals("Thiết Giáp Huyền Quy", trial.target());
+        assertEquals(15, trial.total());
+        assertEquals(List.of(), stored.wonIslands("u"));
+        TrialService.Answer last;
+        int answered = 0;
+        do { last = reply("u", trial.id(), p -> !p.equals("N3-1") && !p.equals("N3-4")); answered++; assertNotNull(last.correct()); } while (last.result() == null);
+        assertTrue(last.result().passed());
+        assertEquals(15, answered, "two mistakes and thirteen hits");
+        assertEquals("Trúc Cơ sơ kỳ", last.result().realm().fullName(), "no realm is opened");
+        assertEquals(List.of(1), stored.wonIslands("u"));
+        assertTrue(announced().isEmpty());
+        assertTrue(stored.breakthroughs(LocalDateTime.of(2026, 1, 1, 0, 0), org.springframework.data.domain.Limit.of(5)).isEmpty());
+        assertEquals(409, status(() -> trials.start("u", ISLAND, 1)), "already won");
+    }
+
+    @Test void withoutMistakesTheBattleEndsEarly() {
+        sailor("u", 2);
+        var trial = trials.start("u", ISLAND, 1);
+        for (int i = 1; i <= 12; i++) assertNull(reply("u", trial.id(), p -> true).result());
+        assertTrue(reply("u", trial.id(), p -> true).result().passed());
+    }
+
+    @Test void theThirdMistakeLosesAndTheBeastCanBeFoughtAgain() {
+        sailor("u", 2);
+        var trial = trials.start("u", ISLAND, 1);
+        assertNull(reply("u", trial.id(), p -> false).result());
+        assertNull(reply("u", trial.id(), p -> false).result());
+        assertFalse(reply("u", trial.id(), p -> false).result().passed());
+        assertEquals(List.of(), stored.wonIslands("u"));
+        assertNotEquals(trial.id(), trials.start("u", ISLAND, 1).id());
+    }
+
+    @Test void onlyTheAwakeBeastCanBeFought() {
+        sailor("u", 1);
+        assertEquals(409, status(() -> trials.start("u", ISLAND, 1)), "a lesson is left");
+        sea(4);
+        assertEquals(409, status(() -> trials.start("u", ISLAND, 2)), "the first beast is in the way");
+        assertEquals(400, status(() -> trials.start("u", ISLAND)));
+        assertEquals(404, status(() -> trials.start("u", ISLAND, 12)));
+        battle("u", 1);
+        assertEquals(409, status(() -> trials.start("u", ISLAND, 2)), "its conversation is left");
+        talked("u", 1);
+        var second = trials.start("u", ISLAND, 2);
+        assertEquals(second.id(), trials.start("u", ISLAND).id(), "goes on without naming the beast");
+        assertEquals(409, status(() -> trials.start("u", DUNGEON)), "one test at a time");
+        cultivation.advance("v", TRUC_CO, Cultivation.Reason.DUNGEON);
+        assertEquals(403, status(() -> trials.start("v", ISLAND, 1)), "needs the course");
+    }
+
+    @Test void seclusionWaitsForTheLastBeast() {
+        sailor("u", 21);
+        for (int beast = 1; beast <= 11; beast++) { if (beast < 11) battle("u", beast); talked("u", beast); }
+        assertFalse(trials.seclusion("u", TRUC_CO).ready());
+        battle("u", 11);
+        assertTrue(trials.seclusion("u", TRUC_CO).ready());
+    }
+
+    /** A learner with an N3 course who has finished {@code done} of its 21 lessons and beaten every beast. */
     private void n3(String user, Realm realm, int done) {
         course(user, 3);
-        lessons(3, 21, done);
+        sea(done);
+        for (int beast = 1; beast <= 11; beast++) { battle(user, beast); talked(user, beast); }
         cultivation.advance(user, realm, Cultivation.Reason.DUNGEON);
     }
 
@@ -332,10 +426,10 @@ class CultivationPersistenceTest {
         n3("u", TRUC_CO, 20);
         assertEquals(new TrialService.Seclusion(false, false, "Kết Đan", 20, 20, 19, 19, null), trials.seclusion("u", TRUC_CO));
         assertEquals(409, status(() -> trials.start("u", SECLUSION)));
-        when(progress.exerciseCounts(3L)).thenReturn(null);
+        when(progress.lessons(3L)).thenReturn(null);
         assertFalse(trials.seclusion("u", TRUC_CO).ready());
         assertEquals(503, status(() -> trials.start("u", SECLUSION)));
-        lessons(3, 21, 21);
+        sea(21);
         assertTrue(trials.seclusion("u", TRUC_CO).ready());
         assertEquals("Bế quan", trials.start("u", SECLUSION).target());
         assertNotNull(trials.seclusion("u", TRUC_CO).active());
@@ -381,7 +475,7 @@ class CultivationPersistenceTest {
     }
 
     @Test void seclusionNeedsTheCourseAndIsPointlessAboveKetDan() {
-        lessons(3, 21, 21);
+        sea(21);
         cultivation.advance("u", TRUC_CO, Cultivation.Reason.DUNGEON);
         assertEquals(403, status(() -> trials.start("u", SECLUSION)));
         n3("v", NGUYEN_ANH, 21);

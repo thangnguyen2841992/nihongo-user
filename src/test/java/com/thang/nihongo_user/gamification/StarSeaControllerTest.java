@@ -16,12 +16,13 @@ import java.util.List;
 
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(value = StarSeaController.class, properties = {"spring.config.import=", "security.session-validation.enabled=false", "security.origin-check.enabled=false"})
 @Import({SecurityConfig.class, CommonSecurityConfig.class})
 class StarSeaControllerTest {
+    static final String TALK = "/api/nihongo-user/courses/5/ai-conversation/beasts/3";
     static final String SEA = "/api/nihongo-user/game/star-sea";
     @Autowired MockMvc mvc;
     @MockitoBean StarSeaService sea;
@@ -32,8 +33,16 @@ class StarSeaControllerTest {
         verifyNoInteractions(sea);
     }
 
+    @Test void talksToTheBeastAsTheSignedInLearner() throws Exception {
+        mvc.perform(post(TALK)).andExpect(status().isUnauthorized());
+        verifyNoInteractions(sea);
+        mvc.perform(post(TALK).param("userId", "other")
+                .with(jwt().jwt(j -> j.subject("owner")).authorities(new SimpleGrantedAuthority("ROLE_USER")))).andExpect(status().isOk());
+        verify(sea).talk("owner", 5L, 3);
+    }
+
     @Test void readsOnlyTheSignedInLearnersSea() throws Exception {
-        var islands = StarSeaService.islands(List.of(new com.thang.nihongo_user.repository.IStaffClient.LessonChecklistItem(1L, "Bài 1", 9L, 3)), java.util.Set.of());
+        var islands = StarSeaIslands.plain(List.of(new com.thang.nihongo_user.repository.IStaffClient.LessonChecklistItem(1L, "Bài 1", 9L, 3)), java.util.Set.of());
         when(sea.sea("owner", 5L)).thenReturn(new StarSeaService.Sea(Realm.TRUC_CO.view(0), "Trúc Cơ", true,
                 new StarSeaService.Chart(5L, "N4", 1, 0, islands, false), null, List.of(new StarSeaService.Core(LocalDate.parse("2026-12-28"), "Lôi Man", "eel", 3)),
                 new TrialService.Palace(false, LocalDate.parse("2027-01-02"), false, 0, List.of("N5"), 4, 3, 16, null), StarSeaService.treasures(1),

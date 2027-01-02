@@ -25,7 +25,8 @@ public class GamificationController {
     private final TrialSpeech speech;
     private final Breakthroughs breakthroughs;
 
-    public record StartTrial(Trial.Type type) {}
+    /** {@code beast}: which one, for {@link Trial.Type#ISLAND}. */
+    public record StartTrial(Trial.Type type, Integer beast) {}
     /** {@code spoken}: {@code choice} was said, not typed; absent means typed. */
     public record TrialAnswer(Integer index, String choice, boolean spoken) {}
 
@@ -81,7 +82,7 @@ public class GamificationController {
     /** Starts a cultivation test, or returns the unfinished one. */
     @PostMapping("/trials")
     public TrialService.TrialView startTrial(@RequestBody StartTrial request, @AuthenticationPrincipal Jwt jwt) {
-        var trial = trials.start(jwt.getSubject(), request.type());
+        var trial = trials.start(jwt.getSubject(), request.type(), request.beast());
         speech.prepare(trials.speeches(jwt.getSubject(), trial.id()));
         return trial;
     }

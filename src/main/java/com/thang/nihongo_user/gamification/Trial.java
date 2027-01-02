@@ -14,15 +14,16 @@ public class Trial {
     /** TRIBULATION: opens the next realm; DUNGEON: "phó bản Luyện Khí", the same test for learners without N5 study. */
     /** STAGE_…: the tests into the middle and late stage of the learner's own realm ({@code target} is that realm). */
     /** SECLUSION: "bế quan", after the last island of the N3 sea; opens that level's realm and adds to its study. */
+    /** ISLAND: the battle with the beast of an island of N3; opens no realm ({@code target} is the beast's number). */
     /** PLACEMENT: the old entrance test; only its rows are left. */
     /** VOID_PALACE: the weekend's climb in the Star Sea; opens no realm ({@code target} is the learner's own). */
-    public enum Type { PLACEMENT, TRIBULATION, STAGE_MIDDLE, STAGE_LATE, VOID_PALACE, DUNGEON, SECLUSION }
+    public enum Type { PLACEMENT, TRIBULATION, STAGE_MIDDLE, STAGE_LATE, VOID_PALACE, DUNGEON, SECLUSION, ISLAND }
 
     @Id @Column(length = 36) private String id;
     @Column(name = "user_uuid", nullable = false, length = 36) private String userId;
     @Enumerated(EnumType.STRING)
     @Column(name = "trial_type", nullable = false, length = 16) private Type type;
-    /** Position in {@link Realm} of the realm this test opens. */
+    /** Position in {@link Realm} of the realm this test opens; the number of the beast in an ISLAND battle. */
     @Column(name = "target_realm", nullable = false) private int target;
     @Lob @Column(name = "questions_json", nullable = false, columnDefinition = "MEDIUMTEXT") private String questions;
     @Lob @Column(name = "answers_json", nullable = false, columnDefinition = "MEDIUMTEXT") private String answers = "[]";

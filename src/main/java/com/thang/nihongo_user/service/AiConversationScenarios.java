@@ -107,6 +107,7 @@ public final class AiConversationScenarios {
                     "Bạn trò chuyện người Nhật", "Bạn", ""));
 
     public static Optional<Scenario> find(String id) {
-        return ALL.stream().filter(scenario -> scenario.id().equals(id)).findFirst();
+        return ALL.stream().filter(scenario -> scenario.id().equals(id)).findFirst()
+                .or(() -> IslandBeasts.ofTalk(id).map(IslandBeasts.Beast::talk));
     }
 }

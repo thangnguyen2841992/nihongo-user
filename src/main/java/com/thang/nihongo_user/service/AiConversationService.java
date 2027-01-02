@@ -41,7 +41,11 @@ public class AiConversationService {
                           int maxTurns, List<SessionItem> recent) {}
     public record Start(String scenario, Integer unit) {}
     public record Message(String text) {}
-    public record Feedback(boolean correct, String corrected, String explanation, String natural) {}
+    /** {@code patterns}: those of the beast's chapter used in the line; null outside a conversation with a beast. */
+    public record Feedback(boolean correct, String corrected, String explanation, String natural, List<String> patterns) {}
+    public record Pattern(String pattern, String meaning, boolean used) {}
+    /** How far the conversation with the beast of an island is: different lines without a mistake, and patterns used in them. */
+    public record Duel(int beast, int correct, int needCorrect, int used, int needUsed, List<Pattern> patterns) {}
     public record Turn(int seq, String role, String text, String translation, Feedback feedback) {}
     public record Mistake(String wrong, String right, String note) {}
     public record NewWord(String word, String reading, String meaning) {}
@@ -52,7 +56,7 @@ public class AiConversationService {
     public record Session(String id, String scenario, String title, String icon, String aiRole, String learnerRole,
                           String mission, Integer unit, String unitName, String level, String status, boolean goalReached,
                           int learnerTurns, int maxTurns, int hintsLeft, int dailyLimit, int usedToday,
-                          List<Turn> turns, Summary summary, boolean quest) {}
+                          List<Turn> turns, Summary summary, boolean quest, Duel duel) {}
 
     // ------------------------------------------------------------------ wiring
 
@@ -126,13 +130,31 @@ public class AiConversationService {
 
     public Session start(String userId, Long courseId, Start request) {
         if (request == null || request.scenario() == null) throw bad("Chọn một tình huống.");
-        Scenario scenario = AiConversationScenarios.find(request.scenario()).orElseThrow(() -> bad("Tình huống không hợp lệ."));
+        // The conversations with the beasts of N3 are started from their islands.
+        Scenario scenario = AiConversationScenarios.find(request.scenario()).filter(s -> beast(s) == null)
+                .orElseThrow(() -> bad("Tình huống không hợp lệ."));
         var deck = decks.get(userId, courseId);
         String unitName = null;
         if (request.unit() != null) {
             unitName = units(deck).stream().filter(u -> u.unit() == request.unit()).map(Unit::name).findFirst()
                     .orElseThrow(() -> bad("Bài trọng tâm không thuộc khóa học này."));
         }
+        return open(userId, courseId, scenario, request.unit(), unitName, deck);
+    }
+
+    /**
+     * The conversation with the beast of an island, about its chapter; the unfinished one if there is any. The caller checks
+     * that the learner may face it. It is focused on no single lesson, so it does not count as the practice of one.
+     */
+    public Session startBeast(String userId, Long courseId, int number) {
+        Scenario scenario = IslandBeasts.number(number).orElseThrow(() -> bad("Yêu thú không hợp lệ.")).talk();
+        var unfinished = conversations.findFirstByUserIdAndCourseIdAndScenarioAndStatusOrderByCreatedAtDesc(userId, courseId, scenario.id(), AiConversation.ACTIVE)
+                .filter(c -> c.getLearnerTurns() < MAX_TURNS);
+        if (unfinished.isPresent()) return view(unfinished.get());
+        return open(userId, courseId, scenario, null, null, decks.get(userId, courseId));
+    }
+
+    private Session open(String userId, Long courseId, Scenario scenario, Integer unit, String unitName, VocabularyDeckService.Deck deck) {
         if (conversations.countByUserIdAndCreatedAtGreaterThanEqual(userId, startOfToday()) >= dailySessions)
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
                     "Hôm nay bạn đã bắt đầu " + dailySessions + " buổi hội thoại. Hãy quay lại vào ngày mai nhé.");
@@ -143,11 +165,11 @@ public class AiConversationService {
         conversation.setUserId(userId);
         conversation.setCourseId(courseId);
         conversation.setScenario(scenario.id());
-        conversation.setUnit(request.unit());
+        conversation.setUnit(unit);
         conversation.setUnitName(unitName);
         conversation.setLevel(deck.level() == null ? "N4" : deck.level().toUpperCase(Locale.ROOT));
 
-        JsonNode opening = gemini.generate(openingPrompt(conversation, scenario, focus(deck, request.unit())),
+        JsonNode opening = gemini.generate(openingPrompt(conversation, scenario, beast(scenario) == null ? focus(deck, unit) : chapter(beast(scenario), List.of())),
                 lineSchema(), 0.8);
         String reply = text(opening, "reply", 1000, true);
         String translation = text(opening, "replyTranslation", 1000, false);
@@ -176,14 +198,15 @@ public class AiConversationService {
         var history = turns.findByConversationIdOrderBySeqAsc(conversation.getId());
         Scenario scenario = scenarioOf(conversation);
         int turnNumber = conversation.getLearnerTurns() + 1;
-        JsonNode answer = gemini.generate(turnPrompt(conversation, scenario, history, text, turnNumber), turnSchema(), 0.7);
+        JsonNode answer = gemini.generate(turnPrompt(conversation, scenario, history, text, turnNumber),
+                beast(scenario) == null ? turnSchema() : duelSchema(), 0.7);
 
         JsonNode fb = answer.path("feedback");
         boolean correct = fb.path("correct").asBoolean(false);
         var feedback = new Feedback(correct,
                 correct ? "" : text(fb, "corrected", 1000, false),
                 text(fb, "explanation", 1000, false),
-                text(fb, "natural", 1000, false));
+                text(fb, "natural", 1000, false), beast(scenario) == null ? null : patterns(beast(scenario), answer.path("usedPatterns")));
         String reply = text(answer, "reply", 1000, true);
         String translation = text(answer, "replyTranslation", 1000, false);
 
@@ -197,7 +220,10 @@ public class AiConversationService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Câu trước vẫn đang được xử lý. Hãy tải lại buổi hội thoại.");
         }
         conversation.setLearnerTurns(turnNumber);
-        if (answer.path("goalReached").asBoolean(false) && !scenario.mission().isEmpty()) conversation.setGoalReached(true);
+        if (beast(scenario) != null) {
+            var duel = duel(beast(scenario), turns.findByConversationIdOrderBySeqAsc(conversation.getId()));
+            if (duel.correct() >= duel.needCorrect() && duel.used() >= duel.needUsed()) conversation.setGoalReached(true);
+        } else if (answer.path("goalReached").asBoolean(false) && !scenario.mission().isEmpty()) conversation.setGoalReached(true);
         conversation.setUpdatedAt(now);
         conversations.save(conversation);
         rewardLine(conversation, turnNumber, now);
@@ -243,7 +269,7 @@ public class AiConversationService {
             Scenario scenario = scenarioOf(conversation);
             JsonNode answer = gemini.generate(summaryPrompt(conversation, scenario, history), summarySchema(), 0.4);
             conversation.setSummary(write(summary(answer, conversation, scenario)));
-            if (answer.path("goalReached").asBoolean(false) && !scenario.mission().isEmpty()) conversation.setGoalReached(true);
+            if (answer.path("goalReached").asBoolean(false) && !scenario.mission().isEmpty() && beast(scenario) == null) conversation.setGoalReached(true);
         }
         conversation.setStatus(AiConversation.FINISHED);
         conversation.setUpdatedAt(LocalDateTime.now(clock));
@@ -269,7 +295,8 @@ public class AiConversationService {
             if (!word.isEmpty() && !meaning.isEmpty() && seen.add(word) && words.size() < 8)
                 words.add(new NewWord(word, text(item, "reading", 60, false), meaning));
         }
-        boolean reached = !scenario.mission().isEmpty() && (conversation.isGoalReached() || answer.path("goalReached").asBoolean(false));
+        boolean reached = !scenario.mission().isEmpty() && (conversation.isGoalReached()
+                || beast(scenario) == null && answer.path("goalReached").asBoolean(false));
         return new Summary(reached, text(answer, "overall", 1000, true), strengths, mistakes, words);
     }
 
@@ -337,9 +364,42 @@ public class AiConversationService {
         turns.save(turn);
     }
 
+    /** The beast of the scenario, or null for a scene everyone can choose. */
+    private static IslandBeasts.Beast beast(Scenario scenario) {
+        return IslandBeasts.ofTalk(scenario.id()).orElse(null);
+    }
+
+    /** Patterns with their meanings that the lessons of the beast's chapter teach. */
+    private List<GrammarQuizService.Pair> taught(IslandBeasts.Beast beast) {
+        var bank = grammar.bankForLevel("N3");
+        return bank == null ? List.of() : bank.questions().stream().filter(q -> beast.teaches(q.unit()) && q.pairs() != null).flatMap(q -> q.pairs().stream()).toList();
+    }
+
+    /** The patterns whose numbers the AI returned; numbers that do not exist are left out. */
+    private List<String> patterns(IslandBeasts.Beast beast, JsonNode numbers) {
+        var taught = taught(beast);
+        Set<String> used = new LinkedHashSet<>();
+        for (JsonNode number : numbers) if (number.isInt() && number.asInt() >= 1 && number.asInt() <= taught.size()) used.add(taught.get(number.asInt() - 1).pattern());
+        return List.copyOf(used);
+    }
+
+    /** Counted from the learner's lines without a mistake; the same line said again counts once. */
+    private Duel duel(IslandBeasts.Beast beast, List<AiConversationTurn> history) {
+        Set<String> lines = new HashSet<>(), used = new HashSet<>();
+        for (var turn : history) {
+            var feedback = AiConversationTurn.LEARNER.equals(turn.getRole()) ? read(turn.getFeedback(), Feedback.class) : null;
+            if (feedback == null || !feedback.correct() || !lines.add(turn.getText().replaceAll("[\\s。、！？!?]", ""))) continue;
+            if (feedback.patterns() != null) used.addAll(feedback.patterns());
+        }
+        var patterns = taught(beast).stream().map(p -> new Pattern(p.pattern(), p.meaning(), used.contains(p.pattern()))).toList();
+        return new Duel(beast.number(), lines.size(), IslandBeasts.TALK_LINES, (int) patterns.stream().filter(Pattern::used).count(),
+                Math.min(IslandBeasts.TALK_PATTERNS, patterns.size()), patterns);
+    }
+
     private Session view(AiConversation conversation) {
         Scenario scenario = scenarioOf(conversation);
-        List<Turn> lines = turns.findByConversationIdOrderBySeqAsc(conversation.getId()).stream()
+        var history = turns.findByConversationIdOrderBySeqAsc(conversation.getId());
+        List<Turn> lines = history.stream()
                 .map(t -> new Turn(t.getSeq(), t.getRole(), t.getText(), t.getTranslation(), read(t.getFeedback(), Feedback.class)))
                 .toList();
         return new Session(conversation.getId(), scenario.id(), scenario.title(), scenario.icon(), scenario.aiRole(),
@@ -347,7 +407,7 @@ public class AiConversationService {
                 conversation.getLevel(), conversation.getStatus(), conversation.isGoalReached(),
                 conversation.getLearnerTurns(), MAX_TURNS, Math.max(0, MAX_HINTS - conversation.getHintCount()),
                 dailyTurns, usedToday(conversation.getUserId()), lines, read(conversation.getSummary(), Summary.class),
-                scenario.quest());
+                scenario.quest(), beast(scenario) == null ? null : duel(beast(scenario), history));
     }
 
     private String write(Object value) {
@@ -409,6 +469,17 @@ public class AiConversationService {
         if (text.isEmpty()) return "";
         return "The learner is practising one lesson. Naturally use some of these in your lines and create chances for the "
                 + "learner to use them:\n" + text;
+    }
+
+    /** What the beast's chapter teaches, numbered for {@code usedPatterns}; the AI leads to the patterns not used yet. */
+    private String chapter(IslandBeasts.Beast beast, List<AiConversationTurn> history) {
+        var patterns = duel(beast, history).patterns();
+        StringBuilder text = new StringBuilder("This conversation reviews one chapter of the learner's textbook. The learner has to use its grammar "
+                + "patterns. Ask questions that invite the patterns not used yet, one at a time, without naming them or asking for a grammar drill.\n"
+                + "Numbered patterns of the chapter:\n");
+        for (int i = 0; i < patterns.size(); i++) text.append(i + 1).append(". ").append(patterns.get(i).pattern()).append(" (").append(patterns.get(i).meaning())
+                .append(')').append(patterns.get(i).used() ? " — already used" : "").append('\n');
+        return text.toString();
     }
 
     private String setup(AiConversation conversation, Scenario scenario, String focus) {
@@ -481,7 +552,8 @@ public class AiConversationService {
 
     private String turnPrompt(AiConversation conversation, Scenario scenario, List<AiConversationTurn> history,
                               String text, int turnNumber) {
-        return setup(conversation, scenario, focusOf(conversation)) + """
+        boolean duel = beast(scenario) != null;
+        return setup(conversation, scenario, duel ? chapter(beast(scenario), history) : focusOf(conversation)) + """
 
                 Conversation so far:
                 %s
@@ -504,11 +576,14 @@ public class AiConversationService {
                 3. replyTranslation — Vietnamese translation of reply.
                 4. goalReached — true only if the learner has completed the mission by now (false when there is no mission).
                 """.formatted(transcript(history), text,
-                turnNumber >= MAX_TURNS ? " This is the learner's last line: close the scene politely." : "");
+                turnNumber >= MAX_TURNS ? " This is the learner's last line: close the scene politely." : "") + (duel ? """
+                5. usedPatterns — numbers of the chapter's patterns listed above that the learner's new line itself uses, with the \
+                right form and meaning. Only the learner's own words count, not yours. Empty when it uses none.
+                """ : "");
     }
 
     private String hintPrompt(AiConversation conversation, Scenario scenario, List<AiConversationTurn> history) {
-        return setup(conversation, scenario, focusOf(conversation)) + """
+        return setup(conversation, scenario, beast(scenario) != null ? chapter(beast(scenario), history) : focusOf(conversation)) + """
 
                 Conversation so far:
                 %s
@@ -565,6 +640,14 @@ public class AiConversationService {
                 "feedback", object(Map.of("correct", Map.of("type", "BOOLEAN"), "corrected", string(),
                         "explanation", string(), "natural", string())),
                 "reply", string(), "replyTranslation", string(), "goalReached", Map.of("type", "BOOLEAN")));
+    }
+
+    /** A turn against a beast, which also counts the grammar used. */
+    @SuppressWarnings("unchecked")
+    static Map<String, Object> duelSchema() {
+        var properties = new HashMap<>((Map<String, Object>) turnSchema().get("properties"));
+        properties.put("usedPatterns", Map.of("type", "ARRAY", "items", Map.of("type", "INTEGER")));
+        return object(properties);
     }
 
     static Map<String, Object> hintSchema() {

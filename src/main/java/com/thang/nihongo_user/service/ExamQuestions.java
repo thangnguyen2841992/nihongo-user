@@ -14,7 +14,8 @@ import java.util.regex.Pattern;
 
 /**
  * Written and heard questions of a JLPT level for the cultivation tests, whatever courses the learner owns: the textbook decks and
- * grammar banks of N4 and N3, and a set written for N5, which has no textbook deck.
+ * grammar banks of N4 and N3, and a set written for N5, which has no textbook deck. The beasts of the N3 islands ask about one
+ * chapter of the textbook only ({@link #pickIsland}).
  */
 @Service
 public class ExamQuestions {
@@ -48,6 +49,8 @@ public class ExamQuestions {
     private record Source(List<VocabularyDeckService.Card> cards, List<GrammarQuizService.Question> grammar) {}
 
     private final Map<String, Source> sources = new HashMap<>();
+    /** Words of each chapter of TRY! N3, whose lessons the N3 deck does not follow; {@code unit} is the chapter. */
+    private final List<VocabularyDeckService.Card> islandWords;
     Random random = new SecureRandom();
 
     public ExamQuestions(VocabularyDeckService decks, GrammarQuizService grammar, ObjectMapper mapper) throws IOException {
@@ -62,6 +65,9 @@ public class ExamQuestions {
             var deck = decks.deckForLevel(level);
             var bank = grammar.bankForLevel(level);
             if (deck != null && bank != null) sources.put(level, new Source(deck.cards(), bank.questions()));
+        }
+        try (var input = new ClassPathResource("content/try-n3-island-words.json").getInputStream()) {
+            islandWords = List.of(mapper.readValue(input, VocabularyDeckService.Card[].class));
         }
     }
 
@@ -90,6 +96,18 @@ public class ExamQuestions {
         Source all = source(level);
         return pick(level, new Source(all.cards().stream().filter(card -> part.words().has(card.unit())).toList(),
                 all.grammar().stream().filter(q -> part.grammar().has(q.unit())).toList()), mix);
+    }
+
+    /** Questions about the chapter of an island's beast, in random order; their wrong options come from it too. */
+    public List<Asked> pickIsland(int beast, Mix mix) {
+        var chapter = IslandBeasts.number(beast).orElseThrow();
+        return pick("N3, chapter " + beast, new Source(islandWords.stream().filter(card -> card.unit() == beast).toList(),
+                source("N3").grammar().stream().filter(q -> chapter.teaches(q.unit())).toList()), mix);
+    }
+
+    /** The words of a beast's chapter. */
+    List<VocabularyDeckService.Card> islandWords(int beast) {
+        return islandWords.stream().filter(card -> card.unit() == beast).toList();
     }
 
     private Source source(String level) {
