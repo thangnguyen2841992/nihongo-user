@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 import static com.thang.nihongo_user.gamification.Realm.*;
-import static com.thang.nihongo_user.gamification.TrialRules.entrance;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RealmTest {
@@ -41,15 +40,11 @@ class RealmTest {
         }
     }
 
-    @Test void entranceNeeds95PercentOfAllLevels() {
-        assertEquals(new TrialRules.Outcome(true, KET_DAN), entrance(List.of(19, 19), KET_DAN));
-        assertEquals(new TrialRules.Outcome(true, KET_DAN), entrance(List.of(18, 20), KET_DAN));
-        assertEquals(new TrialRules.Outcome(false, TRUC_CO), entrance(List.of(19, 18), KET_DAN));
-        assertEquals(new TrialRules.Outcome(false, LUYEN_KHI), entrance(List.of(18, 19), KET_DAN)); // N5 is not solid
-        assertEquals(new TrialRules.Outcome(true, TRUC_CO), entrance(List.of(19), TRUC_CO));
-        assertEquals(new TrialRules.Outcome(false, LUYEN_KHI), entrance(List.of(18), TRUC_CO));
-        assertEquals(new TrialRules.Outcome(true, NGUYEN_ANH), entrance(List.of(19, 19, 19), NGUYEN_ANH));
-        assertEquals(new TrialRules.Outcome(false, KET_DAN), entrance(List.of(20, 20, 16), NGUYEN_ANH));
+    @Test void theDungeonForgivesOneMistakeAndSeclusionIsJudgedAtTheEnd() {
+        assertEquals(1, TrialRules.allowed(Trial.Type.DUNGEON, 20));
+        assertTrue(TrialRules.live(Trial.Type.DUNGEON));
+        assertEquals(1, TrialRules.allowed(Trial.Type.SECLUSION, 20));
+        assertFalse(TrialRules.live(Trial.Type.SECLUSION));
     }
 
     @Test void everyTestNeeds95Percent() {

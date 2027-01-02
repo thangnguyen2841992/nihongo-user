@@ -48,6 +48,76 @@ class StarSeaServiceTest {
         }
     }
 
+    private static final List<String> TRY_N3 = List.of("Lần đầu leo núi Phú Sĩ", "Kuro, chú cún của tôi", "Tuyển người cho nông trại thành phố",
+            "Hội thi bơi lội", "Công thức tự làm món thịt nguội", "Satoyama", "Ở văn phòng bất động sản", "Phỏng vấn khi xin việc",
+            "Ngắm hoa anh đào", "Sự lựa chọn của Yuki", "Thăm bạn bị bệnh");
+    /** Named as in the book: two lessons a chapter, one in the eighth. */
+    private static List<IStaffClient.LessonChecklistItem> tryN3() {
+        List<IStaffClient.LessonChecklistItem> lessons = new ArrayList<>();
+        for (String title : TRY_N3) for (int part = 1; part <= (title.startsWith("Phỏng vấn") ? 1 : 2); part++) {
+            long n = lessons.size() + 1;
+            lessons.add(new IStaffClient.LessonChecklistItem(n, String.format("%02d. ", n) + title + (title.startsWith("Phỏng vấn") ? "" : " (" + part + ")"), 6L, 3));
+        }
+        return lessons;
+    }
+    private void n3() {
+        when(courses.findById(7L)).thenReturn(Optional.of(Course.builder().courseId(7L).courseName("N3").levelId(3L).active(CourseStatus.ACTIVE).build()));
+        when(subscriptions.existsActive("u", 7L)).thenReturn(true);
+        when(progress.lessons(3L)).thenReturn(tryN3());
+    }
+
+    @Test void eachChapterOfTryN3IsAnIslandWithItsLessons() {
+        n3();
+        when(progress.finished(eq("u"), anyMap())).thenReturn(Set.of(1L, 2L, 3L));
+        var chart = service.sea("u", 7L).chart();
+        assertTrue(chart.gated());
+        assertEquals(21, chart.lessons());
+        assertEquals(TRY_N3, chart.islands().stream().map(StarSeaService.Island::chapter).toList());
+        assertEquals(List.of(2, 2, 2, 2, 2, 2, 2, 1, 2, 2, 2), chart.islands().stream().map(i -> i.stops().size()).toList());
+        assertEquals(11, chart.islands().stream().map(StarSeaService.Island::name).distinct().count());
+        assertEquals(List.of(CLEARED, CURRENT, FOG), chart.islands().stream().limit(3).map(StarSeaService.Island::state).toList());
+        assertEquals(List.of(new StarSeaService.Stop(3L, 6L, "03. Kuro, chú cún của tôi (1)", true), new StarSeaService.Stop(4L, 6L, "04. Kuro, chú cún của tôi (2)", false)),
+                chart.islands().get(1).stops());
+    }
+
+    @Test void onlyTheSeaOfN3EndsInSeclusion() {
+        n3();
+        var seclusion = new TrialService.Seclusion(true, false, "Kết Đan", 20, 20, 19, 19, null);
+        when(trials.seclusion("u", Realm.TRUC_CO)).thenReturn(seclusion);
+        when(progress.finished(eq("u"), anyMap())).thenReturn(Set.of());
+        assertEquals(seclusion, service.sea("u", 7L).seclusion());
+        when(progress.lessons(4L)).thenReturn(lessons(4));
+        assertNull(service.sea("u", 5L).seclusion());
+        assertNull(service.sea("u", null).seclusion());
+    }
+
+    @Test void belowTheEntryRealmTheLessonsOfN3StayHidden() {
+        n3();
+        realm(Realm.LUYEN_KHI, 0);
+        var sea = service.sea("u", 7L);
+        assertFalse(sea.open());
+        assertTrue(sea.chart().gated());
+        assertNull(sea.seclusion());
+        assertTrue(sea.chart().islands().stream().allMatch(i -> i.state() == FOG && i.first() == null && i.stops().isEmpty()));
+        verifyNoInteractions(progress);
+    }
+
+    @Test void tooManyChaptersAreSpreadEvenlyAndStillListTheirLessons() {
+        var islands = StarSeaService.chapters(lessons(26).stream().map(l -> new IStaffClient.LessonChecklistItem(l.lessonId(), "Chương " + l.lessonId() + "x", 5L, 1)).toList(), Set.of());
+        assertEquals(9, islands.size());
+        assertEquals(26, islands.stream().mapToInt(i -> i.stops().size()).sum());
+        assertTrue(islands.stream().allMatch(i -> i.chapter() == null));
+    }
+
+    @Test void otherCoursesKeepTheirIslands() {
+        when(progress.lessons(4L)).thenReturn(lessons(49));
+        when(progress.finished(eq("u"), anyMap())).thenReturn(Set.of());
+        var chart = service.sea("u", 5L).chart();
+        assertFalse(chart.gated());
+        assertEquals(10, chart.islands().size());
+        assertTrue(chart.islands().stream().allMatch(i -> i.chapter() == null && i.stops().isEmpty()));
+    }
+
     @Test void fogLiftsAsLessonsAreFinishedInAnyOrder() {
         var islands = StarSeaService.islands(lessons(12), Set.of(1L, 2L, 3L, 4L, 12L));
         assertEquals(List.of(CLEARED, CURRENT, FOG, VISITED), islands.stream().map(StarSeaService.Island::state).toList());

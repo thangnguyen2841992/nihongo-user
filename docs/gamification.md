@@ -122,16 +122,19 @@ bằng `study_mail_inbox` và gửi mail. Tôn trọng `StudyPreference.reminder
   Đủ tu vi mà chưa đậu thì ở lại tiểu cảnh giới cũ. Nội dung: N4 bài 26–34, 35–42; N3 từ vựng chương 1–4, 5–8 và ngữ pháp
   bài 1–7, 8–14 (`ExamQuestions.PARTS`). Cấp chưa có câu hỏi (N2, N1) lên theo tu vi; 13 tầng Luyện Khí cũng vậy.
   Bài đã đậu đọc từ `game_trial`, không có cột riêng.
-- Mọi bài thi đạt khi đúng từ 95% (`TrialRules.pass`): 19/20, 38/40, 57/60. Trượt thì thi lại được ngay, không giới hạn số lần.
-- Từ 90% ở hậu kỳ: thiên kiếp 20 câu, sai câu thứ 2 là dừng. Có khóa của cấp cao hơn: thi vượt cấp, 20 câu
-  mỗi cấp bên dưới. Học viên tự chọn bài: mọi cảnh giới cao
-  hơn, tới cấp của khóa cao nhất đang có. Trượt vẫn được xếp theo các cấp liên tiếp từ N5 đúng từ 19/20.
+- Mọi bài thi đạt khi đúng từ 95% (`TrialRules.pass`): 19/20. Trượt thì thi lại được ngay, không giới hạn số lần.
+- Từ 90% ở hậu kỳ: thiên kiếp 20 câu, sai câu thứ 2 là dừng.
+- Phó bản Luyện Khí (`DUNGEON`): cùng đề với thiên kiếp lên Trúc Cơ (20 câu N5, sai câu thứ 2 là dừng), nhưng không cần tu vi.
+  Dành cho người ở Luyện Khí có khóa còn hạn từ N4 trở lên; người mới mua N3 buộc phải qua để vào học.
+- Bế quan (`SECLUSION`): mở khi xong mọi bài của Loạn Tinh Hải N3. 20 câu N3, chấm ở cuối bài. Đậu thì tu vi N3 cộng 20%
+  (`CultivationMeter.SECLUSION_BONUS`, tổng không quá 100%), người ở Trúc Cơ lên thẳng Kết Đan. Chỉ cần đậu một lần.
+- Thi vượt cấp (`PLACEMENT`, `ENTRANCE`) đã bỏ. Hai giá trị này chỉ còn để đọc dòng cũ; bài vượt cấp đang dở bị đóng, tính là trượt.
 - Mọi bài thi có một nửa là câu nghe (`HEARD`): nghe tối đa 2 lần rồi gõ hoặc nói lại cả câu, so theo âm kana. Gõ giống từ 80%,
   nói giống từ 70% là đúng; `spoken` trong `POST …/answers` cho biết câu được nói. Số câu ở `TrialRules.MIX`.
 - Âm thanh: `GET /game/trials/{id}/speech?index=` trả WAV của câu đang làm; khi VOICEVOX tắt thì trả `{"text"}` để trình duyệt
   tự đọc. `GET /game/speech-sample` để thử loa. Nói cần Chrome hoặc Edge và micro; không có thì gõ.
 - Câu hỏi: `ExamQuestions`. N5 dùng `content/n5-entrance.json`; N4, N3 dùng bộ từ vựng và ngữ pháp có sẵn.
-- API: `GET /game/cultivation`, `POST /game/trials` (`type`, `target` là vị trí cảnh giới 0–4, chỉ cho thi vượt cấp), `POST /game/trials/{id}/next`,
+- API: `GET /game/cultivation`, `POST /game/trials` (`type`), `POST /game/trials/{id}/next`,
   `POST /game/trials/{id}/answers`. Bài thi đã kết thúc trả 410.
 - Tin chúc mừng toàn server (`Breakthroughs`): ai lên cảnh giới, trung kỳ hoặc hậu kỳ thì mọi học viên đang mở web nhận tin qua socket
   `/topic/breakthrough`. Người vào sau đọc 5 tin mới nhất trong 24 giờ ở `GET /game/breakthroughs`, lấy từ `game_trial`. Tên là tên
@@ -143,7 +146,10 @@ bằng `study_mail_inbox` và gửi mail. Tôn trọng `StudyPreference.reminder
 ## Loạn Tinh Hải (`GET /game/star-sea?courseId=`)
 - Trang `/user/star-sea`. Mọi thứ tính từ dữ liệu đã có, không có bảng mới, không cho thêm XP hay xu.
 - Hải đồ: bài học của khóa chia đều vào tối đa 10 đảo, khoảng 3 bài một đảo khi khóa ngắn. Đảo đầu tiên còn bài chưa xong là chỗ
-  thuyền đang đậu; đảo phía sau chưa học bài nào thì còn sương. Từ Trúc Cơ mới ra khơi, bài học không bị khóa.
+  thuyền đang đậu; đảo phía sau chưa học bài nào thì còn sương. Từ Trúc Cơ mới ra khơi, bài học không bị khóa (trừ N3).
+- Khóa N3 học ngay trên hải đồ (`/course/:courseId/star-sea`), mỗi chương TRY! N3 là một đảo. Dưới Trúc Cơ thì bài N3 bị khóa thật:
+  `CourseGate` làm `GET /access/levels/3` trả về `false` nên nihongo-staff từ chối sách và bài học. Người mới lên Trúc Cơ bằng phó bản
+  Luyện Khí. Học hết các đảo thì mở bài bế quan. Chương nhận ra theo tên bài ("01. Tên chương (1)"); nhiều hơn 11 chương thì quay về chia đều.
 - Yêu thú là Boss tuần với bốn loài đổi theo tuần (`BossService.BOSSES`). Mỗi Boss đã hạ là một viên yêu đan: 10 máu thượng phẩm,
   từ 6 máu trung phẩm, còn lại hạ phẩm.
 - Hư Thiên Điện là bài thi loại `VOID_PALACE` (`POST /game/trials`), mở thứ Bảy và Chủ nhật giờ Việt Nam, từ Trúc Cơ. 5 tầng, mỗi tầng 3 câu

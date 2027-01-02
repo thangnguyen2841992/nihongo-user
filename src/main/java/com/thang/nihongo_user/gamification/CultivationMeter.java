@@ -10,7 +10,8 @@ import java.util.*;
 
 /**
  * How much of a JLPT level the learner has studied, from the records study already leaves: finished lessons, exercise
- * scores, AI conversations and shadowing. Repeating the same lesson or sentence adds nothing.
+ * scores, AI conversations and shadowing; in N3 also the seclusion ("bế quan") at the end of its star sea, on top of the
+ * rest. Repeating the same lesson or sentence adds nothing.
  */
 @Service
 @RequiredArgsConstructor
@@ -21,6 +22,8 @@ public class CultivationMeter {
     public static final int CONVERSATIONS = 15;
     public static final int CONVERSATION_TURNS = 5;
     public static final int SHADOWING_LINES = 150;
+    /** With every lesson and exercise done, it fills N3 to {@link Realm#PERFECT} percent. */
+    public static final int SECLUSION_BONUS = 20;
 
     /** NO_COURSE: no active course of the level; FEW_LESSONS: see {@link #MIN_LESSONS}; UNKNOWN: cannot be read now. */
     public enum Status { READY, NO_COURSE, FEW_LESSONS, UNKNOWN }
@@ -36,6 +39,7 @@ public class CultivationMeter {
     private final AiConversationRepository conversations;
     private final XpEventRepository events;
     private final VocabularyDeckService decks;
+    private final TrialRepository trials;
 
     public Meter measure(String userId, Realm realm) {
         if (!subscriptions.hasLevelAccess(userId, realm.levelId())) return Meter.without(Status.NO_COURSE);
@@ -60,9 +64,11 @@ public class CultivationMeter {
             parts.add(new Part("SHADOWING", "Shadowing", "câu", 15,
                     Math.min(SHADOWING_LINES, shadowedLines(userId, ids)), SHADOWING_LINES));
         }
+        if (realm == Realm.KET_DAN) parts.add(new Part("SECLUSION", "Bế quan ở cuối Loạn Tinh Hải", "lần", SECLUSION_BONUS,
+                trials.existsByUserIdAndTypeAndPassedTrue(userId, Trial.Type.SECLUSION) ? 1 : 0, 1));
         double percent = 0;
         for (Part part : parts) percent += part.weight() * (double) part.done() / part.total();
-        return new Meter(Status.READY, (int) Math.floor(percent + 1e-9), List.copyOf(parts));
+        return new Meter(Status.READY, (int) Math.min(100, Math.floor(percent + 1e-9)), List.copyOf(parts));
     }
 
     /** Different sentences passed, from the reward keys "shadow:course:line:day". */

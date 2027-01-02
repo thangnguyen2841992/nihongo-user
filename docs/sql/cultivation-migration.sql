@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS game_cultivation (
     reached_at DATETIME(6) NOT NULL
 );
 
--- Mỗi lần thiên kiếp hoặc thi vượt cấp: đề (kèm đáp án, không gửi xuống trình duyệt), câu trả lời và kết quả.
+-- Mỗi bài thi cảnh giới: đề (kèm đáp án, không gửi xuống trình duyệt), câu trả lời và kết quả.
 CREATE TABLE IF NOT EXISTS game_trial (
     id VARCHAR(36) NOT NULL PRIMARY KEY,
     user_uuid VARCHAR(36) NOT NULL,

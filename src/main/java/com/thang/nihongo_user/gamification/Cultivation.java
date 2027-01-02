@@ -10,7 +10,8 @@ import java.time.LocalDateTime;
 @Entity @Getter @Setter
 @Table(name = "game_cultivation")
 public class Cultivation {
-    public enum Reason { START, TRIBULATION, ENTRANCE }
+    /** ENTRANCE: an entrance test, which exists no more. */
+    public enum Reason { START, TRIBULATION, ENTRANCE, DUNGEON, SECLUSION }
 
     @Id @Column(name = "user_uuid", length = 36) private String userId;
     /** Position in {@link Realm}. */

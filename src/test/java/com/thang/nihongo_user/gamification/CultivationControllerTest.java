@@ -51,12 +51,12 @@ class CultivationControllerTest {
     @Test void stateHasTheFieldsTheAppReads() throws Exception {
         when(trials.state("owner")).thenReturn(new TrialService.State(Realm.TRUC_CO.view(40), List.of("Luyện Khí", "Trúc Cơ"),
                 "Kết Đan", "N4", CultivationMeter.Status.READY, List.of(new CultivationMeter.Part("LESSONS", "Bài học", "bài", 50, 1, 2)),
-                false, new TrialService.StageTest(Trial.Type.STAGE_LATE, "Trúc Cơ hậu kỳ", "Bài 35–42", 70, 20, 19, 19, true), List.of(new TrialService.Entrance(2, "Kết Đan", List.of("N5", "N4"), 40, 38, 37)), null));
+                false, new TrialService.StageTest(Trial.Type.STAGE_LATE, "Trúc Cơ hậu kỳ", "Bài 35–42", 70, 20, 19, 19, true), new TrialService.Dungeon("Trúc Cơ", "N5", 20, 19, 19), null));
         mvc.perform(get(GAME + "/cultivation").param("userId", "other").with(owner())).andExpect(status().isOk())
                 .andExpect(jsonPath("$.realm.fullName").value("Trúc Cơ trung kỳ"))
                 .andExpect(jsonPath("$.realm.perfected").value(false))
                 .andExpect(jsonPath("$.parts[0].weight").value(50))
-                .andExpect(jsonPath("$.entrances[0].pass").value(38))
+                .andExpect(jsonPath("$.dungeon.pass").value(19))
                 .andExpect(jsonPath("$.stage.type").value("STAGE_LATE"))
                 .andExpect(jsonPath("$.stage.lessons").value("Bài 35–42"))
                 .andExpect(jsonPath("$.stage.ready").value(true));
@@ -76,7 +76,7 @@ class CultivationControllerTest {
 
     /** Without it the learner only reads "Chưa bắt đầu được bài thi", never why. */
     @Test void aRefusedTrialSaysWhy() throws Exception {
-        when(trials.start("owner", Trial.Type.TRIBULATION, null)).thenThrow(new ResponseStatusException(HttpStatus.CONFLICT, "Bạn đang có một bài thi khác chưa xong."));
+        when(trials.start("owner", Trial.Type.TRIBULATION)).thenThrow(new ResponseStatusException(HttpStatus.CONFLICT, "Bạn đang có một bài thi khác chưa xong."));
         mvc.perform(post(GAME + "/trials").with(owner()).contentType("application/json").content("{\"type\":\"TRIBULATION\"}")).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("Bạn đang có một bài thi khác chưa xong."));
     }
@@ -89,9 +89,9 @@ class CultivationControllerTest {
     }
 
     @Test void trialsBelongToTheSignedInLearner() throws Exception {
-        when(trials.start("owner", Trial.Type.PLACEMENT, 2)).thenReturn(new TrialService.TrialView("t1", Trial.Type.PLACEMENT, 0, 40, 0, "Kết Đan"));
-        mvc.perform(post(GAME + "/trials").with(owner()).contentType("application/json").content("{\"type\":\"PLACEMENT\",\"target\":2}")).andExpect(status().isOk());
-        verify(trials).start("owner", Trial.Type.PLACEMENT, 2);
+        when(trials.start("owner", Trial.Type.DUNGEON)).thenReturn(new TrialService.TrialView("t1", Trial.Type.DUNGEON, 0, 20, 0, "Phó bản Luyện Khí"));
+        mvc.perform(post(GAME + "/trials").with(owner()).contentType("application/json").content("{\"type\":\"DUNGEON\"}")).andExpect(status().isOk());
+        verify(trials).start("owner", Trial.Type.DUNGEON);
         mvc.perform(post(GAME + "/trials/t1/next").with(owner())).andExpect(status().isOk());
         verify(trials).next("owner", "t1");
         mvc.perform(post(GAME + "/trials/t1/answers").with(owner()).contentType("application/json").content("{\"index\":3,\"choice\":\"本\"}")).andExpect(status().isOk());

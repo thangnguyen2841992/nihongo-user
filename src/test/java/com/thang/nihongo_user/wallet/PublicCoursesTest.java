@@ -28,6 +28,7 @@ class PublicCoursesTest {
     @MockitoBean IUserSubscriptionRepository subscriptions;
     @MockitoBean ICourseRepository courses;
     @MockitoBean IStaffClient staff;
+    @MockitoBean com.thang.nihongo_user.gamification.CourseGate gate;
     @MockitoBean JwtDecoder decoder;
     @Test void userCannotCreateButStaffCanCreateCourse() throws Exception {
         String body = "{\"courseName\":\"N5\",\"levelId\":1,\"active\":\"ACTIVE\"}";
@@ -37,6 +38,29 @@ class PublicCoursesTest {
         mvc.perform(post("/api/nihongo-user/courses").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt().authorities(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_STAFF")))
             .contentType("application/json").content(body)).andExpect(status().isCreated());
         verify(service).createNewCourse(any());
+    }
+    private static org.springframework.test.web.servlet.request.RequestPostProcessor signedIn(String role) {
+        return org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt()
+                .jwt(j -> j.subject("u").claim("roles", List.of(role)))
+                .authorities(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_" + role));
+    }
+    @Test void aLevelIsOpenWithBothTheCourseAndTheRealm() throws Exception {
+        for (boolean course : new boolean[]{true, false}) for (boolean realm : new boolean[]{true, false}) {
+            when(subscriptions.hasLevelAccess("u", 3L)).thenReturn(course);
+            when(gate.open("u", 3L)).thenReturn(realm);
+            mvc.perform(get("/api/nihongo-user/access/levels/3").with(signedIn("USER")))
+                    .andExpect(status().isOk()).andExpect(content().string(String.valueOf(course && realm)));
+        }
+    }
+    @Test void booksOfAGatedCourseWaitForTheRealmButNotForStaff() throws Exception {
+        when(service.hasActiveSubscription("u", 7L)).thenReturn(true);
+        when(courses.findById(7L)).thenReturn(java.util.Optional.of(com.thang.nihongo_user.model.Course.builder().courseId(7L).levelId(3L).build()));
+        mvc.perform(get("/api/nihongo-user/getBooksByLevel/7").with(signedIn("USER"))).andExpect(status().isForbidden());
+        verifyNoInteractions(staff);
+        mvc.perform(get("/api/nihongo-user/getBooksByLevel/7").with(signedIn("STAFF"))).andExpect(status().isOk());
+        when(gate.open("u", 3L)).thenReturn(true);
+        mvc.perform(get("/api/nihongo-user/getBooksByLevel/7").with(signedIn("USER"))).andExpect(status().isOk());
+        verify(staff, times(2)).getBooksByLevel(3L);
     }
     @Test void anonymousCanReadCatalog() throws Exception {
         when(service.getAllCourse()).thenReturn(List.of());

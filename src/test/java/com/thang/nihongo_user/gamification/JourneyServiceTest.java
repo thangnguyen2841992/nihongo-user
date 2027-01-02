@@ -22,13 +22,15 @@ class JourneyServiceTest {
     private final XpLedger ledger = mock(XpLedger.class);
     private final GamificationService game = mock(GamificationService.class);
     private final XpEventRepository events = mock(XpEventRepository.class);
-    private final JourneyService service = new JourneyService(courses, subscriptions, progress, ledger, game, events);
+    private final CourseGate gate = mock(CourseGate.class);
+    private final JourneyService service = new JourneyService(courses, subscriptions, progress, ledger, game, events, gate);
 
     private void course(int lessons, Set<Long> finished) {
         var course = new Course();
         course.setCourseId(5L); course.setCourseName("N4 Minna"); course.setLevelId(2L); course.setActive(CourseStatus.ACTIVE);
         when(courses.findById(5L)).thenReturn(Optional.of(course));
         when(subscriptions.existsActive("u", 5L)).thenReturn(true);
+        when(gate.open("u", 2L)).thenReturn(true);
         List<IStaffClient.LessonChecklistItem> items = new ArrayList<>();
         for (long i = 1; i <= lessons; i++) items.add(new IStaffClient.LessonChecklistItem(i, "Bài " + i, 9L, 3));
         when(progress.lessons(2L)).thenReturn(items);
@@ -77,6 +79,15 @@ class JourneyServiceTest {
         assertTrue(journey.cities().stream().allMatch(c -> c.stops() == 0 || c.reached()));
         verify(game).grant("u", Badge.JOURNEY_HALF);
         verify(game).grant("u", Badge.JOURNEY_END);
+    }
+
+    @Test void aGatedCourseSaysWhichRealmItWaitsFor() {
+        course(3, Set.of());
+        courses.findById(5L).orElseThrow().setLevelId(3L);
+        var refused = assertThrows(ResponseStatusException.class, () -> service.journey("u", 5L));
+        assertEquals(403, refused.getStatusCode().value());
+        assertTrue(refused.getReason().contains("Trúc Cơ"));
+        verifyNoInteractions(progress);
     }
 
     @Test void needsAnActiveSubscription() {

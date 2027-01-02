@@ -75,6 +75,7 @@ public class JourneyService {
     private final XpLedger ledger;
     private final GamificationService game;
     private final XpEventRepository events;
+    private final CourseGate gate;
     java.time.Clock clock = java.time.Clock.systemDefaultZone();
 
     @Transactional
@@ -84,6 +85,8 @@ public class JourneyService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy khóa học"));
         if (!subscriptions.existsActive(userId, courseId))
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn cần khóa học còn hạn để xem hành trình");
+        if (!gate.open(userId, course.getLevelId()))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, CourseGate.closed(course.getLevelId()));
         var lessons = progress.lessons(course.getLevelId());
         if (lessons == null)
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Chưa tải được danh sách bài học. Hãy thử lại sau.");

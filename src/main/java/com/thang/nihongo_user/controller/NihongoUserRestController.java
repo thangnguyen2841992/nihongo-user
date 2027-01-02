@@ -30,6 +30,7 @@ public class NihongoUserRestController {
     private final com.thang.nihongo_user.service.ExerciseSubmissionService exerciseAttempts;
     private final com.thang.nihongo_user.repository.IUserSubscriptionRepository subscriptions;
     private final IStaffClient staffClient;
+    private final com.thang.nihongo_user.gamification.CourseGate gate;
 
     // ================= COURSES =================
 
@@ -57,9 +58,10 @@ public class NihongoUserRestController {
         return ResponseEntity.ok(purchases.purchase(jwt.getSubject(),courseId,packageId,key,true,couponCode,expectedAmount));
     }
     @PreAuthorize("hasAnyRole('ADMIN','STAFF','USER')")
+    /** Asked by the content service before it returns a book or a lesson to a learner. */
     @GetMapping("/access/levels/{levelId}")
     public boolean levelAccess(@PathVariable Long levelId, @AuthenticationPrincipal Jwt jwt) {
-        return subscriptions.hasLevelAccess(jwt.getSubject(),levelId);
+        return subscriptions.hasLevelAccess(jwt.getSubject(),levelId) && gate.open(jwt.getSubject(),levelId);
     }
 
     // ================= MY COURSES (SUBSCRIPTION-BASED) =================
@@ -98,10 +100,13 @@ public class NihongoUserRestController {
     public ResponseEntity<?> getBooksByLevel(@PathVariable Long courseId, @AuthenticationPrincipal Jwt jwt) {
 
         var roles = jwt.getClaimAsStringList("roles");
-        if ((roles == null || roles.stream().noneMatch(r -> r.equals("ADMIN") || r.equals("STAFF")))
-                && !userService.hasActiveSubscription(jwt.getSubject(), courseId))
+        boolean learner = roles == null || roles.stream().noneMatch(r -> r.equals("ADMIN") || r.equals("STAFF"));
+        if (learner && !userService.hasActiveSubscription(jwt.getSubject(), courseId))
             throw new org.springframework.web.server.ResponseStatusException(HttpStatus.FORBIDDEN,"Bạn chưa có quyền học khóa này");
         Course course = courseRepository.findById(courseId).orElseThrow(() -> new RuntimeException("Course not found"));
+        if (learner && !gate.open(jwt.getSubject(), course.getLevelId()))
+            throw new org.springframework.web.server.ResponseStatusException(HttpStatus.FORBIDDEN,
+                    com.thang.nihongo_user.gamification.CourseGate.closed(course.getLevelId()));
 
         return ResponseEntity.ok(staffClient.getBooksByLevel(course.getLevelId()));
     }

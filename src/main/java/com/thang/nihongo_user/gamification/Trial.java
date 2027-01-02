@@ -11,10 +11,12 @@ import java.time.LocalDateTime;
 @Entity @Getter @Setter
 @Table(name = "game_trial", indexes = @Index(name = "idx_game_trial_user", columnList = "user_uuid,trial_type,trial_day"))
 public class Trial {
-    /** TRIBULATION: opens the next realm; PLACEMENT: the entrance test into a higher level. */
+    /** TRIBULATION: opens the next realm; DUNGEON: "phó bản Luyện Khí", the same test for learners without N5 study. */
     /** STAGE_…: the tests into the middle and late stage of the learner's own realm ({@code target} is that realm). */
+    /** SECLUSION: "bế quan", after the last island of the N3 sea; opens that level's realm and adds to its study. */
+    /** PLACEMENT: the old entrance test; only its rows are left. */
     /** VOID_PALACE: the weekend's climb in the Star Sea; opens no realm ({@code target} is the learner's own). */
-    public enum Type { PLACEMENT, TRIBULATION, STAGE_MIDDLE, STAGE_LATE, VOID_PALACE }
+    public enum Type { PLACEMENT, TRIBULATION, STAGE_MIDDLE, STAGE_LATE, VOID_PALACE, DUNGEON, SECLUSION }
 
     @Id @Column(length = 36) private String id;
     @Column(name = "user_uuid", nullable = false, length = 36) private String userId;
@@ -34,6 +36,6 @@ public class Trial {
     @Column(name = "finished_at") private LocalDateTime finishedAt;
     /** Null until finished. */
     private Boolean passed;
-    /** Realm a finished entrance test opened ({@link Realm} position). */
+    /** Realm that a passed seclusion opened ({@link Realm} position), or that an old entrance test did; null when none. */
     private Integer placed;
 }
