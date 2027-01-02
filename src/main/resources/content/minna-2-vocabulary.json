@@ -177,10 +177,10 @@
   {
    "number": 18,
    "unit": 26,
-   "word": "ずいぶん",
-   "reading": "",
+   "word": "随分",
+   "reading": "ずいぶん",
    "meaning": "khá, rất",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "TÙY PHÂN",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -207,10 +207,10 @@
   {
    "number": 21,
    "unit": 26,
-   "word": "だれでも",
-   "reading": "",
+   "word": "誰でも",
+   "reading": "だれでも",
    "meaning": "bất cứ ai",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "THÙY",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -507,10 +507,10 @@
   {
    "number": 51,
    "unit": 27,
-   "word": "すばらしい",
-   "reading": "",
+   "word": "素晴らしい",
+   "reading": "すばらしい",
    "meaning": "tuyệt vời",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "TỐ TÌNH",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -527,10 +527,10 @@
   {
    "number": 53,
    "unit": 27,
-   "word": "できます［道が〜］",
+   "word": "出来ます［道が〜］",
    "reading": "できます［みちが〜］",
    "meaning": "(đường) được làm xong",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "XUẤT LAI",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -627,10 +627,10 @@
   {
    "number": 63,
    "unit": 27,
-   "word": "ほかの",
-   "reading": "",
+   "word": "他の",
+   "reading": "ほかの",
    "meaning": "khác",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "THA",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -787,10 +787,10 @@
   {
    "number": 79,
    "unit": 28,
-   "word": "かみます",
-   "reading": "",
+   "word": "噛みます",
+   "reading": "かみます",
    "meaning": "nhai",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "GIẢO",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -887,10 +887,10 @@
   {
    "number": 89,
    "unit": 28,
-   "word": "しばらく",
-   "reading": "",
+   "word": "暫く",
+   "reading": "しばらく",
    "meaning": "một lúc, một thời gian",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "TẠM",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -957,10 +957,10 @@
   {
    "number": 96,
    "unit": 28,
-   "word": "たいてい",
-   "reading": "",
+   "word": "大抵",
+   "reading": "たいてい",
    "meaning": "thường, phần lớn",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "ĐẠI ĐỂ",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -987,10 +987,10 @@
   {
    "number": 99,
    "unit": 28,
-   "word": "ちょうど いい",
-   "reading": "",
+   "word": "丁度 いい",
+   "reading": "ちょうど いい",
    "meaning": "vừa vặn, vừa khéo",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "ĐINH ĐỘ",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -1077,10 +1077,10 @@
   {
    "number": 108,
    "unit": 28,
-   "word": "まじめ［な］",
-   "reading": "",
+   "word": "真面目［な］",
+   "reading": "まじめ［な］",
    "meaning": "nghiêm túc, chăm chỉ",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "CHÂN DIỆN MỤC",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -1137,10 +1137,10 @@
   {
    "number": 114,
    "unit": 29,
-   "word": "［ああ、］よかった。",
-   "reading": "",
+   "word": "［ああ、］良かった。",
+   "reading": "［ああ、］よかった。",
    "meaning": "À, may quá.",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "LƯƠNG",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -1217,10 +1217,10 @@
   {
    "number": 122,
    "unit": 29,
-   "word": "［お］ちゃわん",
-   "reading": "",
+   "word": "［お］茶碗",
+   "reading": "［お］ちゃわん",
    "meaning": "bát ăn cơm; bát uống trà",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "TRÀ OẢN",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -1387,20 +1387,20 @@
   {
    "number": 139,
    "unit": 29,
-   "word": "ちゃわん",
-   "reading": "",
+   "word": "茶碗",
+   "reading": "ちゃわん",
    "meaning": "bát ăn cơm; bát uống trà",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "TRÀ OẢN",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
   {
    "number": 140,
    "unit": 29,
-   "word": "つきます［電気が〜］",
+   "word": "点きます［電気が〜］",
    "reading": "つきます［でんきが〜］",
    "meaning": "(đèn) bật sáng",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "ĐIỂM",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -1447,10 +1447,10 @@
   {
    "number": 145,
    "unit": 29,
-   "word": "ふきます",
-   "reading": "",
+   "word": "拭きます",
+   "reading": "ふきます",
    "meaning": "lau",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "THỨC",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -1497,10 +1497,10 @@
   {
    "number": 150,
    "unit": 29,
-   "word": "まちがえます",
-   "reading": "",
+   "word": "間違えます",
+   "reading": "まちがえます",
    "meaning": "nhầm, sai",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "GIAN VI",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -1517,10 +1517,10 @@
   {
    "number": 152,
    "unit": 29,
-   "word": "よかった。",
-   "reading": "",
+   "word": "良かった。",
+   "reading": "よかった。",
    "meaning": "May quá. / Tốt quá.",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "LƯƠNG",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -1707,10 +1707,10 @@
   {
    "number": 171,
    "unit": 30,
-   "word": "しまいます",
-   "reading": "",
+   "word": "仕舞います",
+   "reading": "しまいます",
    "meaning": "cất vào",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "SĨ VŨ",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -1787,10 +1787,10 @@
   {
    "number": 179,
    "unit": 30,
-   "word": "はります",
-   "reading": "",
+   "word": "貼ります",
+   "reading": "はります",
    "meaning": "dán",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "THIẾP",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -2347,10 +2347,10 @@
   {
    "number": 235,
    "unit": 32,
-   "word": "けが",
-   "reading": "",
+   "word": "怪我",
+   "reading": "けが",
    "meaning": "vết thương, bị thương",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "QUÁI NGÃ",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -2447,10 +2447,10 @@
   {
    "number": 245,
    "unit": 32,
-   "word": "すきます［道が〜］",
+   "word": "空きます［道が〜］",
    "reading": "すきます［みちが〜］",
    "meaning": "(đường) vắng",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "KHÔNG",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -2477,10 +2477,10 @@
   {
    "number": 248,
    "unit": 32,
-   "word": "せき",
-   "reading": "",
+   "word": "咳",
+   "reading": "せき",
    "meaning": "ho",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "KHÁI",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -2587,10 +2587,10 @@
   {
    "number": 259,
    "unit": 32,
-   "word": "ひきます［かぜを〜］",
-   "reading": "",
+   "word": "引きます［風邪を〜］",
+   "reading": "ひきます［かぜを〜］",
    "meaning": "bị (cảm)",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "DẪN",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -2617,10 +2617,10 @@
   {
    "number": 262,
    "unit": 32,
-   "word": "まえ",
-   "reading": "",
+   "word": "前",
+   "reading": "まえ",
    "meaning": "trước đây",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "TIỀN",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -2647,20 +2647,20 @@
   {
    "number": 265,
    "unit": 32,
-   "word": "やけど",
-   "reading": "",
+   "word": "火傷",
+   "reading": "やけど",
    "meaning": "bỏng",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "HỎA THƯƠNG",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
   {
    "number": 266,
    "unit": 32,
-   "word": "やみます［雨が〜］",
+   "word": "止みます［雨が〜］",
    "reading": "やみます［あめが〜］",
    "meaning": "(mưa) tạnh",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "CHỈ",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -2677,10 +2677,10 @@
   {
    "number": 268,
    "unit": 33,
-   "word": "あきらめます",
-   "reading": "",
+   "word": "諦めます",
+   "reading": "あきらめます",
    "meaning": "từ bỏ, bỏ cuộc",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "ĐẾ",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -2847,10 +2847,10 @@
   {
    "number": 285,
    "unit": 33,
-   "word": "だめ［な］",
-   "reading": "",
+   "word": "駄目［な］",
+   "reading": "だめ［な］",
    "meaning": "không được, hỏng",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "ĐÀ MỤC",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -3237,10 +3237,10 @@
   {
    "number": 324,
    "unit": 34,
-   "word": "さします［傘を〜］",
+   "word": "差します［傘を〜］",
    "reading": "さします［かさを〜］",
    "meaning": "giương (ô)",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "SAI",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -3277,10 +3277,10 @@
   {
    "number": 328,
    "unit": 34,
-   "word": "しょうゆ",
-   "reading": "",
+   "word": "醤油",
+   "reading": "しょうゆ",
    "meaning": "xì dầu, nước tương",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "TƯƠNG DU",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -3367,10 +3367,10 @@
   {
    "number": 337,
    "unit": 34,
-   "word": "つけます［しょうゆを〜］",
-   "reading": "",
+   "word": "付けます［醤油を〜］",
+   "reading": "つけます［しょうゆを〜］",
    "meaning": "chấm (xì dầu)",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "PHÓ",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -3427,10 +3427,10 @@
   {
    "number": 343,
    "unit": 34,
-   "word": "ゆうべ",
-   "reading": "",
+   "word": "夕べ",
+   "reading": "ゆうべ",
    "meaning": "tối qua",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "TỊCH",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -3677,20 +3677,20 @@
   {
    "number": 368,
    "unit": 35,
-   "word": "ひも",
-   "reading": "",
+   "word": "紐",
+   "reading": "ひも",
    "meaning": "dây",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "NỮU",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
   {
    "number": 369,
    "unit": 35,
-   "word": "ふりがな",
-   "reading": "",
+   "word": "振り仮名",
+   "reading": "ふりがな",
    "meaning": "chữ furigana (cách đọc nhỏ trên kanji)",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "CHẤN GIẢ DANH",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -3887,10 +3887,10 @@
   {
    "number": 389,
    "unit": 36,
-   "word": "このごろ",
-   "reading": "",
+   "word": "この頃",
+   "reading": "このごろ",
    "meaning": "dạo này",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "KHOẢNH",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -3997,10 +3997,10 @@
   {
    "number": 400,
    "unit": 36,
-   "word": "できるだけ",
-   "reading": "",
+   "word": "出来るだけ",
+   "reading": "できるだけ",
    "meaning": "cố gắng hết mức có thể",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "XUẤT LAI",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -4027,10 +4027,10 @@
   {
    "number": 403,
    "unit": 36,
-   "word": "ほとんど",
-   "reading": "",
+   "word": "殆ど",
+   "reading": "ほとんど",
    "meaning": "hầu hết; hầu như (không)",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "ĐÃI",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -4197,10 +4197,10 @@
   {
    "number": 420,
    "unit": 37,
-   "word": "しかります",
-   "reading": "",
+   "word": "叱ります",
+   "reading": "しかります",
    "meaning": "mắng",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "SẤT",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -4287,10 +4287,10 @@
   {
    "number": 429,
    "unit": 37,
-   "word": "だれか",
-   "reading": "",
+   "word": "誰か",
+   "reading": "だれか",
    "meaning": "ai đó",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "THÙY",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -4317,10 +4317,10 @@
   {
    "number": 432,
    "unit": 37,
-   "word": "とります",
-   "reading": "",
+   "word": "取ります",
+   "reading": "とります",
    "meaning": "lấy trộm, lấy cắp",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "THỦ",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -4457,10 +4457,10 @@
   {
    "number": 446,
    "unit": 37,
-   "word": "よかったですね。",
-   "reading": "",
+   "word": "良かったですね。",
+   "reading": "よかったですね。",
    "meaning": "Tốt quá nhỉ.",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "LƯƠNG",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -4557,10 +4557,10 @@
   {
    "number": 456,
    "unit": 38,
-   "word": "おととし",
-   "reading": "",
+   "word": "一昨年",
+   "reading": "おととし",
    "meaning": "năm kia",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "NHẤT TẠC NIÊN",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -4777,8 +4777,8 @@
   {
    "number": 478,
    "unit": 38,
-   "word": "つきます［うそを〜］",
-   "reading": "",
+   "word": "つきます［嘘を〜］",
+   "reading": "つきます［うそを〜］",
    "meaning": "nói (dối)",
    "sinoVietnamese": "",
    "exampleJapanese": "",
@@ -4827,10 +4827,10 @@
   {
    "number": 483,
    "unit": 38,
-   "word": "はんこ",
-   "reading": "",
+   "word": "判子",
+   "reading": "はんこ",
    "meaning": "con dấu",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "PHÁN TỬ",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -4887,10 +4887,10 @@
   {
    "number": 489,
    "unit": 39,
-   "word": "うれしい",
-   "reading": "",
+   "word": "嬉しい",
+   "reading": "うれしい",
    "meaning": "vui mừng",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "HI",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -4997,10 +4997,10 @@
   {
    "number": 500,
    "unit": 39,
-   "word": "けんかします",
-   "reading": "",
+   "word": "喧嘩します",
+   "reading": "けんかします",
    "meaning": "cãi nhau",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "HUYÊN HOA",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -5077,10 +5077,10 @@
   {
    "number": 508,
    "unit": 39,
-   "word": "せっけん",
-   "reading": "",
+   "word": "石鹸",
+   "reading": "せっけん",
    "meaning": "xà phòng",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "THẠCH KIỂM",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -5267,10 +5267,10 @@
   {
    "number": 527,
    "unit": 39,
-   "word": "やせます",
-   "reading": "",
+   "word": "痩せます",
+   "reading": "やせます",
    "meaning": "gầy đi",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "SẤU",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -5337,10 +5337,10 @@
   {
    "number": 534,
    "unit": 40,
-   "word": "うまく いきます",
-   "reading": "",
+   "word": "上手く いきます",
+   "reading": "うまく いきます",
    "meaning": "diễn ra suôn sẻ",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "THƯỢNG THỦ",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -5697,10 +5697,10 @@
   {
    "number": 570,
    "unit": 40,
-   "word": "まちがい",
-   "reading": "",
+   "word": "間違い",
+   "reading": "まちがい",
    "meaning": "lỗi sai",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "GIAN VI",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -5757,20 +5757,20 @@
   {
    "number": 576,
    "unit": 41,
-   "word": "いただきます",
-   "reading": "",
+   "word": "頂きます",
+   "reading": "いただきます",
    "meaning": "nhận (khiêm nhường ngữ của もらいます)",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "ĐỈNH",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
   {
    "number": 577,
    "unit": 41,
-   "word": "えさ",
-   "reading": "",
+   "word": "餌",
+   "reading": "えさ",
    "meaning": "thức ăn (cho động vật)",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "NHỊ",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -5807,20 +5807,20 @@
   {
    "number": 581,
    "unit": 41,
-   "word": "おじ",
-   "reading": "",
+   "word": "叔父",
+   "reading": "おじ",
    "meaning": "chú, bác (của mình)",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "THÚC PHỤ",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
   {
    "number": 582,
    "unit": 41,
-   "word": "おじさん",
-   "reading": "",
+   "word": "叔父さん",
+   "reading": "おじさん",
    "meaning": "chú, bác (của người khác); ông chú",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "THÚC PHỤ",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -5847,20 +5847,20 @@
   {
    "number": 585,
    "unit": 41,
-   "word": "おば",
-   "reading": "",
+   "word": "叔母",
+   "reading": "おば",
    "meaning": "cô, dì (của mình)",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "THÚC MẪU",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
   {
    "number": 586,
    "unit": 41,
-   "word": "おばさん",
-   "reading": "",
+   "word": "叔母さん",
+   "reading": "おばさん",
    "meaning": "cô, dì (của người khác); bà cô",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "THÚC MẪU",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -5907,10 +5907,10 @@
   {
    "number": 591,
    "unit": 41,
-   "word": "かわいい",
-   "reading": "",
+   "word": "可愛い",
+   "reading": "かわいい",
    "meaning": "dễ thương",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "KHẢ ÁI",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -5937,10 +5937,10 @@
   {
    "number": 594,
    "unit": 41,
-   "word": "くださいます",
-   "reading": "",
+   "word": "下さいます",
+   "reading": "くださいます",
    "meaning": "cho, tặng (tôn kính ngữ của くれます)",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "HẠ",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -6087,10 +6087,10 @@
   {
    "number": 609,
    "unit": 41,
-   "word": "ひとこと",
-   "reading": "",
+   "word": "一言",
+   "reading": "ひとこと",
    "meaning": "một vài lời",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "NHẤT NGÔN",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -6387,10 +6387,10 @@
   {
    "number": 639,
    "unit": 42,
-   "word": "なぜ",
-   "reading": "",
+   "word": "何故",
+   "reading": "なぜ",
    "meaning": "tại sao",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "HÀ CỐ",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -6427,20 +6427,20 @@
   {
    "number": 643,
    "unit": 42,
-   "word": "ふた",
-   "reading": "",
+   "word": "蓋",
+   "reading": "ふた",
    "meaning": "nắp",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "CÁI",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
   {
    "number": 644,
    "unit": 42,
-   "word": "ふろしき",
-   "reading": "",
+   "word": "風呂敷",
+   "reading": "ふろしき",
    "meaning": "khăn gói đồ furoshiki",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "PHONG LỮ PHU",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -6647,20 +6647,20 @@
   {
    "number": 665,
    "unit": 43,
-   "word": "とれます［ボタンが〜］",
-   "reading": "",
+   "word": "取れます［ボタンが〜］",
+   "reading": "とれます［ボタンが〜］",
    "meaning": "(cúc áo) bung, rơi ra",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "THỦ",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
   {
    "number": 666,
    "unit": 43,
-   "word": "なくなります［ガソリンが〜］",
-   "reading": "",
+   "word": "無くなります［ガソリンが〜］",
+   "reading": "なくなります［ガソリンが〜］",
    "meaning": "(xăng) hết",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "VÔ",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -6717,10 +6717,10 @@
   {
    "number": 672,
    "unit": 43,
-   "word": "まずい",
-   "reading": "",
+   "word": "不味い",
+   "reading": "まずい",
    "meaning": "dở, không ngon",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "BẤT VỊ",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -6987,10 +6987,10 @@
   {
    "number": 699,
    "unit": 44,
-   "word": "ぬれます［シャツが〜］",
-   "reading": "",
+   "word": "濡れます［シャツが〜］",
+   "reading": "ぬれます［シャツが〜］",
    "meaning": "(áo) bị ướt",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "NHU",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -7397,10 +7397,10 @@
   {
    "number": 740,
    "unit": 46,
-   "word": "ちょうど",
-   "reading": "",
+   "word": "丁度",
+   "reading": "ちょうど",
    "meaning": "vừa đúng, vừa lúc",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "ĐINH ĐỘ",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -7707,8 +7707,8 @@
   {
    "number": 771,
    "unit": 47,
-   "word": "におい",
-   "reading": "",
+   "word": "匂い",
+   "reading": "におい",
    "meaning": "mùi",
    "sinoVietnamese": "",
    "exampleJapanese": "",
@@ -7747,10 +7747,10 @@
   {
    "number": 775,
    "unit": 47,
-   "word": "ひどい",
-   "reading": "",
+   "word": "酷い",
+   "reading": "ひどい",
    "meaning": "tồi tệ, quá đáng",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "KHỐC",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -7847,10 +7847,10 @@
   {
    "number": 785,
    "unit": 48,
-   "word": "かまいません。",
-   "reading": "",
+   "word": "構いません。",
+   "reading": "かまいません。",
    "meaning": "Không sao. / Được thôi.",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "CẤU",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -7957,10 +7957,10 @@
   {
    "number": 796,
    "unit": 49,
-   "word": "あいさつ",
-   "reading": "",
+   "word": "挨拶",
+   "reading": "あいさつ",
    "meaning": "lời chào; bài phát biểu chào mừng",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "AI TẠT",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -7977,10 +7977,10 @@
   {
    "number": 798,
    "unit": 49,
-   "word": "おっしゃいます",
-   "reading": "",
+   "word": "仰います",
+   "reading": "おっしゃいます",
    "meaning": "nói (tôn kính ngữ của 言います)",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "NGƯỠNG",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -8077,10 +8077,10 @@
   {
    "number": 808,
    "unit": 49,
-   "word": "〜と いいます",
-   "reading": "",
+   "word": "〜と 言います",
+   "reading": "〜と いいます",
    "meaning": "tên là ~ (khiêm tốn)",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "NGÔN",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -8167,10 +8167,10 @@
   {
    "number": 817,
    "unit": 50,
-   "word": "いたします",
-   "reading": "",
+   "word": "致します",
+   "reading": "いたします",
    "meaning": "làm (khiêm nhường ngữ của します)",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "TRÍ",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -8217,10 +8217,10 @@
   {
    "number": 822,
    "unit": 50,
-   "word": "おります",
-   "reading": "",
+   "word": "居ります",
+   "reading": "おります",
    "meaning": "có, ở (khiêm nhường ngữ của います)",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "CƯ",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },
@@ -8237,7 +8237,7 @@
   {
    "number": 824,
    "unit": 50,
-   "word": "かないます［夢が〜］",
+   "word": "叶います［夢が〜］",
    "reading": "かないます［ゆめが〜］",
    "meaning": "(ước mơ) thành hiện thực",
    "sinoVietnamese": "",
@@ -8287,10 +8287,10 @@
   {
    "number": 829,
    "unit": 50,
-   "word": "ころ",
-   "reading": "",
+   "word": "頃",
+   "reading": "ころ",
    "meaning": "khoảng thời gian, hồi",
-   "sinoVietnamese": "",
+   "sinoVietnamese": "KHOẢNH",
    "exampleJapanese": "",
    "exampleVietnamese": ""
   },

@@ -72,6 +72,18 @@ class VocabularyDeckServiceTest {
                 && card.reading().equals("うんどうかい") && card.sinoVietnamese().equals("VẬN ĐỘNG HỘI")));
     }
 
+    /** The quiz shows the word itself, so a word with a usual kanji spelling must carry it, with the kana as its reading. */
+    @Test void wordsWithAUsualKanjiSpellingAreWrittenInKanji() {
+        var n4 = n3(); n4.setLevelId(4L); n4.setCourseName("N4");
+        for (var expected : List.of(List.of(n4, "素晴らしい", "すばらしい"), List.of(n4, "真面目［な］", "まじめ［な］"),
+                List.of(n4, "誰か", "だれか"), List.of(n3(), "是非", "ぜひ"), List.of(n3(), "怪我", "けが"))) {
+            var cards = service.forCourse((Course) expected.get(0)).cards();
+            assertTrue(cards.stream().anyMatch(card -> card.word().equals(expected.get(1)) && card.reading().equals(expected.get(2))),
+                    () -> "missing " + expected.get(1));
+            assertTrue(cards.stream().noneMatch(card -> card.word().equals(expected.get(2))), () -> "still in kana " + expected.get(2));
+        }
+    }
+
     @Test void recognisesAnN4CourseByTheLevelOfItsBooks() {
         var course = n3(); course.setLevelId(7L); course.setCourseName("Sơ cấp 2");
         var book = new BookResponse(); book.setLevelName("N4");

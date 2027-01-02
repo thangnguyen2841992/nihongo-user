@@ -537,10 +537,10 @@
     {
       "number": 54,
       "unit": 1,
-      "word": "けが",
+      "word": "怪我",
       "reading": "けが",
       "meaning": "vết thương",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "QUÁI NGÃ",
       "exampleJapanese": "サッカーの試合で足にけがをした。",
       "exampleVietnamese": "Tôi bị thương ở chân trong trận đấu bóng đá."
     },
@@ -617,10 +617,10 @@
     {
       "number": 62,
       "unit": 1,
-      "word": "おしゃべり",
+      "word": "お喋り",
       "reading": "おしゃべり",
       "meaning": "nói chuyện riêng",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "ĐIỆP",
       "exampleJapanese": "授業中に友達とおしゃべりをしてはいけません。",
       "exampleVietnamese": "Không được nói chuyện riêng với bạn trong giờ học."
     },
@@ -887,10 +887,10 @@
     {
       "number": 89,
       "unit": 1,
-      "word": "ごちそう",
+      "word": "ご馳走",
       "reading": "ごちそう",
       "meaning": "chiêu đãi",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "TRÌ TẨU",
       "exampleJapanese": "昨日は友達にごちそうになりました。",
       "exampleVietnamese": "Hôm qua tôi được bạn chiêu đãi."
     },
@@ -1247,10 +1247,10 @@
     {
       "number": 125,
       "unit": 2,
-      "word": "ける",
+      "word": "蹴る",
       "reading": "ける",
       "meaning": "đá",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "XÚC",
       "exampleJapanese": "ボールを強く蹴る。",
       "exampleVietnamese": "Tôi đá quả bóng thật mạnh."
     },
@@ -1407,10 +1407,10 @@
     {
       "number": 141,
       "unit": 2,
-      "word": "おごる",
+      "word": "奢る",
       "reading": "おごる",
       "meaning": "chiêu đãi",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "XA",
       "exampleJapanese": "先輩がランチをおごってくれた。",
       "exampleVietnamese": "Tiền bối đã chiêu đãi tôi bữa trưa."
     },
@@ -1717,10 +1717,10 @@
     {
       "number": 172,
       "unit": 2,
-      "word": "はやる",
+      "word": "流行る",
       "reading": "はやる",
       "meaning": "phổ biến",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "LƯU HÀNH",
       "exampleJapanese": "今、この歌がはやっている。",
       "exampleVietnamese": "Bài hát này đang rất phổ biến hiện nay."
     },
@@ -1887,10 +1887,10 @@
     {
       "number": 189,
       "unit": 2,
-      "word": "ふく",
+      "word": "拭く",
       "reading": "ふく",
       "meaning": "lau",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "THỨC",
       "exampleJapanese": "テーブルを布でふく。",
       "exampleVietnamese": "Tôi lau bàn bằng khăn."
     },
@@ -1997,20 +1997,20 @@
     {
       "number": 200,
       "unit": 2,
-      "word": "むける",
+      "word": "剥ける",
       "reading": "むける",
       "meaning": "bị lột",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "BÁC",
       "exampleJapanese": "バナナの皮がむけている。",
       "exampleVietnamese": "Vỏ chuối đang bị lột ra."
     },
     {
       "number": 201,
       "unit": 2,
-      "word": "むく",
+      "word": "剥く",
       "reading": "むく",
       "meaning": "lột",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "BÁC",
       "exampleJapanese": "りんごの皮をむいてください。",
       "exampleVietnamese": "Hãy gọt vỏ táo giúp tôi."
     },
@@ -2687,30 +2687,30 @@
     {
       "number": 269,
       "unit": 3,
-      "word": "うらやましい",
+      "word": "羨ましい",
       "reading": "うらやましい",
       "meaning": "ghen tỵ",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "TIỆN",
       "exampleJapanese": "友達の新しい車がうらやましい。",
       "exampleVietnamese": "Tôi ghen tỵ với chiếc xe mới của bạn tôi."
     },
     {
       "number": 270,
       "unit": 3,
-      "word": "かゆい",
+      "word": "痒い",
       "reading": "かゆい",
       "meaning": "ngứa",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "DƯỠNG",
       "exampleJapanese": "蚊に刺されてかゆい。",
       "exampleVietnamese": "Tôi bị muỗi đốt nên ngứa quá."
     },
     {
       "number": 271,
       "unit": 3,
-      "word": "おとなしい",
+      "word": "大人しい",
       "reading": "おとなしい",
       "meaning": "trầm lặng",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "ĐẠI NHÂN",
       "exampleJapanese": "彼女はおとなしい性格だ。",
       "exampleVietnamese": "Cô ấy có tính cách trầm lặng."
     },
@@ -2917,10 +2917,10 @@
     {
       "number": 292,
       "unit": 3,
-      "word": "おしゃれな",
+      "word": "お洒落な",
       "reading": "おしゃれな",
       "meaning": "thời trang, mốt",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "SÁI LẠC",
       "exampleJapanese": "おしゃれなカフェに行きましょう。",
       "exampleVietnamese": "Chúng ta hãy đến một quán cà phê thời trang nhé."
     },
@@ -2957,10 +2957,10 @@
     {
       "number": 296,
       "unit": 3,
-      "word": "むだな",
+      "word": "無駄な",
       "reading": "むだな",
       "meaning": "lãng phí",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "VÔ ĐÀ",
       "exampleJapanese": "時間をむだにしないでください。",
       "exampleVietnamese": "Xin đừng lãng phí thời gian."
     },
@@ -3167,10 +3167,10 @@
     {
       "number": 317,
       "unit": 4,
-      "word": "おじぎ",
+      "word": "お辞儀",
       "reading": "おじぎ",
       "meaning": "cúi chào",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "TỪ NGHI",
       "exampleJapanese": "日本人はよくおじぎをします。",
       "exampleVietnamese": "Người Nhật thường cúi chào."
     },
@@ -3187,20 +3187,20 @@
     {
       "number": 319,
       "unit": 4,
-      "word": "いじわる",
+      "word": "意地悪",
       "reading": "いじわる",
       "meaning": "xấu bụng",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "Ý ĐỊA ÁC",
       "exampleJapanese": "いじわるをしないでください。",
       "exampleVietnamese": "Xin đừng xấu bụng như vậy."
     },
     {
       "number": 320,
       "unit": 4,
-      "word": "いたずら",
+      "word": "悪戯",
       "reading": "いたずら",
       "meaning": "nghịch ngợm",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "ÁC HÍ",
       "exampleJapanese": "子供がいたずらをして困ります。",
       "exampleVietnamese": "Đứa trẻ nghịch ngợm khiến tôi rất phiền lòng."
     },
@@ -3347,7 +3347,7 @@
     {
       "number": 335,
       "unit": 4,
-      "word": "うわさ",
+      "word": "噂",
       "reading": "うわさ",
       "meaning": "tin đồn",
       "sinoVietnamese": "",
@@ -4127,17 +4127,17 @@
     {
       "number": 413,
       "unit": 5,
-      "word": "かく",
+      "word": "掻く",
       "reading": "かく",
       "meaning": "gãi",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "TAO",
       "exampleJapanese": "蚊に刺されて背中をかきました。",
       "exampleVietnamese": "Tôi bị muỗi đốt nên đã gãi lưng."
     },
     {
       "number": 414,
       "unit": 5,
-      "word": "つかむ",
+      "word": "掴む",
       "reading": "つかむ",
       "meaning": "tóm, chộp",
       "sinoVietnamese": "",
@@ -4447,10 +4447,10 @@
     {
       "number": 445,
       "unit": 5,
-      "word": "だます",
+      "word": "騙す",
       "reading": "だます",
       "meaning": "lừa",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "PHIẾN",
       "exampleJapanese": "知らない人にだまされないように気をつけてください。",
       "exampleVietnamese": "Hãy cẩn thận để không bị người lạ lừa."
     },
@@ -5557,20 +5557,20 @@
     {
       "number": 556,
       "unit": 7,
-      "word": "かっこいい",
+      "word": "格好いい",
       "reading": "かっこいい",
       "meaning": "bảnh bao",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "CÁCH HẢO",
       "exampleJapanese": "新しい髪型、かっこいいですね。",
       "exampleVietnamese": "Kiểu tóc mới của bạn bảnh bao quá nhỉ."
     },
     {
       "number": 557,
       "unit": 7,
-      "word": "うまい",
+      "word": "旨い",
       "reading": "うまい",
       "meaning": "ngon",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "CHỈ",
       "exampleJapanese": "この店のラーメンは本当にうまい。",
       "exampleVietnamese": "Mì ramen của quán này thực sự rất ngon."
     },
@@ -5637,10 +5637,10 @@
     {
       "number": 564,
       "unit": 7,
-      "word": "まぶしい",
+      "word": "眩しい",
       "reading": "まぶしい",
       "meaning": "chói",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "HUYỄN",
       "exampleJapanese": "太陽の光がまぶしくて目が開けられません。",
       "exampleVietnamese": "Ánh mặt trời chói quá tôi không mở mắt nổi."
     },
@@ -5737,30 +5737,30 @@
     {
       "number": 574,
       "unit": 7,
-      "word": "もったいない",
+      "word": "勿体ない",
       "reading": "もったいない",
       "meaning": "lãng phí",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "VẬT THỂ",
       "exampleJapanese": "食べ物を残すのはもったいないです。",
       "exampleVietnamese": "Để thừa thức ăn thật là lãng phí."
     },
     {
       "number": 575,
       "unit": 7,
-      "word": "すごい",
+      "word": "凄い",
       "reading": "すごい",
       "meaning": "ghê, siêu",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "THÊ",
       "exampleJapanese": "昨日の試合はすごかったです。",
       "exampleVietnamese": "Trận đấu hôm qua thật là tuyệt vời."
     },
     {
       "number": 576,
       "unit": 7,
-      "word": "ひどい",
+      "word": "酷い",
       "reading": "ひどい",
       "meaning": "tồi",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "KHỐC",
       "exampleJapanese": "ひどい雨で電車が止まりました。",
       "exampleVietnamese": "Vì mưa tồi tệ nên tàu điện đã dừng chạy."
     },
@@ -5927,10 +5927,10 @@
     {
       "number": 593,
       "unit": 8,
-      "word": "ほとんど",
+      "word": "殆ど",
       "reading": "ほとんど",
       "meaning": "gần như hoàn toàn",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "ĐÃI",
       "exampleJapanese": "ほとんどの学生が試験に合格しました。",
       "exampleVietnamese": "Gần như toàn bộ học sinh đã đỗ kỳ thi."
     },
@@ -5957,20 +5957,20 @@
     {
       "number": 596,
       "unit": 8,
-      "word": "ずいぶん",
+      "word": "随分",
       "reading": "ずいぶん",
       "meaning": "đáng kể",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "TÙY PHÂN",
       "exampleJapanese": "日本語がずいぶん上手になりましたね。",
       "exampleVietnamese": "Tiếng Nhật của bạn đã tiến bộ đáng kể rồi nhỉ."
     },
     {
       "number": 597,
       "unit": 8,
-      "word": "けっこう",
+      "word": "結構",
       "reading": "けっこう",
       "meaning": "rất",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "KẾT CẤU",
       "exampleJapanese": "この料理はけっこうおいしいです。",
       "exampleVietnamese": "Món ăn này rất ngon."
     },
@@ -6007,10 +6007,10 @@
     {
       "number": 601,
       "unit": 8,
-      "word": "いっぱい",
+      "word": "一杯",
       "reading": "いっぱい",
       "meaning": "đầy",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "NHẤT BÔI",
       "exampleJapanese": "バケツに水がいっぱい入っている。",
       "exampleVietnamese": "Trong xô đang chứa đầy nước."
     },
@@ -6037,10 +6037,10 @@
     {
       "number": 604,
       "unit": 8,
-      "word": "たいてい",
+      "word": "大抵",
       "reading": "たいてい",
       "meaning": "đại thể, thường",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "ĐẠI ĐỂ",
       "exampleJapanese": "たいてい日曜日は家で過ごす。",
       "exampleVietnamese": "Tôi thường dành ngày Chủ nhật ở nhà."
     },
@@ -6117,10 +6117,10 @@
     {
       "number": 612,
       "unit": 8,
-      "word": "しばらく",
+      "word": "暫く",
       "reading": "しばらく",
       "meaning": "một chút",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "TẠM",
       "exampleJapanese": "しばらくここで待っていてください。",
       "exampleVietnamese": "Hãy đợi tôi ở đây một chút nhé."
     },
@@ -6167,10 +6167,10 @@
     {
       "number": 617,
       "unit": 8,
-      "word": "ますます",
+      "word": "益々",
       "reading": "ますます",
       "meaning": "càng ngày càng",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "ÍCH",
       "exampleJapanese": "日本語がますます上手になりたい。",
       "exampleVietnamese": "Tôi muốn tiếng Nhật ngày càng giỏi hơn."
     },
@@ -6207,10 +6207,10 @@
     {
       "number": 621,
       "unit": 8,
-      "word": "もちろん",
+      "word": "勿論",
       "reading": "もちろん",
       "meaning": "tất nhiên",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "VẬT LUẬN",
       "exampleJapanese": "もちろん参加します。",
       "exampleVietnamese": "Tất nhiên là tôi sẽ tham gia rồi."
     },
@@ -6237,10 +6237,10 @@
     {
       "number": 624,
       "unit": 8,
-      "word": "ぜひ",
+      "word": "是非",
       "reading": "ぜひ",
       "meaning": "bằng mọi giá, rất (muốn)",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "THỊ PHI",
       "exampleJapanese": "ぜひ一度遊びに来てください。",
       "exampleVietnamese": "Rất mong bạn hãy đến chơi một lần."
     },
@@ -7577,30 +7577,30 @@
     {
       "number": 758,
       "unit": 10,
-      "word": "つながる",
+      "word": "繋がる",
       "reading": "つながる",
       "meaning": "được kết nối, được mở rộng, thông qua",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "HỆ",
       "exampleJapanese": "この道は大きな通りにつながっている。",
       "exampleVietnamese": "Con đường này được kết nối với con phố lớn."
     },
     {
       "number": 759,
       "unit": 10,
-      "word": "つなぐ",
+      "word": "繋ぐ",
       "reading": "つなぐ",
       "meaning": "kết nối, tham gia",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "HỆ",
       "exampleJapanese": "手と手をつなぐ。",
       "exampleVietnamese": "Nắm tay nhau."
     },
     {
       "number": 760,
       "unit": 10,
-      "word": "つなげる",
+      "word": "繋げる",
       "reading": "つなげる",
       "meaning": "kết nối, làm chặt thêm",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "HỆ",
       "exampleJapanese": "努力を成功につなげる。",
       "exampleVietnamese": "Biến nỗ lực thành thành công."
     },
@@ -7707,20 +7707,20 @@
     {
       "number": 771,
       "unit": 10,
-      "word": "そろう",
+      "word": "揃う",
       "reading": "そろう",
       "meaning": "thu thập, được thu thập",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "TIỄN",
       "exampleJapanese": "全員がそろってから出発しよう。",
       "exampleVietnamese": "Hãy đợi mọi người tập hợp đông đủ rồi xuất phát nhé."
     },
     {
       "number": 772,
       "unit": 10,
-      "word": "そろえる",
+      "word": "揃える",
       "reading": "そろえる",
       "meaning": "gom lại, chuẩn bị sẵn sàng",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "TIỄN",
       "exampleJapanese": "靴をきれいにそろえて置く。",
       "exampleVietnamese": "Xếp giày dép ngay ngắn lại."
     },
@@ -7767,20 +7767,20 @@
     {
       "number": 777,
       "unit": 10,
-      "word": "たまる",
+      "word": "貯まる",
       "reading": "たまる",
       "meaning": "được tiết kiệm",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "TRỮ",
       "exampleJapanese": "ゴミがたまってしまった。",
       "exampleVietnamese": "Rác đã bị ứ đọng lại rồi."
     },
     {
       "number": 778,
       "unit": 10,
-      "word": "ためる",
+      "word": "貯める",
       "reading": "ためる",
       "meaning": "tiết kiệm",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "TRỮ",
       "exampleJapanese": "将来のために金をためる。",
       "exampleVietnamese": "Tôi tiết kiệm tiền vì tương lai."
     },
@@ -8427,10 +8427,10 @@
     {
       "number": 843,
       "unit": 11,
-      "word": "ゆでる",
+      "word": "茹でる",
       "reading": "ゆでる",
       "meaning": "luộc",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "NHƯ",
       "exampleJapanese": "卵をゆでてサラダに入れる。",
       "exampleVietnamese": "Tôi luộc trứng rồi cho vào món salad."
     },
@@ -8767,20 +8767,20 @@
     {
       "number": 877,
       "unit": 12,
-      "word": "また",
+      "word": "又",
       "reading": "また",
       "meaning": "nữa",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "HỰU",
       "exampleJapanese": "また明日会いましょう。",
       "exampleVietnamese": "Ngày mai chúng ta lại gặp nhau nhé."
     },
     {
       "number": 878,
       "unit": 12,
-      "word": "または",
+      "word": "又は",
       "reading": "または",
       "meaning": "hoặc",
-      "sinoVietnamese": "",
+      "sinoVietnamese": "HỰU",
       "exampleJapanese": "コーヒーまたは紅茶を選んでください。",
       "exampleVietnamese": "Hãy chọn cà phê hoặc trà nhé."
     },
