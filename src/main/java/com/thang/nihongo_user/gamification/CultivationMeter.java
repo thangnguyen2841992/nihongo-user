@@ -23,7 +23,7 @@ public class CultivationMeter {
     public static final int CONVERSATION_TURNS = 5;
     public static final int SHADOWING_LINES = 150;
     /** With every lesson and exercise done, it fills N3 to {@link Realm#PERFECT} percent. */
-    public static final int SECLUSION_BONUS = 20;
+    public static final int CLOSING_BONUS = 20;
 
     /** NO_COURSE: no active course of the level; FEW_LESSONS: see {@link #MIN_LESSONS}; UNKNOWN: cannot be read now. */
     public enum Status { READY, NO_COURSE, FEW_LESSONS, UNKNOWN }
@@ -64,8 +64,9 @@ public class CultivationMeter {
             parts.add(new Part("SHADOWING", "Shadowing", "câu", 15,
                     Math.min(SHADOWING_LINES, shadowedLines(userId, ids)), SHADOWING_LINES));
         }
-        if (realm == Realm.KET_DAN) parts.add(new Part("SECLUSION", "Bế quan ở cuối Loạn Tinh Hải", "lần", SECLUSION_BONUS,
-                trials.existsByUserIdAndTypeAndPassedTrue(userId, Trial.Type.SECLUSION) ? 1 : 0, 1));
+        Region region = Region.of(realm);
+        if (region != null) parts.add(new Part(region.closing().name(), region.study(), "lần", CLOSING_BONUS,
+                trials.existsByUserIdAndTypeAndPassedTrue(userId, region.closing()) ? 1 : 0, 1));
         double percent = 0;
         for (Part part : parts) percent += part.weight() * (double) part.done() / part.total();
         return new Meter(Status.READY, (int) Math.min(100, Math.floor(percent + 1e-9)), List.copyOf(parts));

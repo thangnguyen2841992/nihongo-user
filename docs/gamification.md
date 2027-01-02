@@ -127,7 +127,9 @@ bằng `study_mail_inbox` và gửi mail. Tôn trọng `StudyPreference.reminder
 - Phó bản Luyện Khí (`DUNGEON`): cùng đề với thiên kiếp lên Trúc Cơ (20 câu N5, sai câu thứ 2 là dừng), nhưng không cần tu vi.
   Dành cho người ở Luyện Khí có khóa còn hạn từ N4 trở lên; người mới mua N3 buộc phải qua để vào học.
 - Bế quan (`SECLUSION`): mở khi xong mọi bài của Loạn Tinh Hải N3. 20 câu N3, chấm ở cuối bài. Đậu thì tu vi N3 cộng 20%
-  (`CultivationMeter.SECLUSION_BONUS`, tổng không quá 100%), người ở Trúc Cơ lên thẳng Kết Đan. Chỉ cần đậu một lần.
+  (`CultivationMeter.CLOSING_BONUS`, tổng không quá 100%), người ở Trúc Cơ lên thẳng Kết Đan. Chỉ cần đậu một lần.
+- Cổ truyền tống trận (`TELEPORT`): bài kết của Thiên Nam N4, cùng luật với bế quan nhưng hỏi N4. Đậu thì tu vi N4 cộng 20%, người ở
+  Luyện Khí lên thẳng Trúc Cơ, và khóa N3 mở ra.
 - Thi vượt cấp (`PLACEMENT`, `ENTRANCE`) đã bỏ. Hai giá trị này chỉ còn để đọc dòng cũ; bài vượt cấp đang dở bị đóng, tính là trượt.
 - Mọi bài thi có một nửa là câu nghe (`HEARD`): nghe tối đa 2 lần rồi gõ hoặc nói lại cả câu, so theo âm kana. Gõ giống từ 80%,
   nói giống từ 70% là đúng; `spoken` trong `POST …/answers` cho biết câu được nói. Số câu ở `TrialRules.MIX`.
@@ -146,7 +148,7 @@ bằng `study_mail_inbox` và gửi mail. Tôn trọng `StudyPreference.reminder
 ## Loạn Tinh Hải (`GET /game/star-sea?courseId=`)
 - Trang `/user/star-sea`. Mọi thứ tính từ dữ liệu đã có, không có bảng mới, không cho thêm XP hay xu.
 - Hải đồ: bài học của khóa chia đều vào tối đa 10 đảo, khoảng 3 bài một đảo khi khóa ngắn. Đảo đầu tiên còn bài chưa xong là chỗ
-  thuyền đang đậu; đảo phía sau chưa học bài nào thì còn sương. Từ Trúc Cơ mới ra khơi, bài học không bị khóa (trừ N3).
+  thuyền đang đậu; đảo phía sau chưa học bài nào thì còn sương. Từ Trúc Cơ mới ra khơi, bài học không bị khóa (trừ N4, N3).
 - Khóa N3 học ngay trên hải đồ (`/course/:courseId/star-sea`), mỗi chương TRY! N3 là một đảo. Dưới Trúc Cơ thì bài N3 bị khóa thật:
   `CourseGate` làm `GET /access/levels/3` trả về `false` nên nihongo-staff từ chối sách và bài học. Người mới lên Trúc Cơ bằng phó bản
   Luyện Khí. Chinh phục hết các đảo thì mở bài bế quan. Chương nhận ra theo tên bài ("01. Tên chương (1)"); nhiều hơn 11 chương thì quay về chia đều.
@@ -164,6 +166,14 @@ bằng `study_mail_inbox` và gửi mail. Tôn trọng `StudyPreference.reminder
     đúng khác nhau và dùng 3 mẫu ngữ pháp của chương trong các câu đúng. AI chỉ chấm từng câu, còn đủ hay chưa là do server đếm. Dùng chung giới hạn
     câu mỗi ngày của Hội thoại AI.
   - Nếu cấp N3 có nhiều hơn 11 chương (ví dụ còn mở sách thứ hai) thì đảo bị chia đều và không có yêu thú, chỉ khóa theo bài học.
+- Thiên Nam (`Region.THIEN_NAM`) là bản đồ của khóa N4, cùng trang và cùng luật với đảo N3: 12 chặng theo bài 26–50 của Minna no Nihongo, mỗi chặng
+  2–3 bài, yêu thú số 101–112 (`IslandBeasts`). Bài nhận ra theo tên ("第26課 …"); bài của sách khác trong cấp N4 không nằm trên bản đồ và không bị khóa.
+  Vì vậy chỉ nên mở một quyển Minna ở cấp N4, nếu không mỗi chặng sẽ có bài trùng. Vào học được ngay từ Luyện Khí. Câu hỏi lấy từ bộ ngữ pháp và
+  bộ từ vựng Minna theo số bài; câu nghe lấy cả câu ví dụ của thẻ từ vựng.
+- Đường vào N3 (`CourseGate`, `Sea.region.closed`): người có khóa N4 còn hạn phải qua cổ truyền tống trận (`TELEPORT`), phó bản không thay được;
+  người chỉ có N3 thì cần Trúc Cơ, lên bằng phó bản (`DUNGEON`). Từ Kết Đan trở lên thì luôn mở. Ai đã học N3 từ trước vẫn học tiếp: đã hạ một
+  yêu thú N3, hoặc đã nộp bài kiểm tra ngữ pháp N3 trước mốc `cultivation.teleport-from` (mặc định `2027-01-10T00:00:00`). Hãy đặt mốc này bằng
+  ngày đưa bản này lên server.
 - Yêu thú tuần này là Boss tuần với bốn loài đổi theo tuần (`BossService.BOSSES`). Mỗi Boss đã hạ là một viên yêu đan: 10 máu thượng phẩm,
   từ 6 máu trung phẩm, còn lại hạ phẩm.
 - Hư Thiên Điện là bài thi loại `VOID_PALACE` (`POST /game/trials`), mở thứ Bảy và Chủ nhật giờ Việt Nam, từ Trúc Cơ. 5 tầng, mỗi tầng 3 câu

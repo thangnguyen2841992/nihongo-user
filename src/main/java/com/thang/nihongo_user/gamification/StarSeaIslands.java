@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
- * The islands of "Loạn Tinh Hải" and what keeps them locked. In a course behind a {@link CourseGate} each island is a chapter
+ * The islands of "Loạn Tinh Hải" and what keeps them locked. In the course of a {@link Region} each island is a chapter
  * with a beast ("yêu thú"): it wakes once the island's lessons are finished, and the next island opens once it is beaten,
  * in a battle ({@link Trial.Type#ISLAND}) and in a conversation, both about that chapter only.
  */
@@ -67,7 +67,35 @@ public class StarSeaIslands {
 
     List<Island> of(String userId, Long levelId, List<IStaffClient.LessonChecklistItem> lessons, Set<Long> finished) {
         // A lesson that the app can never tick must not keep the next island locked for good.
-        return chapters(lessons, finished, lesson -> completion.hasQuiz(levelId, lesson.name()), won(userId));
+        Predicate<IStaffClient.LessonChecklistItem> holdsBack = lesson -> completion.hasQuiz(levelId, lesson.name());
+        return Region.of(levelId) == Region.THIEN_NAM ? stops(Region.THIEN_NAM, lessons, finished, holdsBack, won(userId))
+                : chapters(lessons, finished, holdsBack, won(userId));
+    }
+
+    /**
+     * One stop for the lessons of each beast, found by the numbers in their names. Lessons no beast teaches, such as those of
+     * another book of the level, are not on the map.
+     */
+    static List<Island> stops(Region region, List<IStaffClient.LessonChecklistItem> lessons, Set<Long> finished,
+                              Predicate<IStaffClient.LessonChecklistItem> holdsBack, Won won) {
+        List<List<IStaffClient.LessonChecklistItem>> parts = new ArrayList<>();
+        List<String> names = new ArrayList<>(), titles = new ArrayList<>();
+        var beasts = IslandBeasts.of(region.level());
+        for (int i = 0; i < beasts.size(); i++) {
+            var beast = beasts.get(i);
+            var part = lessons.stream().filter(lesson -> taughtBy(beast, lesson))
+                    .sorted(Comparator.comparing(lesson -> LessonAutoCompletion.unitOf(lesson.name()))).toList();
+            if (part.isEmpty()) continue;
+            parts.add(part);
+            names.add(region.stops().get(i));
+            titles.add("Bài " + beast.from() + "–" + beast.to());
+        }
+        return chart(region, names, parts, finished, titles, holdsBack, won);
+    }
+
+    private static boolean taughtBy(IslandBeasts.Beast beast, IStaffClient.LessonChecklistItem lesson) {
+        Integer unit = LessonAutoCompletion.unitOf(lesson.name());
+        return unit != null && unit >= beast.from() && unit <= beast.to();
     }
 
     private Won won(String userId) {
@@ -88,9 +116,10 @@ public class StarSeaIslands {
         if (islands == null) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Chưa đọc được tiến độ bài học lúc này. Hãy thử lại sau.");
         var island = islands.stream().filter(i -> i.beast() != null && i.beast().number() == number).findFirst()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy yêu thú này."));
+        String stop = Region.of(levelId).stop();
         if (island.beast().beaten()) throw conflict("Bạn đã hạ " + island.beast().name() + " rồi.");
-        if (island.locked()) throw conflict("Hãy chinh phục các đảo trước rồi mới tới đảo này.");
-        if (!island.beast().awake()) throw conflict("Hãy học xong hết bài của đảo này rồi mới đánh yêu thú.");
+        if (island.locked()) throw conflict("Hãy chinh phục các " + stop + " trước rồi mới tới " + stop + " này.");
+        if (!island.beast().awake()) throw conflict("Hãy học xong hết bài của " + stop + " này rồi mới đánh yêu thú.");
         return island.beast();
     }
 
@@ -100,7 +129,7 @@ public class StarSeaIslands {
 
     /** Lessons in order, spread evenly. */
     static List<Island> plain(List<IStaffClient.LessonChecklistItem> lessons, Set<Long> finished) {
-        return chart(spread(lessons), finished, false, null, null);
+        return chart(null, NAMES, spread(lessons), finished, null, null, null);
     }
 
     /**
@@ -119,7 +148,8 @@ public class StarSeaIslands {
             before = lesson;
         }
         boolean fit = parts.size() <= NAMES.size();
-        return chart(fit ? parts : spread(lessons), finished, fit, holdsBack, won);
+        return chart(Region.LOAN_TINH_HAI, NAMES, fit ? parts : spread(lessons), finished,
+                fit ? parts.stream().map(part -> title(part.get(0))).toList() : null, holdsBack, won);
     }
 
     private static String title(IStaffClient.LessonChecklistItem lesson) {
@@ -134,10 +164,11 @@ public class StarSeaIslands {
     /**
      * The boat is at the first island not conquered; fog hides untouched ones after it.
      *
+     * @param titles    of the chapters; null when the islands are not chapters, and then have no beasts
      * @param holdsBack see {@link #chapters}; null in a course not studied from here, whose lessons are not listed or locked
      */
-    private static List<Island> chart(List<List<IStaffClient.LessonChecklistItem>> parts, Set<Long> finished, boolean titled,
-                                      Predicate<IStaffClient.LessonChecklistItem> holdsBack, Won won) {
+    private static List<Island> chart(Region region, List<String> names, List<List<IStaffClient.LessonChecklistItem>> parts, Set<Long> finished,
+                                      List<String> titles, Predicate<IStaffClient.LessonChecklistItem> holdsBack, Won won) {
         List<Island> chart = new ArrayList<>();
         boolean reached = false, locked = false;
         for (int i = 0; i < parts.size(); i++) {
@@ -145,12 +176,12 @@ public class StarSeaIslands {
             int done = (int) part.stream().filter(lesson -> finished.contains(lesson.lessonId())).count();
             var next = part.stream().filter(lesson -> !finished.contains(lesson.lessonId())).findFirst().orElse(null);
             boolean studied = holdsBack == null || part.stream().noneMatch(lesson -> !finished.contains(lesson.lessonId()) && holdsBack.test(lesson));
-            Beast beast = holdsBack == null || !titled ? null : beast(part, holdsBack, won, studied && !locked);
+            Beast beast = holdsBack == null || titles == null ? null : beast(region, part, holdsBack, won, studied && !locked);
             boolean cleared = next == null && (beast == null || beast.beaten());
             Fog state = cleared ? Fog.CLEARED : !reached ? Fog.CURRENT : done > 0 ? Fog.VISITED : Fog.FOG;
             reached |= !cleared;
-            chart.add(new Island(NAMES.get(i), state, part.size(), done, part.get(0).name(), part.get(part.size() - 1).name(),
-                    next == null ? null : next.lessonId(), next == null ? null : next.bookId(), titled ? title(part.get(0)) : null,
+            chart.add(new Island(names.get(i), state, part.size(), done, part.get(0).name(), part.get(part.size() - 1).name(),
+                    next == null ? null : next.lessonId(), next == null ? null : next.bookId(), titles == null ? null : titles.get(i),
                     holdsBack == null ? List.of() : part.stream().map(lesson -> new Stop(lesson.lessonId(), lesson.bookId(), lesson.name(),
                             finished.contains(lesson.lessonId()))).toList(), locked, beast));
             locked |= !studied || beast != null && !beast.beaten();
@@ -159,8 +190,8 @@ public class StarSeaIslands {
     }
 
     /** The beast of a chapter, or null for lessons outside the grammar bank, about which it could ask nothing. */
-    private static Beast beast(List<IStaffClient.LessonChecklistItem> part, Predicate<IStaffClient.LessonChecklistItem> holdsBack, Won won, boolean open) {
-        return part.stream().filter(holdsBack).findFirst().flatMap(lesson -> IslandBeasts.ofLesson(LessonAutoCompletion.unitOf(lesson.name()))).map(beast -> {
+    private static Beast beast(Region region, List<IStaffClient.LessonChecklistItem> part, Predicate<IStaffClient.LessonChecklistItem> holdsBack, Won won, boolean open) {
+        return part.stream().filter(holdsBack).findFirst().flatMap(lesson -> IslandBeasts.ofLesson(region.level(), LessonAutoCompletion.unitOf(lesson.name()))).map(beast -> {
             boolean fought = won.battles().contains(beast.number()), talked = won.talks().contains(beast.number());
             var mix = TrialRules.ISLAND_MIX;
             return new Beast(beast.number(), beast.name(), beast.kind(), open && !(fought && talked), fought, talked, fought && talked, mix.total(),

@@ -7,6 +7,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public interface GrammarQuizAttemptRepository extends JpaRepository<GrammarQuizAttempt, Long> {
+    boolean existsByUserIdAndCourseIdInAndSubmittedAtBefore(String userId, java.util.Collection<Long> courseIds, LocalDateTime time);
+
     interface UnitScore { int getUnit(); long getAttempts(); int getBestPercent(); LocalDateTime getLastSubmittedAt(); }
 
     @Query("select a.unit as unit, count(a) as attempts, max(a.percent) as bestPercent, max(a.submittedAt) as lastSubmittedAt"

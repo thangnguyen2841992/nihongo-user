@@ -25,8 +25,8 @@ import java.util.*;
 /**
  * The tests of cultivation: into the middle and late stage of the learner's realm, about the lessons before it; the
  * tribulation ("thiên kiếp") into the next realm, about the learner's whole level; the dungeon ("phó bản Luyện Khí"), the
- * same test about N5 for newcomers with a higher course, who have no N5 to study; and the seclusion ("bế quan"), about N3
- * once every island of its sea is conquered. Each of these asks 20 questions, half of them sentences to hear
+ * same test about N5 for newcomers with a higher course, who have no N5 to study; and the closing test of a {@link Region}
+ * once every stop of its map is conquered: the seclusion ("bế quan") of N3, the teleport array of N4. Each of these asks 20 questions, half of them sentences to hear
  * and then type or say again ({@link TrialRules}). The server picks, times and grades every question; the browser gets
  * one question at a time, without its answer. A failed test can be taken again at once.
  * The beast of an island ("yêu thú") asks fewer questions, all of them about its own chapter, and falls with the last hit it needs.
@@ -49,8 +49,6 @@ public class TrialService {
      * {@link ShadowingService#PASS_SCORE}.
      */
     static final int SPOKEN_PASS = 70;
-    /** The level whose star sea ends in seclusion. */
-    private static final Realm SECLUSION = Realm.KET_DAN;
     static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 
     /** {@code speech}: the sentence a heard question plays; null for a written one. */
@@ -96,6 +94,7 @@ public class TrialService {
     private final ExamQuestions exam;
     private final IUserSubscriptionRepository subscriptions;
     private final StarSeaIslands islands;
+    private final CourseGate gate;
     private final JapaneseReadingService readings;
     private final XpLedger ledger;
     private final TodayCache cache;
@@ -139,20 +138,20 @@ public class TrialService {
                 active == null || active.getType() != Trial.Type.VOID_PALACE ? null : view(active));
     }
 
-    /** The seclusion as the learner finds it now; null above the realm it opens, where it has nothing to give. */
+    /** The closing test of a region as the learner finds it now; null above the realm it opens, where it has nothing to give. */
     @Transactional(noRollbackFor = ResponseStatusException.class)
-    public Seclusion seclusion(String userId, Realm realm) {
+    public Seclusion seclusion(String userId, Realm realm, Region region) {
         ledger.profile(userId);
         Trial active = active(userId);
-        boolean passed = secluded(userId);
-        if (!passed && realm.ordinal() > SECLUSION.ordinal()) return null;
-        return new Seclusion(!passed && Boolean.TRUE.equals(islands.conquered(userId, SECLUSION.levelId())), passed, realm.ordinal() < SECLUSION.ordinal() ? SECLUSION.title() : null,
-                CultivationMeter.SECLUSION_BONUS, TrialRules.PER_LEVEL, TrialRules.pass(TrialRules.PER_LEVEL), minutes(),
-                active == null || active.getType() != Trial.Type.SECLUSION ? null : view(active));
+        boolean passed = closed(userId, region);
+        if (!passed && realm.ordinal() > region.realm().ordinal()) return null;
+        return new Seclusion(!passed && Boolean.TRUE.equals(islands.conquered(userId, region.levelId())), passed, realm.ordinal() < region.realm().ordinal() ? region.realm().title() : null,
+                CultivationMeter.CLOSING_BONUS, TrialRules.PER_LEVEL, TrialRules.pass(TrialRules.PER_LEVEL), minutes(),
+                active == null || active.getType() != region.closing() ? null : view(active));
     }
 
-    private boolean secluded(String userId) {
-        return trials.existsByUserIdAndTypeAndPassedTrue(userId, Trial.Type.SECLUSION);
+    private boolean closed(String userId, Region region) {
+        return trials.existsByUserIdAndTypeAndPassedTrue(userId, region.closing());
     }
 
     /** The dungeon, or null: above the first realm, and without a course of a higher level. */
@@ -240,9 +239,10 @@ public class TrialService {
         Realm target = null;
         if (type == Trial.Type.ISLAND) {
             if (beast == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Chọn yêu thú để đánh.");
-            requireSea(userId, status.realm(), "đánh yêu thú");
-            if (islands.awake(userId, SECLUSION.levelId(), beast).fought()) throw conflict("Bạn đã thắng trận này. Còn bài hội thoại của đảo nữa thôi.");
-            exam.pickIsland(beast, TrialRules.ISLAND_MIX).forEach(q -> items.add(new Item(SECLUSION.level(), q.question(), q.speech())));
+            Region region = Region.ofLevel(IslandBeasts.number(beast).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy yêu thú này.")).level());
+            requireRegion(userId, region, "đánh yêu thú");
+            if (islands.awake(userId, region.levelId(), beast).fought()) throw conflict("Bạn đã thắng trận này. Còn bài hội thoại của " + region.stop() + " nữa thôi.");
+            exam.pickIsland(beast, TrialRules.ISLAND_MIX).forEach(q -> items.add(new Item(region.level(), q.question(), q.speech())));
         } else if (type == Trial.Type.TRIBULATION) {
             target = status.realm().next();
             String level = status.realm().level();
@@ -264,10 +264,11 @@ public class TrialService {
             if (!exam.available(level)) throw conflict("Phó bản chưa có câu hỏi.");
             target = status.realm().next();
             exam.pick(level, TrialRules.MIX).forEach(q -> items.add(new Item(level, q.question(), q.speech())));
-        } else if (type == Trial.Type.SECLUSION) {
-            target = SECLUSION;
-            requireSeclusion(userId, status.realm());
-            exam.pick(target.level(), TrialRules.MIX).forEach(q -> items.add(new Item(SECLUSION.level(), q.question(), q.speech())));
+        } else if (Region.closedBy(type) != null) {
+            Region region = Region.closedBy(type);
+            target = region.realm();
+            requireConquered(userId, status.realm(), region);
+            exam.pick(region.level(), TrialRules.MIX).forEach(q -> items.add(new Item(region.level(), q.question(), q.speech())));
         } else {
             target = status.realm();
             String level = target.level();
@@ -289,23 +290,23 @@ public class TrialService {
         return view(trial);
     }
 
-    private void requireSeclusion(String userId, Realm realm) {
-        String level = SECLUSION.level();
-        if (secluded(userId)) throw conflict("Bạn đã bế quan xong ở Loạn Tinh Hải " + level + ".");
-        if (realm.ordinal() > SECLUSION.ordinal()) throw conflict("Bạn đã vượt qua cảnh giới " + SECLUSION.title() + ".");
-        requireSea(userId, realm, "bế quan");
-        Boolean conquered = islands.conquered(userId, SECLUSION.levelId());
+    private void requireConquered(String userId, Realm realm, Region region) {
+        String level = region.level();
+        if (closed(userId, region)) throw conflict("Bạn đã " + region.purpose() + " xong ở " + region.title() + " " + level + ".");
+        if (realm.ordinal() > region.realm().ordinal()) throw conflict("Bạn đã vượt qua cảnh giới " + region.realm().title() + ".");
+        requireRegion(userId, region, region.purpose());
+        Boolean conquered = islands.conquered(userId, region.levelId());
         if (conquered == null) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Chưa đọc được tiến độ bài học lúc này. Hãy thử lại sau.");
-        if (!conquered) throw conflict("Hãy chinh phục hết các đảo của Loạn Tinh Hải " + level + " rồi bế quan.");
-        if (!exam.available(level)) throw conflict("Cấp này chưa có câu hỏi bế quan.");
+        if (!conquered) throw conflict("Hãy chinh phục hết các " + region.stop() + " của " + region.title() + " " + level + " rồi " + region.purpose() + ".");
+        if (!exam.available(level)) throw conflict("Cấp này chưa có câu hỏi để " + region.purpose() + ".");
     }
 
-    /** The course of the sea, and the realm that may sail it. */
-    private void requireSea(String userId, Realm realm, String purpose) {
-        if (!subscriptions.hasLevelAccess(userId, SECLUSION.levelId()))
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Cần khóa học " + SECLUSION.level() + " còn hạn để " + purpose + ".");
-        Realm entry = CourseGate.entry(SECLUSION.levelId());
-        if (entry != null && realm.ordinal() < entry.ordinal()) throw conflict(CourseGate.closed(SECLUSION.levelId()));
+    /** The course of the region, and the way into it. */
+    private void requireRegion(String userId, Region region, String purpose) {
+        if (!subscriptions.hasLevelAccess(userId, region.levelId()))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Cần khóa học " + region.level() + " còn hạn để " + purpose + ".");
+        var closed = gate.closed(userId, region.levelId());
+        if (closed != null) throw conflict(closed.message());
     }
 
     /** The current question; its clock starts when it is first sent and goes on over a reload. */
@@ -423,9 +424,9 @@ public class TrialService {
         switch (trial.getType()) {
             case TRIBULATION -> up = enough && cultivation.advance(trial.getUserId(), realm(trial), Cultivation.Reason.TRIBULATION);
             case DUNGEON -> up = enough && cultivation.advance(trial.getUserId(), realm(trial), Cultivation.Reason.DUNGEON);
-            case SECLUSION -> {
+            case SECLUSION, TELEPORT -> {
                 // CultivationMeter counts the passed test as study, also for a learner already in the realm.
-                up = enough && cultivation.advance(trial.getUserId(), realm(trial), Cultivation.Reason.SECLUSION);
+                up = enough && cultivation.advance(trial.getUserId(), realm(trial), Region.closedBy(trial.getType()).reason());
                 if (up) trial.setPlaced(trial.getTarget());
                 cache.evict(trial.getUserId());
             }
@@ -492,7 +493,7 @@ public class TrialService {
                     case STAGE_LATE -> realm(trial).stageName(3);
                     case VOID_PALACE -> "Hư Thiên Điện";
                     case DUNGEON -> "Phó bản Luyện Khí";
-                    case SECLUSION -> "Bế quan";
+                    case SECLUSION, TELEPORT -> Region.closedBy(trial.getType()).test();
                     case ISLAND -> IslandBeasts.number(trial.getTarget()).map(IslandBeasts.Beast::name).orElse("Yêu thú");
                     default -> realm(trial).title();
                 });

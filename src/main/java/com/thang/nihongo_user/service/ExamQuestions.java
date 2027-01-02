@@ -101,13 +101,15 @@ public class ExamQuestions {
     /** Questions about the chapter of an island's beast, in random order; their wrong options come from it too. */
     public List<Asked> pickIsland(int beast, Mix mix) {
         var chapter = IslandBeasts.number(beast).orElseThrow();
-        return pick("N3, chapter " + beast, new Source(islandWords.stream().filter(card -> card.unit() == beast).toList(),
-                source("N3").grammar().stream().filter(q -> chapter.teaches(q.unit())).toList()), mix);
+        return pick("beast " + beast, new Source(islandWords(beast),
+                source(chapter.level()).grammar().stream().filter(q -> chapter.teaches(q.unit())).toList()), mix);
     }
 
     /** The words of a beast's chapter. */
     List<VocabularyDeckService.Card> islandWords(int beast) {
-        return islandWords.stream().filter(card -> card.unit() == beast).toList();
+        var chapter = IslandBeasts.number(beast).orElseThrow();
+        return chapter.level().equals("N3") ? islandWords.stream().filter(card -> card.unit() == beast).toList()
+                : source(chapter.level()).cards().stream().filter(card -> chapter.teaches(card.unit())).toList();
     }
 
     private Source source(String level) {

@@ -104,9 +104,8 @@ public class NihongoUserRestController {
         if (learner && !userService.hasActiveSubscription(jwt.getSubject(), courseId))
             throw new org.springframework.web.server.ResponseStatusException(HttpStatus.FORBIDDEN,"Bạn chưa có quyền học khóa này");
         Course course = courseRepository.findById(courseId).orElseThrow(() -> new RuntimeException("Course not found"));
-        if (learner && !gate.open(jwt.getSubject(), course.getLevelId()))
-            throw new org.springframework.web.server.ResponseStatusException(HttpStatus.FORBIDDEN,
-                    com.thang.nihongo_user.gamification.CourseGate.closed(course.getLevelId()));
+        var closed = learner ? gate.closed(jwt.getSubject(), course.getLevelId()) : null;
+        if (closed != null) throw new org.springframework.web.server.ResponseStatusException(HttpStatus.FORBIDDEN, closed.message());
 
         return ResponseEntity.ok(staffClient.getBooksByLevel(course.getLevelId()));
     }

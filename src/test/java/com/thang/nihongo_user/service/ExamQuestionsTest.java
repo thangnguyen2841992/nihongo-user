@@ -85,7 +85,7 @@ class ExamQuestionsTest {
     /** The words of an island are words its learner has met in the lessons of that island. */
     @Test void theWordsOfABeastComeFromItsLessons() {
         var bank = grammar.bankForLevel("N3").questions();
-        for (var beast : IslandBeasts.ALL) {
+        for (var beast : IslandBeasts.of("N3")) {
             String lessons = bank.stream().filter(q -> beast.teaches(q.unit()) && q.sentence() != null)
                     .map(q -> plain(q.sentence().replace("＿＿", q.answer()))).collect(java.util.stream.Collectors.joining("|"));
             var words = exam.islandWords(beast.number());
@@ -98,9 +98,22 @@ class ExamQuestionsTest {
         }
     }
 
+    /** A stop of N4 is some lessons of Minna no Nihongo II, every lesson on one stop, with patterns enough for the conversation. */
+    @Test void theStopsOfN4CoverItsLessons() {
+        var bank = grammar.bankForLevel("N4");
+        assertEquals(12, IslandBeasts.of("N4").size());
+        for (var lesson : bank.lessons()) assertEquals(1, IslandBeasts.of("N4").stream().filter(b -> b.teaches(lesson.unit())).count(), lesson.name());
+        for (var beast : IslandBeasts.of("N4")) {
+            assertTrue(bank.questions().stream().filter(q -> beast.teaches(q.unit()) && q.pairs() != null).mapToInt(q -> q.pairs().size()).sum() > IslandBeasts.TALK_PATTERNS, beast.name());
+            assertTrue(exam.islandWords(beast.number()).stream().allMatch(card -> beast.teaches(card.unit())));
+        }
+        assertEquals(IslandBeasts.ALL.size(), IslandBeasts.ALL.stream().map(b -> b.talk().id()).distinct().count());
+        assertEquals(IslandBeasts.ALL.size(), IslandBeasts.ALL.stream().map(IslandBeasts.Beast::name).distinct().count());
+    }
+
     @Test void aBeastAsksOnlyAboutItsOwnChapter() {
         var bank = new java.util.HashMap<String, GrammarQuizService.Question>();
-        grammar.bankForLevel("N3").questions().forEach(q -> bank.put(q.id(), q));
+        for (String level : List.of("N4", "N3")) grammar.bankForLevel(level).questions().forEach(q -> bank.put(q.id(), q));
         var mix = new ExamQuestions.Mix(3, 2, 5, 5);
         for (var beast : IslandBeasts.ALL) for (int round = 0; round < 40; round++) {
             var list = exam.pickIsland(beast.number(), mix);
@@ -112,7 +125,8 @@ class ExamQuestionsTest {
             for (var card : words) { numbers.add(String.valueOf(card.number())); texts.addAll(List.of(card.word(), card.reading(), card.meaning())); }
             for (var asked : list) {
                 var q = asked.question();
-                if (q.kind().equals("GRAMMAR") || q.kind().equals("HEARD"))
+                if (q.ref().startsWith("ex-")) assertTrue(numbers.contains(q.ref().substring(3)), beast.name() + " " + q);
+                else if (q.kind().equals("GRAMMAR") || q.kind().equals("HEARD"))
                     assertTrue(beast.teaches(bank.get(q.ref().replaceFirst("^gr-", "")).unit()), beast.name() + " " + q);
                 else {
                     assertTrue(numbers.contains(q.ref()), beast.name() + " " + q);

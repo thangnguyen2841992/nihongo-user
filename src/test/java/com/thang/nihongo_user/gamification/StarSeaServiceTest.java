@@ -32,12 +32,13 @@ class StarSeaServiceTest {
     private final TrialRepository stored = mock(TrialRepository.class);
     private final AiConversationRepository talks = mock(AiConversationRepository.class);
     private final AiConversationService conversations = mock(AiConversationService.class);
+    private final CourseGate gate = mock(CourseGate.class);
     private final StarSeaService service = new StarSeaService(cultivation, trials, boss, battles, courses, subscriptions, progress,
-            new StarSeaIslands(progress, completion, stored, talks), conversations);
+            new StarSeaIslands(progress, completion, stored, talks), conversations, gate);
 
     @BeforeEach void setUp() {
         realm(Realm.TRUC_CO, 0);
-        when(courses.findById(5L)).thenReturn(Optional.of(Course.builder().courseId(5L).courseName("N4").levelId(4L).active(CourseStatus.ACTIVE).build()));
+        when(courses.findById(5L)).thenReturn(Optional.of(Course.builder().courseId(5L).courseName("N2").levelId(2L).active(CourseStatus.ACTIVE).build()));
         when(subscriptions.existsActive("u", 5L)).thenReturn(true);
     }
     private void realm(Realm realm, long conquests) {
@@ -128,9 +129,9 @@ class StarSeaServiceTest {
     }
 
     @Test void nothingIsClosedInOtherLevelsOrWithoutTheContentService() {
-        when(progress.lessons(4L)).thenReturn(lessons(9));
+        when(progress.lessons(2L)).thenReturn(lessons(9));
         finished();
-        assertEquals(List.of(), service.closedLessons("u", 4L));
+        assertEquals(List.of(), service.closedLessons("u", 2L));
         assertEquals(List.of(), service.closedLessons("u", 3L));
         assertEquals(List.of(false, false, false), locks(5));
     }
@@ -175,7 +176,7 @@ class StarSeaServiceTest {
         var beasts = service.sea("u", 7L).chart().islands().stream().map(StarSeaIslands.Island::beast).toList();
         assertEquals(IntStream.rangeClosed(1, 11).boxed().toList(), beasts.stream().map(StarSeaIslands.Beast::number).toList());
         assertEquals(11, beasts.stream().map(StarSeaIslands.Beast::name).distinct().count());
-        when(progress.lessons(4L)).thenReturn(lessons(9));
+        when(progress.lessons(2L)).thenReturn(lessons(9));
         assertTrue(service.sea("u", 5L).chart().islands().stream().allMatch(i -> i.beast() == null));
     }
 
@@ -193,7 +194,7 @@ class StarSeaServiceTest {
         won(List.of(), List.of(1));
         assertEquals(409, refused(() -> service.talk("u", 7L, 1)), "already passed");
         beaten();
-        realm(Realm.LUYEN_KHI, 0);
+        when(gate.closed("u", 3L)).thenReturn(CourseGate.Closed.DUNGEON);
         assertEquals(409, refused(() -> service.talk("u", 7L, 1)));
         verifyNoMoreInteractions(conversations);
     }
@@ -212,10 +213,10 @@ class StarSeaServiceTest {
     @Test void onlyTheSeaOfN3EndsInSeclusion() {
         n3();
         var seclusion = new TrialService.Seclusion(true, false, "Kết Đan", 20, 20, 19, 19, null);
-        when(trials.seclusion("u", Realm.TRUC_CO)).thenReturn(seclusion);
+        when(trials.seclusion("u", Realm.TRUC_CO, Region.LOAN_TINH_HAI)).thenReturn(seclusion);
         when(progress.finished(eq("u"), anyMap())).thenReturn(Set.of());
         assertEquals(seclusion, service.sea("u", 7L).seclusion());
-        when(progress.lessons(4L)).thenReturn(lessons(4));
+        when(progress.lessons(2L)).thenReturn(lessons(4));
         assertNull(service.sea("u", 5L).seclusion());
         assertNull(service.sea("u", null).seclusion());
     }
@@ -223,8 +224,10 @@ class StarSeaServiceTest {
     @Test void belowTheEntryRealmTheLessonsOfN3StayHidden() {
         n3();
         realm(Realm.LUYEN_KHI, 0);
+        when(gate.closed("u", 3L)).thenReturn(CourseGate.Closed.DUNGEON);
         var sea = service.sea("u", 7L);
         assertFalse(sea.open());
+        assertEquals(new StarSeaService.RegionView(Region.LOAN_TINH_HAI, "Loạn Tinh Hải", "N3", CourseGate.Closed.DUNGEON, null, Trial.Type.SECLUSION), sea.region());
         assertTrue(sea.chart().gated());
         assertNull(sea.seclusion());
         assertTrue(sea.chart().islands().stream().allMatch(i -> i.state() == FOG && i.first() == null && i.stops().isEmpty()));
@@ -239,7 +242,7 @@ class StarSeaServiceTest {
     }
 
     @Test void otherCoursesKeepTheirIslands() {
-        when(progress.lessons(4L)).thenReturn(lessons(49));
+        when(progress.lessons(2L)).thenReturn(lessons(49));
         when(progress.finished(eq("u"), anyMap())).thenReturn(Set.of());
         var chart = service.sea("u", 5L).chart();
         assertFalse(chart.gated());
@@ -265,7 +268,7 @@ class StarSeaServiceTest {
     }
 
     @Test void theSeaOpensWithoutTheContentService() {
-        when(progress.lessons(4L)).thenReturn(null);
+        when(progress.lessons(2L)).thenReturn(null);
         var sea = service.sea("u", 5L);
         assertTrue(sea.open());
         assertNull(sea.chart().islands());
@@ -296,5 +299,61 @@ class StarSeaServiceTest {
         assertTrue(StarSeaService.treasures(0).stream().allMatch(t -> t.count() == 0));
         assertEquals(List.of(1, 1, 0, 0, 0, 0, 0, 0), StarSeaService.treasures(2).stream().map(StarSeaService.Treasure::count).toList());
         assertEquals(List.of(2, 1, 1, 1, 1, 1, 1, 1), StarSeaService.treasures(9).stream().map(StarSeaService.Treasure::count).toList());
+    }
+
+    // ------------------------------------------------------------------ Thiên Nam, the map of N4
+
+    /** Lessons 26 to 50 as Minna no Nihongo names them, among those of another book of the level. */
+    private void n4() {
+        when(courses.findById(4L)).thenReturn(Optional.of(Course.builder().courseId(4L).courseName("N4").levelId(4L).active(CourseStatus.ACTIVE).build()));
+        when(subscriptions.existsActive("u", 4L)).thenReturn(true);
+        List<IStaffClient.LessonChecklistItem> lessons = new ArrayList<>();
+        for (long n = 2; n <= 12; n++) lessons.add(new IStaffClient.LessonChecklistItem(700 + n, String.format("%02d. Làm bánh kẹo", n), 7L, 3));
+        for (long n = 26; n <= 50; n++) lessons.add(new IStaffClient.LessonChecklistItem(n, "第" + n + "課 ごみは どこに", 8L, 0));
+        when(progress.lessons(4L)).thenReturn(lessons);
+        when(completion.hasQuiz(eq(4L), startsWith("第"))).thenReturn(true);
+        beaten();
+        finished();
+    }
+
+    @Test void theLessonsOfMinnaAreTwelveStopsOfThienNam() {
+        n4();
+        realm(Realm.LUYEN_KHI, 0);
+        var sea = service.sea("u", 4L);
+        var stops = sea.chart().islands();
+        assertEquals(Region.THIEN_NAM.stops(), stops.stream().map(StarSeaIslands.Island::name).toList());
+        assertEquals(LongStream.rangeClosed(26, 50).boxed().toList(), stops.stream().flatMap(i -> i.stops().stream()).map(StarSeaIslands.Stop::lessonId).toList());
+        assertEquals(List.of("Bài 26–27", "Bài 48–50"), List.of(stops.get(0).chapter(), stops.get(11).chapter()));
+        assertEquals(IntStream.rangeClosed(101, 112).boxed().toList(), stops.stream().map(i -> i.beast().number()).toList());
+        assertEquals(25, sea.chart().lessons(), "the lessons of the other book are not counted");
+        assertTrue(sea.chart().gated());
+        assertEquals(new StarSeaService.RegionView(Region.THIEN_NAM, "Thiên Nam", "N4", null, null, Trial.Type.TELEPORT), sea.region());
+    }
+
+    @Test void aStopOfThienNamOpensLikeAnIsland() {
+        n4();
+        assertEquals(LongStream.rangeClosed(28, 50).boxed().toList(), service.closedLessons("u", 4L), "only lessons on the map are closed");
+        finished(26L, 27L);
+        assertEquals(List.of(false, true, true, true), locks(4));
+        service.talk("u", 4L, 101);
+        verify(conversations).startBeast("u", 4L, 101);
+        assertEquals(404, refused(() -> service.talk("u", 4L, 1)), "a beast of the sea");
+        beaten(101);
+        assertEquals(List.of(false, false, true, true), locks(4));
+        var closing = new TrialService.Seclusion(false, false, null, 20, 20, 19, 19, null);
+        when(trials.seclusion("u", Realm.TRUC_CO, Region.THIEN_NAM)).thenReturn(closing);
+        assertEquals(closing, service.sea("u", 4L).seclusion());
+    }
+
+    @Test void theSeaPointsBackToTheCourseWithTheTeleportArray() {
+        n3();
+        when(gate.closed("u", 3L)).thenReturn(CourseGate.Closed.TELEPORT);
+        when(courses.idsOfLevel(4L)).thenReturn(List.of(40L, 41L));
+        when(subscriptions.existsActive("u", 41L)).thenReturn(true);
+        var sea = service.sea("u", 7L);
+        assertEquals(CourseGate.Closed.TELEPORT, sea.region().closed());
+        assertEquals(41L, sea.region().teleportCourse());
+        assertNull(sea.seclusion());
+        assertTrue(sea.chart().islands().stream().allMatch(i -> i.state() == FOG && i.stops().isEmpty()));
     }
 }

@@ -85,8 +85,8 @@ public class JourneyService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy khóa học"));
         if (!subscriptions.existsActive(userId, courseId))
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn cần khóa học còn hạn để xem hành trình");
-        if (!gate.open(userId, course.getLevelId()))
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, CourseGate.closed(course.getLevelId()));
+        var closed = gate.closed(userId, course.getLevelId());
+        if (closed != null) throw new ResponseStatusException(HttpStatus.FORBIDDEN, closed.message());
         var lessons = progress.lessons(course.getLevelId());
         if (lessons == null)
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Chưa tải được danh sách bài học. Hãy thử lại sau.");

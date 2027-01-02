@@ -55,10 +55,11 @@ class PublicCoursesTest {
     @Test void booksOfAGatedCourseWaitForTheRealmButNotForStaff() throws Exception {
         when(service.hasActiveSubscription("u", 7L)).thenReturn(true);
         when(courses.findById(7L)).thenReturn(java.util.Optional.of(com.thang.nihongo_user.model.Course.builder().courseId(7L).levelId(3L).build()));
+        when(gate.closed("u", 3L)).thenReturn(com.thang.nihongo_user.gamification.CourseGate.Closed.DUNGEON);
         mvc.perform(get("/api/nihongo-user/getBooksByLevel/7").with(signedIn("USER"))).andExpect(status().isForbidden());
         verifyNoInteractions(staff);
         mvc.perform(get("/api/nihongo-user/getBooksByLevel/7").with(signedIn("STAFF"))).andExpect(status().isOk());
-        when(gate.open("u", 3L)).thenReturn(true);
+        when(gate.closed("u", 3L)).thenReturn(null);
         mvc.perform(get("/api/nihongo-user/getBooksByLevel/7").with(signedIn("USER"))).andExpect(status().isOk());
         verify(staff, times(2)).getBooksByLevel(3L);
     }

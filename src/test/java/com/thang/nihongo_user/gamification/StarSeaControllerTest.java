@@ -46,7 +46,8 @@ class StarSeaControllerTest {
         when(sea.sea("owner", 5L)).thenReturn(new StarSeaService.Sea(Realm.TRUC_CO.view(0), "Trúc Cơ", true,
                 new StarSeaService.Chart(5L, "N4", 1, 0, islands, false), null, List.of(new StarSeaService.Core(LocalDate.parse("2026-12-28"), "Lôi Man", "eel", 3)),
                 new TrialService.Palace(false, LocalDate.parse("2027-01-02"), false, 0, List.of("N5"), 4, 3, 16, null), StarSeaService.treasures(1),
-                new TrialService.Seclusion(true, false, "Kết Đan", 20, 20, 19, 19, null)));
+                new TrialService.Seclusion(true, false, "Kết Đan", 20, 20, 19, 19, null),
+                new StarSeaService.RegionView(Region.LOAN_TINH_HAI, "Loạn Tinh Hải", "N3", CourseGate.Closed.TELEPORT, 4L, Trial.Type.SECLUSION)));
         mvc.perform(get(SEA).param("courseId", "5").param("userId", "other")
                         .with(jwt().jwt(j -> j.subject("owner")).authorities(new SimpleGrantedAuthority("ROLE_USER"))))
                 .andExpect(status().isOk())
@@ -55,6 +56,8 @@ class StarSeaControllerTest {
                 .andExpect(jsonPath("$.cores[0].kind").value("eel"))
                 .andExpect(jsonPath("$.palace.opens").value("2027-01-02"))
                 .andExpect(jsonPath("$.seclusion.ready").value(true))
+                .andExpect(jsonPath("$.region.id").value("LOAN_TINH_HAI"))
+                .andExpect(jsonPath("$.region.closed").value("TELEPORT"))
                 .andExpect(jsonPath("$.treasures[0].count").value(1));
     }
 }

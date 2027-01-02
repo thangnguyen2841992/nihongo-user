@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 @Table(name = "game_cultivation")
 public class Cultivation {
     /** ENTRANCE: an entrance test, which exists no more. */
-    public enum Reason { START, TRIBULATION, ENTRANCE, DUNGEON, SECLUSION }
+    public enum Reason { START, TRIBULATION, ENTRANCE, DUNGEON, SECLUSION, TELEPORT }
 
     @Id @Column(name = "user_uuid", length = 36) private String userId;
     /** Position in {@link Realm}. */

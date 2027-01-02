@@ -42,7 +42,7 @@ public interface TrialRepository extends JpaRepository<Trial, String> {
     @Query("""
             select t.id as id, t.userId as userId, t.type as type, t.target as target, t.placed as placed, t.finishedAt as finishedAt
             from Trial t where t.finishedAt >= :since and t.type not in (com.thang.nihongo_user.gamification.Trial.Type.VOID_PALACE, com.thang.nihongo_user.gamification.Trial.Type.ISLAND)
-              and (t.type <> com.thang.nihongo_user.gamification.Trial.Type.SECLUSION or t.placed is not null) and (t.passed = true or exists (select 1 from Cultivation c
+              and (t.type not in (com.thang.nihongo_user.gamification.Trial.Type.SECLUSION, com.thang.nihongo_user.gamification.Trial.Type.TELEPORT) or t.placed is not null) and (t.passed = true or exists (select 1 from Cultivation c
                 where c.userId = t.userId and c.realm = t.placed and c.reachedAt >= t.createdAt
                   and c.reachedBy = com.thang.nihongo_user.gamification.Cultivation.Reason.ENTRANCE))
             order by t.finishedAt desc""")

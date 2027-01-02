@@ -130,7 +130,7 @@ public class AiConversationService {
 
     public Session start(String userId, Long courseId, Start request) {
         if (request == null || request.scenario() == null) throw bad("Chọn một tình huống.");
-        // The conversations with the beasts of N3 are started from their islands.
+        // The conversations with the beasts are started from their islands.
         Scenario scenario = AiConversationScenarios.find(request.scenario()).filter(s -> beast(s) == null)
                 .orElseThrow(() -> bad("Tình huống không hợp lệ."));
         var deck = decks.get(userId, courseId);
@@ -371,7 +371,7 @@ public class AiConversationService {
 
     /** Patterns with their meanings that the lessons of the beast's chapter teach. */
     private List<GrammarQuizService.Pair> taught(IslandBeasts.Beast beast) {
-        var bank = grammar.bankForLevel("N3");
+        var bank = grammar.bankForLevel(beast.level());
         return bank == null ? List.of() : bank.questions().stream().filter(q -> beast.teaches(q.unit()) && q.pairs() != null).flatMap(q -> q.pairs().stream()).toList();
     }
 

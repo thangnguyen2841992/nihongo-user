@@ -44,7 +44,7 @@ class CultivationPersistenceTest {
     @TestConfiguration
     @EntityScan(basePackageClasses = {StudyCard.class, XpEvent.class})
     @EnableJpaRepositories(basePackageClasses = {StudyCardRepository.class, XpEventRepository.class})
-    @Import({CultivationMeter.class, CultivationService.class, TrialService.class, StarSeaIslands.class, Breakthroughs.class, XpLedger.class, TodayCache.class, JapaneseReadingService.class, ObjectMapper.class})
+    @Import({CultivationMeter.class, CultivationService.class, TrialService.class, StarSeaIslands.class, CourseGate.class, Breakthroughs.class, XpLedger.class, TodayCache.class, JapaneseReadingService.class, ObjectMapper.class})
     static class Config {}
 
     static final class TestClock extends Clock {
@@ -80,7 +80,8 @@ class CultivationPersistenceTest {
         when(exam.available(anyString())).thenAnswer(i -> Set.of("N5", "N4", "N3").contains(i.<String>getArgument(0)));
         when(exam.pick(anyString(), any())).thenAnswer(i -> questions(i.getArgument(0), i.getArgument(1)));
         when(completion.hasQuiz(eq(3L), anyString())).thenReturn(true);
-        when(exam.pickIsland(anyInt(), any())).thenAnswer(i -> questions("N3", i.getArgument(1)));
+        when(exam.pickIsland(anyInt(), any())).thenAnswer(i -> questions(IslandBeasts.number(i.getArgument(0)).orElseThrow().level(), i.getArgument(1)));
+        when(completion.hasQuiz(eq(4L), anyString())).thenReturn(true);
         when(exam.hasStages(anyString())).thenAnswer(i -> Set.of("N4", "N3").contains(i.<String>getArgument(0)));
         when(exam.lessons(anyString(), anyInt())).thenReturn("Bài 26–34");
         when(exam.pickStage(anyString(), anyInt(), any())).thenAnswer(i -> questions(i.getArgument(0), i.getArgument(2)));
@@ -171,8 +172,8 @@ class CultivationPersistenceTest {
         for (int i = 0; i < 75; i++) shadow("u", 4, "ex-" + i, "2026-12-01");
         var measured = meter.measure("u", TRUC_CO);
         assertEquals(READY, measured.status());
-        assertEquals(List.of(50, 20, 15, 15), measured.parts().stream().map(CultivationMeter.Part::weight).toList());
-        assertEquals(List.of(10L, 10L, 15L, 75L), measured.parts().stream().map(CultivationMeter.Part::done).toList());
+        assertEquals(List.of(50, 20, 15, 15, 20), measured.parts().stream().map(CultivationMeter.Part::weight).toList());
+        assertEquals(List.of(10L, 10L, 15L, 75L, 0L), measured.parts().stream().map(CultivationMeter.Part::done).toList());
         assertEquals(57, measured.percent()); // 25 + 10 + 15 + 7.5
     }
 
@@ -182,7 +183,7 @@ class CultivationPersistenceTest {
         shadow("u", 4, "ex-1", "2026-12-01"); shadow("u", 4, "ex-1", "2026-12-02");
         conversation("u", 4, 4, "FINISHED"); conversation("u", 4, 9, "ACTIVE");
         attempt("u", 4001, 90); attempt("u", 4001, 100);
-        assertEquals(List.of(0L, 1L, 0L, 1L), meter.measure("u", TRUC_CO).parts().stream().map(CultivationMeter.Part::done).toList());
+        assertEquals(List.of(0L, 1L, 0L, 1L, 0L), meter.measure("u", TRUC_CO).parts().stream().map(CultivationMeter.Part::done).toList());
     }
 
     @Test void aLevelWithoutPracticeSharesItsWeight() {
@@ -328,7 +329,7 @@ class CultivationPersistenceTest {
     private void sea(int done) {
         lessons(3, 21, done);
         when(progress.lessons(3L)).thenReturn(IntStream.rangeClosed(1, 21).mapToObj(i -> new com.thang.nihongo_user.repository.IStaffClient.LessonChecklistItem(3000L + i,
-                String.format("%02d. Chương %s", i, IslandBeasts.ofLesson(i).orElseThrow().number() + 64), 6L, 5)).toList());
+                String.format("%02d. Chương %s", i, IslandBeasts.ofLesson("N3", i).orElseThrow().number() + 64), 6L, 5)).toList());
     }
     /** A battle won earlier. */
     private void battle(String user, int beast) {
@@ -339,8 +340,8 @@ class CultivationPersistenceTest {
     }
     private void talked(String user, int beast) {
         var c = new AiConversation();
-        c.setId(UUID.randomUUID().toString()); c.setUserId(user); c.setCourseId(courseOfLevel.get(3L)); c.setScenario("ISLE_" + beast);
-        c.setLevel("N3"); c.setStatus("FINISHED"); c.setLearnerTurns(0); c.setGoalReached(true); // no lines: they would add study
+        c.setId(UUID.randomUUID().toString()); c.setUserId(user); c.setCourseId(courseOfLevel.get(beast > 100 ? 4L : 3L)); c.setScenario("ISLE_" + beast);
+        c.setLevel(beast > 100 ? "N4" : "N3"); c.setStatus("FINISHED"); c.setLearnerTurns(0); c.setGoalReached(true); // no lines: they would add study
         c.setCreatedAt(LocalDateTime.now()); c.setUpdatedAt(LocalDateTime.now());
         em.persist(c);
     }
@@ -409,9 +410,9 @@ class CultivationPersistenceTest {
     @Test void seclusionWaitsForTheLastBeast() {
         sailor("u", 21);
         for (int beast = 1; beast <= 11; beast++) { if (beast < 11) battle("u", beast); talked("u", beast); }
-        assertFalse(trials.seclusion("u", TRUC_CO).ready());
+        assertFalse(trials.seclusion("u", TRUC_CO, Region.LOAN_TINH_HAI).ready());
         battle("u", 11);
-        assertTrue(trials.seclusion("u", TRUC_CO).ready());
+        assertTrue(trials.seclusion("u", TRUC_CO, Region.LOAN_TINH_HAI).ready());
     }
 
     /** A learner with an N3 course who has finished {@code done} of its 21 lessons and beaten every beast. */
@@ -424,15 +425,15 @@ class CultivationPersistenceTest {
 
     @Test void seclusionWaitsForEveryLessonOfTheSea() {
         n3("u", TRUC_CO, 20);
-        assertEquals(new TrialService.Seclusion(false, false, "Kết Đan", 20, 20, 19, 19, null), trials.seclusion("u", TRUC_CO));
+        assertEquals(new TrialService.Seclusion(false, false, "Kết Đan", 20, 20, 19, 19, null), trials.seclusion("u", TRUC_CO, Region.LOAN_TINH_HAI));
         assertEquals(409, status(() -> trials.start("u", SECLUSION)));
         when(progress.lessons(3L)).thenReturn(null);
-        assertFalse(trials.seclusion("u", TRUC_CO).ready());
+        assertFalse(trials.seclusion("u", TRUC_CO, Region.LOAN_TINH_HAI).ready());
         assertEquals(503, status(() -> trials.start("u", SECLUSION)));
         sea(21);
-        assertTrue(trials.seclusion("u", TRUC_CO).ready());
+        assertTrue(trials.seclusion("u", TRUC_CO, Region.LOAN_TINH_HAI).ready());
         assertEquals("Bế quan", trials.start("u", SECLUSION).target());
-        assertNotNull(trials.seclusion("u", TRUC_CO).active());
+        assertNotNull(trials.seclusion("u", TRUC_CO, Region.LOAN_TINH_HAI).active());
     }
 
     @Test void seclusionOpensKetDanWithTheStudyAlreadyDone() {
@@ -447,7 +448,7 @@ class CultivationPersistenceTest {
         assertEquals(70, result.realm().percent()); // 50 for the lessons, 20 for the seclusion
         assertEquals(List.of("u SECLUSION 2"), announced());
         assertEquals(1, stored.breakthroughs(LocalDateTime.of(2026, 1, 1, 0, 0), org.springframework.data.domain.Limit.of(5)).size());
-        var after = trials.seclusion("u", KET_DAN);
+        var after = trials.seclusion("u", KET_DAN, Region.LOAN_TINH_HAI);
         assertTrue(after.passed());
         assertFalse(after.ready());
         assertEquals(409, status(() -> trials.start("u", SECLUSION)));
@@ -456,7 +457,7 @@ class CultivationPersistenceTest {
     @Test void seclusionInKetDanOnlyAddsStudy() {
         n3("u", KET_DAN, 21);
         assertEquals(70, cultivation.current("u").view().percent());
-        assertNull(trials.seclusion("u", KET_DAN).target());
+        assertNull(trials.seclusion("u", KET_DAN, Region.LOAN_TINH_HAI).target());
         var result = replyAll("u", trials.start("u", SECLUSION).id(), p -> true).result();
         assertEquals(90, result.realm().percent());
         assertEquals("Kết Đan sơ kỳ", result.realm().fullName(), "the stages still need their own tests");
@@ -470,7 +471,7 @@ class CultivationPersistenceTest {
         var result = replyAll("u", first.id(), p -> !p.equals("N3-1") && !p.equals("N3-2")).result();
         assertFalse(result.passed());
         assertEquals("Trúc Cơ sơ kỳ", result.realm().fullName());
-        assertTrue(trials.seclusion("u", TRUC_CO).ready());
+        assertTrue(trials.seclusion("u", TRUC_CO, Region.LOAN_TINH_HAI).ready());
         assertNotEquals(first.id(), trials.start("u", SECLUSION).id());
     }
 
@@ -479,7 +480,7 @@ class CultivationPersistenceTest {
         cultivation.advance("u", TRUC_CO, Cultivation.Reason.DUNGEON);
         assertEquals(403, status(() -> trials.start("u", SECLUSION)));
         n3("v", NGUYEN_ANH, 21);
-        assertNull(trials.seclusion("v", NGUYEN_ANH));
+        assertNull(trials.seclusion("v", NGUYEN_ANH, Region.LOAN_TINH_HAI));
         assertEquals(409, status(() -> trials.start("v", SECLUSION)));
         n3("w", LUYEN_KHI, 21);
         assertEquals(409, status(() -> trials.start("w", SECLUSION)), "the sea itself is closed");
@@ -489,6 +490,84 @@ class CultivationPersistenceTest {
         n3("u", KET_DAN, 21);
         for (int i = 1; i <= 21; i++) attempt("u", 3000 + i, 100);
         assertEquals(100, replyAll("u", trials.start("u", SECLUSION).id(), p -> true).result().realm().percent());
+    }
+
+    // ------------------------------------------------------------------ the teleport array at the end of Thiên Nam
+
+    /** The 25 lessons of Minna no Nihongo II, of which the first {@code done} are finished. */
+    private void thienNam(int done) {
+        when(progress.exerciseCounts(4L)).thenReturn(LongStream.rangeClosed(1, 25).boxed().collect(Collectors.toMap(i -> 4000 + i, i -> 0L)));
+        when(progress.finished(anyString(), argThat(m -> m != null && m.containsKey(4001L))))
+                .thenReturn(LongStream.rangeClosed(1, done).mapToObj(i -> 4000 + i).collect(Collectors.toSet()));
+        when(progress.lessons(4L)).thenReturn(IntStream.rangeClosed(1, 25).mapToObj(i -> new com.thang.nihongo_user.repository.IStaffClient.LessonChecklistItem(4000L + i,
+                "第" + (25 + i) + "課 ごみは", 8L, 0)).toList());
+    }
+    /** A learner of N4 who has beaten the first {@code beasts} beasts. */
+    private void traveller(String user, int done, int beasts) {
+        course(user, 4);
+        thienNam(done);
+        for (int beast = 101; beast <= 100 + beasts; beast++) { battle(user, beast); talked(user, beast); }
+    }
+
+    @Test void aLearnerInLuyenKhiFightsTheBeastsOfThienNam() {
+        traveller("u", 2, 0);
+        var trial = trials.start("u", ISLAND, 101);
+        assertEquals("Thanh Ngưu Sơn Lang", trial.target());
+        TrialService.Answer last;
+        do last = reply("u", trial.id(), p -> p.startsWith("N4")); while (last.result() == null);
+        assertTrue(last.result().passed(), "asked about N4");
+        assertEquals(List.of(101), stored.wonIslands("u"));
+        assertEquals(409, status(() -> trials.start("u", ISLAND, 102)), "the conversation is left");
+        assertEquals(403, status(() -> trials.start("u", ISLAND, 1)), "no N3 course");
+    }
+
+    @Test void theTeleportArrayOpensTrucCoAndTheSea() {
+        traveller("u", 25, 11);
+        course("u", 3);
+        assertFalse(trials.seclusion("u", LUYEN_KHI, Region.THIEN_NAM).ready());
+        assertEquals(409, status(() -> trials.start("u", TELEPORT)), "the last beast is left");
+        battle("u", 112); talked("u", 112);
+        assertEquals(new TrialService.Seclusion(true, false, "Trúc Cơ", 20, 20, 19, 19, null), trials.seclusion("u", LUYEN_KHI, Region.THIEN_NAM));
+        sea(2);
+        assertEquals(409, status(() -> trials.start("u", ISLAND, 1)), "still in Thiên Nam");
+        var trial = trials.start("u", TELEPORT);
+        assertEquals("Cổ truyền tống trận", trial.target());
+        var result = replyAll("u", trial.id(), p -> !p.equals("N4-5")).result();
+        assertTrue(result.passed());
+        assertEquals("Trúc Cơ sơ kỳ", result.realm().fullName());
+        assertEquals(List.of("u TELEPORT 1"), announced());
+        assertEquals(1, stored.breakthroughs(LocalDateTime.of(2026, 1, 1, 0, 0), org.springframework.data.domain.Limit.of(5)).size());
+        assertDoesNotThrow(() -> trials.start("u", ISLAND, 1), "the sea is open");
+    }
+
+    @Test void theTeleportArrayAddsStudyInTrucCoAndOpensTheWayToTheSea() {
+        traveller("u", 25, 12);
+        course("u", 3);
+        sea(2);
+        cultivation.advance("u", TRUC_CO, Cultivation.Reason.DUNGEON);
+        int before = cultivation.current("u").view().percent();
+        assertEquals(409, status(() -> trials.start("u", ISLAND, 1)), "the dungeon is no way around the array");
+        var failed = replyAll("u", trials.start("u", TELEPORT).id(), p -> !p.equals("N4-1") && !p.equals("N4-2")).result();
+        assertFalse(failed.passed());
+        assertEquals(409, status(() -> trials.start("u", ISLAND, 1)));
+        var result = replyAll("u", trials.start("u", TELEPORT).id(), p -> true).result();
+        assertEquals(before + 20, result.realm().percent());
+        assertEquals(List.of(), announced(), "no new realm");
+        assertDoesNotThrow(() -> trials.start("u", ISLAND, 1));
+        assertEquals(409, status(() -> trials.start("u", TELEPORT)));
+    }
+
+    @Test void whoTookAQuizOfN3BeforeTheArrayGoesOn() {
+        traveller("u", 0, 0);
+        sailor("u", 2);
+        assertEquals(409, status(() -> trials.start("u", ISLAND, 1)));
+        var quiz = new GrammarQuizAttempt();
+        quiz.setUserId("u"); quiz.setCourseId(courseOfLevel.get(3L)); quiz.setBankId("try-n3-grammar"); quiz.setUnit(1); quiz.setTotal(12); quiz.setCorrect(6); quiz.setPercent(50);
+        quiz.setSubmittedAt(LocalDateTime.of(2027, 1, 10, 0, 0));
+        em.persist(quiz);
+        assertEquals(409, status(() -> trials.start("u", ISLAND, 1)), "a quiz taken later is no way in");
+        quiz.setSubmittedAt(LocalDateTime.of(2027, 1, 9, 23, 59));
+        assertDoesNotThrow(() -> trials.start("u", ISLAND, 1));
     }
 
     // ------------------------------------------------------------------ stage tests

@@ -14,10 +14,11 @@ public class Trial {
     /** TRIBULATION: opens the next realm; DUNGEON: "phó bản Luyện Khí", the same test for learners without N5 study. */
     /** STAGE_…: the tests into the middle and late stage of the learner's own realm ({@code target} is that realm). */
     /** SECLUSION: "bế quan", after the last island of the N3 sea; opens that level's realm and adds to its study. */
-    /** ISLAND: the battle with the beast of an island of N3; opens no realm ({@code target} is the beast's number). */
+    /** TELEPORT: the old teleport array, the same kind of test after the last stop of N4; it also opens the way to N3. */
+    /** ISLAND: the battle with the beast of an island of N3 or a stop of N4; opens no realm ({@code target} is the beast's number). */
     /** PLACEMENT: the old entrance test; only its rows are left. */
     /** VOID_PALACE: the weekend's climb in the Star Sea; opens no realm ({@code target} is the learner's own). */
-    public enum Type { PLACEMENT, TRIBULATION, STAGE_MIDDLE, STAGE_LATE, VOID_PALACE, DUNGEON, SECLUSION, ISLAND }
+    public enum Type { PLACEMENT, TRIBULATION, STAGE_MIDDLE, STAGE_LATE, VOID_PALACE, DUNGEON, SECLUSION, ISLAND, TELEPORT }
 
     @Id @Column(length = 36) private String id;
     @Column(name = "user_uuid", nullable = false, length = 36) private String userId;
